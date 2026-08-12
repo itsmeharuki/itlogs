@@ -59,6 +59,12 @@ const NAV_ITEMS = [
     { label: 'Verify', href: '/trace/lookup', icon: ScanSearch },
 ];
 
+const CENTER_NAV_ITEMS = [
+    { label: 'Home', href: home() },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
+];
+
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
@@ -70,9 +76,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
     return (
         <div className="bg-grid-paper flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900">
             <header className="sticky top-0 z-40 border-b-2 border-zinc-900 bg-white shadow-cartoon-sm">
-                <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
+                <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
                     <Link href={home()} className="group flex min-w-0 items-center gap-2.5">
-                        <span className="pixel-corner flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-11">
+                        <span className="pixel-corner flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-11">
                             <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <span className="flex min-w-0 flex-col leading-none">
@@ -85,17 +91,33 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                         </span>
                     </Link>
 
-                    {/* Desktop nav */}
-                    <nav className="hidden items-center gap-1 md:flex">
-                        {NAV_ITEMS.map((item) => (
-                            <Button key={item.label} asChild variant="ghost">
+                    {/* Center nav (desktop) */}
+                    <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
+                        {CENTER_NAV_ITEMS.map((item) => (
+                            <Button
+                                key={item.label}
+                                asChild
+                                variant="ghost"
+                                className={cn(isCurrentUrl(item.href) && 'bg-yellow-100')}
+                            >
                                 <Link href={item.href}>{item.label}</Link>
                             </Button>
                         ))}
-                        <Button asChild className="ml-2">
+                    </nav>
+
+                    {/* Right actions (desktop) */}
+                    <div className="hidden items-center gap-2 md:flex">
+                        <Button
+                            asChild
+                            variant="ghost"
+                            className={cn(isCurrentUrl('/trace/lookup') && 'bg-yellow-100')}
+                        >
+                            <Link href="/trace/lookup">Verify</Link>
+                        </Button>
+                        <Button asChild>
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
-                    </nav>
+                    </div>
 
                     {/* Mobile nav */}
                     <div className="md:hidden">
@@ -120,7 +142,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 >
                     <SheetHeader className="border-b-2 border-zinc-900 px-5 py-4">
                         <SheetTitle className="flex items-center gap-3">
-                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500/90">
                                 <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                             </span>
                             <span className="flex flex-col leading-none">
@@ -150,7 +172,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                                         className={cn(
                                             'group flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 font-cartoon text-sm font-bold uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
                                             active
-                                                ? 'bg-orange-500 text-zinc-900 shadow-cartoon-sm'
+                                                ? 'bg-orange-500/90 text-zinc-900 shadow-cartoon-sm'
                                                 : 'text-zinc-900/70 hover:bg-yellow-100 hover:text-zinc-900',
                                         )}
                                     >
@@ -180,7 +202,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-2.5">
-                                <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                                <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500/90">
                                     <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                                 </span>
                                 <span className="flex flex-col leading-none">

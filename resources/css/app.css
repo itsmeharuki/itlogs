@@ -158,8 +158,8 @@
     /* Soft grid: a touch more visible than before so the pattern reads
        as a subtle retro texture without overpowering the content. */
     background-image:
-        linear-gradient(to right, rgba(24, 24, 27, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(24, 24, 27, 0.06) 1px, transparent 1px);
+        linear-gradient(to right, rgba(24, 24, 27, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.07) 1px, transparent 1px);
     background-size: 24px 24px;
 }
 
