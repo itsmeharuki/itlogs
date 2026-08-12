@@ -1,0 +1,100 @@
+import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const CONTACT_METHODS = [
+    {
+        icon: Mail,
+        title: 'Email',
+        value: 'support@itlogs.ph',
+        href: 'mailto:support@itlogs.ph',
+    },
+    {
+        icon: Phone,
+        title: 'Phone',
+        value: '+63 912 345 6789',
+        href: 'tel:+639123456789',
+    },
+    {
+        icon: MapPin,
+        title: 'Office',
+        value: 'Manila, Philippines',
+        href: null,
+    },
+];
+
+export default function Contact() {
+    return (
+        <>
+            <Head title="Contact" />
+
+            <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
+                <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white py-1 pr-4 pl-1 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm">
+                    <span className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-orange-500">
+                        <Mail className="size-4 stroke-[2.5] text-zinc-900" />
+                    </span>
+                    GET IN TOUCH
+                </span>
+                <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-[0.05em] text-zinc-900 sm:text-6xl">
+                    We'd love to{' '}
+                    <span className="bg-yellow-400 px-2 text-zinc-900">hear from you</span>
+                </h1>
+                <p className="mt-6 max-w-xl font-sans text-base leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
+                    Questions about a tray label, a batch, or the platform itself?
+                    Reach out and we'll point you in the right direction.
+                </p>
+            </section>
+
+            <section className="mt-8">
+                <div className="grid gap-4 sm:grid-cols-3">
+                    {CONTACT_METHODS.map((method) => (
+                        <div
+                            key={method.title}
+                            className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
+                        >
+                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                <method.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                            </span>
+                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                {method.title}
+                            </h3>
+                            {method.href ? (
+                                <a
+                                    href={method.href}
+                                    className="font-sans text-sm font-semibold text-orange-600 hover:underline"
+                                >
+                                    {method.value}
+                                </a>
+                            ) : (
+                                <p className="font-sans text-sm font-semibold text-zinc-900">
+                                    {method.value}
+                                </p>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <section className="mt-20">
+                <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
+                    <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
+                    <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80" />
+                    <h2 className="relative mx-auto max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
+                        Have a tray label to check?
+                    </h2>
+                    <p className="relative mx-auto mt-3 max-w-xl font-sans text-base font-medium text-zinc-900/80">
+                        You don't need to wait for us - verify any itLogs label instantly.
+                    </p>
+                    <div className="relative mt-8">
+                        <Button asChild size="lg" variant="outline">
+                            <Link href="/trace/lookup">
+                                Verify a Label
+                                <ArrowRight className="size-5 stroke-[2.5]" />
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </section>
+        </>
+    );
+}

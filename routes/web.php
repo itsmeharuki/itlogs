@@ -9,6 +9,10 @@ use App\Http\Controllers\RetailController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+Route::inertia('/about', 'about')->name('about');
+Route::inertia('/contact', 'contact')->name('contact');
+Route::inertia('/privacy', 'privacy')->name('privacy');
+Route::inertia('/terms', 'terms')->name('terms');
 
 // Public consumer verification (zero login) - rate limited
 Route::get('/trace', [ConsumerController::class, 'lookup'])
