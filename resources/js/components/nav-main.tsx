@@ -24,7 +24,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
-                            className="h-11 py-0 font-pixel text-base tracking-wider uppercase [&>svg]:size-[18px] data-[active=true]:bg-yellow-100 data-[active=true]:shadow-[inset_-4px_0_0_0_#f97316]"
+                            className="h-11 py-0 font-cartoon text-sm font-bold uppercase tracking-wider [&>svg]:size-[18px] data-[active=true]:bg-yellow-100 data-[active=true]:shadow-[inset_-4px_0_0_0_#f97316]"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}

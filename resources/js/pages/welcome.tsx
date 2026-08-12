@@ -188,7 +188,7 @@ export default function Welcome() {
                             <Button
                                 asChild
                                 variant="ghost"
-                                className="hidden font-pixel text-base tracking-wider uppercase sm:inline-flex"
+                                className="hidden sm:inline-flex"
                             >
                                 <Link href="/trace/lookup">
                                     <ScanSearch className="size-4 stroke-[2.5]" />
@@ -196,11 +196,11 @@ export default function Welcome() {
                                 </Link>
                             </Button>
                             {auth.user ? (
-                                <Button asChild className="font-pixel text-base tracking-wider uppercase">
+                                <Button asChild>
                                     <Link href={dashboard()}>Dashboard</Link>
                                 </Button>
                             ) : (
-                                <Button asChild className="font-pixel text-base tracking-wider uppercase">
+                                <Button asChild>
                                     <Link href={login()}>Log in</Link>
                                 </Button>
                             )}
@@ -262,8 +262,8 @@ export default function Welcome() {
                                     <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
                                         What itLogs Does
                                     </h2>
-                                    <p className="mt-1 font-pixel text-base tracking-wider text-zinc-900/50">
-                                        SIX FEATURES · ONE TRUSTED CHAIN
+                                    <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
+                                        Everything you need to trust your eggs, start to finish.
                                     </p>
                                 </div>
                             </div>
@@ -273,14 +273,9 @@ export default function Welcome() {
                             {FEATURES.map((feature, index) => (
                                 <Reveal key={feature.title} delay={(index % 3) * 90}>
                                     <div className="group flex h-full flex-col gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-xl active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                                        <div className="flex items-center justify-between">
-                                            <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
-                                                <feature.icon className="size-5 stroke-[2.5] text-zinc-900" />
-                                            </span>
-                                            <span className="font-pixel text-lg tracking-wider text-zinc-900/30">
-                                                0{index + 1}
-                                            </span>
-                                        </div>
+                                        <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                            <feature.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                        </span>
                                         <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
                                             {feature.title}
                                         </h3>
@@ -309,16 +304,15 @@ export default function Welcome() {
                                     {STEPS.map((step, index) => (
                                         <Reveal key={step.number} delay={index * 120}>
                                             <li className="group h-full rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
-                                                <div className="flex items-center justify-between">
-                                                    <span className="font-pixel text-3xl tracking-wide text-orange-600">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="flex size-9 items-center justify-center rounded-lg border-2 border-zinc-900 bg-yellow-400 font-pixel text-lg text-zinc-900 shadow-cartoon-sm">
                                                         {step.number}
                                                     </span>
-                                                    <span className="size-2 bg-yellow-400 shadow-cartoon-sm" />
+                                                    <p className="font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900">
+                                                        {step.title}
+                                                    </p>
                                                 </div>
-                                                <p className="mt-2 font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900">
-                                                    {step.title}
-                                                </p>
-                                                <p className="mt-1 leading-relaxed text-zinc-900/70">
+                                                <p className="mt-3 leading-relaxed text-zinc-900/70">
                                                     {step.description}
                                                 </p>
                                             </li>
@@ -332,37 +326,26 @@ export default function Welcome() {
                     {/* ============ CTA ============ */}
                     <section className="relative mt-20 overflow-hidden">
                         <Reveal>
-                            <div className="relative flex flex-col items-center gap-6 rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-8 text-center shadow-cartoon-xl sm:p-12">
-                                <div
-                                    className="pointer-events-none absolute inset-0 overflow-hidden opacity-15"
-                                    aria-hidden="true"
-                                >
-                                    <div className="h-1/3 w-full animate-scanline bg-gradient-to-b from-transparent via-yellow-400 to-transparent" />
-                                </div>
-                                <span className="inline-flex items-center gap-2 rounded-lg border-2 border-white/30 px-3 py-1.5 font-pixel text-base tracking-wider text-yellow-400">
+                            <div className="relative flex flex-col items-center gap-6 rounded-2xl border-2 border-zinc-900 bg-white p-8 text-center shadow-cartoon-xl sm:p-12">
+                                <span className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1.5 font-pixel text-base tracking-wider text-zinc-900 shadow-cartoon-sm">
                                     <ShieldCheck className="size-4 stroke-[2.5]" />
                                     TRUSTED, FARM TO SHELF
                                 </span>
-                                <h2 className="max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-white sm:text-4xl">
+                                <h2 className="max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
                                     Know exactly where your eggs come from?
                                 </h2>
-                                <p className="max-w-xl font-sans text-base font-medium text-white/70">
+                                <p className="max-w-xl font-sans text-base font-medium text-zinc-900/70">
                                     Producers can track their own batches. Shoppers can check
                                     any tray label they already have in hand.
                                 </p>
                                 <div className="flex flex-wrap items-center justify-center gap-3">
-                                    <Button asChild size="lg" className="bg-yellow-400 hover:bg-yellow-500">
+                                    <Button asChild size="lg">
                                         <Link href={auth.user ? dashboard() : login()}>
                                             {auth.user ? 'Open Dashboard' : 'Log in'}
                                             <ArrowRight className="size-5 stroke-[2.5]" />
                                         </Link>
                                     </Button>
-                                    <Button
-                                        asChild
-                                        size="lg"
-                                        variant="outline"
-                                        className="border-white bg-transparent text-white shadow-[3px_3px_0px_0px_#ffffff] hover:bg-white/10"
-                                    >
+                                    <Button asChild size="lg" variant="secondary">
                                         <Link href="/trace/lookup">
                                             <ScanSearch className="size-5 stroke-[2.5]" />
                                             Verify
@@ -375,42 +358,32 @@ export default function Welcome() {
                 </main>
 
                 {/* ============ SUPPORTING FOOTER ============ */}
-                <footer className="mt-20 border-t-2 border-zinc-900 bg-zinc-900">
+                <footer className="mt-20 border-t-2 border-zinc-900 bg-white">
                     <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                             <div className="lg:col-span-1">
                                 <div className="flex items-center gap-2.5">
-                                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-white/30 bg-orange-500">
+                                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
                                         <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                                     </span>
                                     <span className="flex flex-col leading-none">
-                                        <span className="font-cartoon text-xl font-bold uppercase tracking-wider text-white">
-                                            it<span className="text-orange-500">Logs</span>
+                                        <span className="font-cartoon text-xl font-bold uppercase tracking-wider text-zinc-900">
+                                            it<span className="text-orange-600">Logs</span>
                                         </span>
-                                        <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-white/50">
+                                        <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-zinc-900/50">
                                             FARM TO TABLE
                                         </span>
                                     </span>
                                 </div>
-                                <p className="mt-4 max-w-xs font-sans text-sm leading-relaxed font-medium text-white/60">
+                                <p className="mt-4 max-w-xs font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
                                     Track every egg batch from the farm gate to the store shelf
                                     - simple, fast, and secure.
                                 </p>
-                                <div className="mt-5 flex flex-wrap gap-2">
-                                    <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-white/20 px-2 py-1 font-pixel text-sm tracking-wider text-white/70">
-                                        <ShieldCheck className="size-3.5 stroke-[2.5] text-yellow-400" />
-                                        FARM TRACKED
-                                    </span>
-                                    <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-white/20 px-2 py-1 font-pixel text-sm tracking-wider text-white/70">
-                                        <Fingerprint className="size-3.5 stroke-[2.5] text-yellow-400" />
-                                        TAMPER-PROOF
-                                    </span>
-                                </div>
                             </div>
 
                             {FOOTER_COLUMNS.map((column) => (
                                 <div key={column.title}>
-                                    <h4 className="font-pixel text-lg tracking-wider text-yellow-400 uppercase">
+                                    <h4 className="font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900">
                                         {column.title}
                                     </h4>
                                     <ul className="mt-4 space-y-2.5">
@@ -418,7 +391,7 @@ export default function Welcome() {
                                             <li key={link.label}>
                                                 <Link
                                                     href={link.href}
-                                                    className="group inline-flex items-center gap-1.5 font-sans text-sm font-medium text-white/60 transition-colors hover:text-white"
+                                                    className="group inline-flex items-center gap-1.5 font-sans text-sm font-medium text-zinc-900/70 transition-colors hover:text-zinc-900"
                                                 >
                                                     <ChevronRight className="size-3.5 stroke-[2.5] text-orange-500 transition-transform duration-200 group-hover:translate-x-0.5" />
                                                     {link.label}
@@ -430,18 +403,10 @@ export default function Welcome() {
                             ))}
                         </div>
 
-                        <div className="mt-12 flex flex-col gap-3 border-t-2 border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="font-pixel text-sm tracking-wider text-white/50">
+                        <div className="mt-12 border-t-2 border-zinc-900/15 pt-6">
+                            <p className="font-pixel text-sm tracking-wider text-zinc-900/60">
                                 © 2026 ITLOGS
                             </p>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-md border-2 border-white/20 px-2 py-1 font-pixel text-sm tracking-wider text-white/60">
-                                    SECURE & VERIFIED
-                                </span>
-                                <span className="rounded-md bg-yellow-400 px-2 py-1 font-pixel text-sm tracking-wider text-zinc-900 shadow-cartoon-sm">
-                                    v1.0.0
-                                </span>
-                            </div>
                         </div>
                     </div>
                 </footer>

@@ -141,7 +141,7 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                                     <tr
                                         key={batch.id}
                                         className={`border-b border-dashed border-zinc-900/20 transition-colors last:border-none hover:bg-yellow-100 ${
-                                            batch.status === 'RECALLED' ? 'bg-zinc-900 text-white' : ''
+                                            batch.status === 'RECALLED' ? 'bg-yellow-100' : ''
                                         }`}
                                     >
                                         <td className="px-4 py-3">

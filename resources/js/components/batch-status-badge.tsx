@@ -9,7 +9,7 @@ const CONFIG: Record<BatchStatus, { label: string; icon: LucideIcon; className: 
     IN_TRANSIT: { label: 'In Transit', icon: Truck, className: 'bg-orange-500 text-zinc-900' },
     ON_SHELF: { label: 'On Shelf', icon: ShoppingBasket, className: 'bg-yellow-400 text-zinc-900' },
     REJECTED: { label: 'Rejected', icon: AlertTriangle, className: 'bg-white text-zinc-900' },
-    RECALLED: { label: 'Recalled', icon: RotateCcw, className: 'bg-zinc-900 text-white animate-pulse' },
+    RECALLED: { label: 'Recalled', icon: RotateCcw, className: 'bg-orange-500 text-zinc-900 animate-pulse' },
 };
 
 export function BatchStatusBadge({ status }: { status: BatchStatus }) {

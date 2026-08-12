@@ -92,8 +92,8 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                 </form>
 
                 {notFound && (
-                    <div className="flex items-center gap-3 rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-5 font-cartoon font-bold uppercase tracking-wide text-white shadow-cartoon-lg">
-                        <XCircle className="size-6 shrink-0 stroke-[2.5]" />
+                    <div className="flex items-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-lg">
+                        <XCircle className="size-6 shrink-0 stroke-[2.5] text-orange-500" />
                         Batch not found. Check the UUID and try again.
                     </div>
                 )}

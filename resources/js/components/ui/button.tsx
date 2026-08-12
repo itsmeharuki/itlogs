@@ -17,7 +17,7 @@ const buttonVariants = cva(
           "bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100",
         ghost: "border-transparent shadow-none hover:bg-yellow-100 text-zinc-900",
         destructive:
-          "bg-zinc-900 text-white shadow-cartoon-md hover:bg-zinc-800",
+          "bg-orange-500 text-zinc-900 shadow-cartoon-md hover:bg-orange-600",
         link: "border-transparent shadow-none text-orange-600 underline-offset-4 hover:underline",
       },
       size: {

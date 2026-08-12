@@ -54,7 +54,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                             className={cn(
                                 'flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm',
                                 log.action === 'RECALLED'
-                                    ? 'bg-zinc-900 text-white'
+                                    ? 'bg-orange-500 text-zinc-900'
                                     : log.action === 'REJECTED'
                                       ? 'bg-white text-zinc-900'
                                       : log.action === 'ACCEPTED'
@@ -80,7 +80,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                             </p>
 
                             {log.action === 'RECALLED' && log.rejection_reason && (
-                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-zinc-900 p-2 font-pixel text-sm tracking-wide text-white">
+                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-yellow-100 p-2 font-pixel text-sm tracking-wide text-zinc-900">
                                     {log.rejection_reason.toUpperCase()}
                                 </p>
                             )}

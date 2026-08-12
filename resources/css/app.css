@@ -155,30 +155,17 @@
 }
 
 @utility bg-grid-paper {
-    /* Soft, blurred-feel grid: fainter lines + wider spacing so the
-       pattern recedes into the background instead of distracting. */
+    /* Soft grid: a touch more visible than before so the pattern reads
+       as a subtle retro texture without overpowering the content. */
     background-image:
-        linear-gradient(to right, rgba(24, 24, 27, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(24, 24, 27, 0.035) 1px, transparent 1px);
-    background-size: 28px 28px;
+        linear-gradient(to right, rgba(24, 24, 27, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
 }
 
 /* ==========================================================================
- * PIXEL ANIMATION SYSTEM
- * Scanlines and entrance effects - all inside the 3-color map.
+ * PIXEL EFFECTS - all inside the 3-color map.
  * ========================================================================== */
-@keyframes itlogs-scanline {
-    0% {
-        transform: translateY(-120%);
-    }
-    100% {
-        transform: translateY(120%);
-    }
-}
-
-@utility animate-scanline {
-    animation: itlogs-scanline 5s linear infinite;
-}
 
 /* Pixelated stepped corners - retro arcade silhouette.
  * NOTE: clip-path would clip box-shadows, so the hard 2D shadow is
@@ -207,12 +194,6 @@
         0 calc(100% - 10px)
     );
     filter: drop-shadow(2px 2px 0px #18181b);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-scanline {
-        animation: none;
-    }
 }
 
 @layer base {

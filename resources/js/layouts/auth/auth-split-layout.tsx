@@ -12,8 +12,8 @@ export default function AuthSplitLayout({
 
     return (
         <div className="bg-grid-paper relative grid min-h-svh flex-col items-center justify-center bg-white px-8 py-10 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-            <div className="relative hidden h-full flex-col justify-center p-10 lg:flex">
-                <div className="absolute inset-0 bg-zinc-900" />
+            <div className="relative hidden h-full flex-col justify-center border-r-2 border-zinc-900 p-10 lg:flex">
+                <div className="bg-grid-paper absolute inset-0 bg-white" />
                 <div className="relative z-10 mx-auto flex max-w-md flex-col gap-6">
                     <Link
                         href={home()}
@@ -22,14 +22,14 @@ export default function AuthSplitLayout({
                         <span className="flex size-12 items-center justify-center rounded-xl border-2 border-zinc-900 bg-orange-500 shadow-cartoon-md">
                             <Egg className="size-6 stroke-[2.5] text-zinc-900" />
                         </span>
-                        <span className="font-cartoon text-xl font-bold uppercase tracking-wider text-white">
+                        <span className="font-cartoon text-xl font-bold uppercase tracking-wider text-zinc-900">
                             {name}
                         </span>
                     </Link>
-                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-white">
+                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
                         Every handoff verified on the ledger.
                     </h2>
-                    <p className="font-sans text-sm font-medium text-white/70">
+                    <p className="font-sans text-sm font-medium text-zinc-900/70">
                         Farm trays to store shelves - every handoff scanned, signed,
                         and verified along the way.
                     </p>

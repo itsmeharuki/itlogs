@@ -28,7 +28,7 @@ export function FreshnessBadge({ daysRemaining }: { daysRemaining: number | null
     }
 
     return (
-        <Badge variant="outline" className="bg-zinc-900 text-white animate-pulse">
+        <Badge variant="outline" className="bg-orange-500 text-zinc-900 animate-pulse">
             <Skull className="size-3.5 stroke-[2.5]" />
             {FRESHNESS_LABELS.expired} · Checkout blocked
         </Badge>

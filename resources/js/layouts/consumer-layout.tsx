@@ -23,13 +23,10 @@ export default function ConsumerLayout({ children }: { children: React.ReactNode
 
             <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
 
-            <footer className="border-t-2 border-zinc-900 bg-yellow-400">
+            <footer className="border-t-2 border-zinc-900 bg-white">
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
-                    <p className="font-pixel text-sm tracking-wide text-zinc-900">
-                        EGG TRACEABILITY SYSTEM
-                    </p>
-                    <p className="font-pixel text-sm tracking-wide text-zinc-900/70">
-                        FARM TO SHELF TRACKING
+                    <p className="font-sans text-sm font-semibold text-zinc-900/60">
+                        © 2026 itLogs · Egg Traceability
                     </p>
                 </div>
             </footer>

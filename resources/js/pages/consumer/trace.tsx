@@ -33,8 +33,8 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                 </div>
 
                 {isRecalled && (
-                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-zinc-900 p-5 font-cartoon text-xl font-bold uppercase tracking-wider text-white shadow-cartoon-xl">
-                        <AlertTriangle className="size-8 stroke-[2.5]" />
+                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon text-xl font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-xl">
+                        <AlertTriangle className="size-8 stroke-[2.5] text-orange-500" />
                         Recalled Batch - Do Not Consume
                     </div>
                 )}
