@@ -73,40 +73,36 @@ export default function About() {
             </section>
 
             <section id="how-it-works" className="mt-20 scroll-mt-24">
-                <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
-                    <div className="flex items-center gap-3 border-b-2 border-zinc-900 bg-yellow-400 px-5 py-4">
-                        <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-white">
-                            <Truck className="size-5 stroke-[2.5] text-zinc-900" />
-                        </span>
-                        <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
-                            The journey
-                        </h2>
-                    </div>
-                    <div className="p-5 sm:p-6">
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
-                            {STEPS.map((step, index) => (
-                                <div
-                                    key={step.title}
-                                    className="group flex flex-1 flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
-                                            <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
-                                        </span>
-                                        <span className="font-pixel text-3xl tracking-wide text-orange-600">
-                                            0{index + 1}
-                                        </span>
-                                    </div>
-                                    <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
-                                        {step.title}
-                                    </h3>
-                                    <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
-                                        {step.description}
-                                    </p>
-                                </div>
-                            ))}
+                <div className="mb-8 flex items-center gap-3">
+                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                        <Truck className="size-5 stroke-[2.5] text-zinc-900" />
+                    </span>
+                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                        The journey
+                    </h2>
+                </div>
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+                    {STEPS.map((step, index) => (
+                        <div
+                            key={step.title}
+                            className="group flex flex-1 flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
+                        >
+                            <div className="flex items-center justify-between">
+                                <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                    <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                </span>
+                                <span className="font-pixel text-3xl tracking-wide text-orange-600">
+                                    0{index + 1}
+                                </span>
+                            </div>
+                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                {step.title}
+                            </h3>
+                            <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
+                                {step.description}
+                            </p>
                         </div>
-                    </div>
+                    ))}
                 </div>
             </section>
 

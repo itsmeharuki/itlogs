@@ -146,7 +146,7 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={200}>
-                    <p className="mt-6 max-w-xl font-sans text-base leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
+                    <p className="mt-6 max-w-xl font-sans text-lg leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
                         itLogs tracks every egg batch{' '}
                         <strong className="font-bold text-zinc-900">
                             from the farm to the store shelf
@@ -186,59 +186,56 @@ export default function Welcome() {
             {/* ============ HOW IT WORKS ============ */}
             <section id="how-it-works" className="mt-20 scroll-mt-24">
                 <Reveal>
-                    <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
-                        <div className="flex items-center gap-3 border-b-2 border-zinc-900 bg-yellow-400 px-5 py-4">
-                            <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-white">
-                                <ListChecks className="size-5 stroke-[2.5] text-zinc-900" />
-                            </span>
+                    <div className="mb-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                            <ListChecks className="size-5 stroke-[2.5] text-zinc-900" />
+                        </span>
+                        <div>
                             <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
                                 How it works
                             </h2>
-                        </div>
-
-                        <div className="p-5 sm:p-6">
-                            <p className="mb-6 font-sans text-sm font-medium text-zinc-900/60">
+                            <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
                                 From the farm to your table -{' '}
                                 <strong className="font-bold text-orange-600">one scan</strong> tells
                                 the whole story.
                             </p>
-
-                            <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
-                                {JOURNEY.map((step, index) => (
-                                    <Fragment key={step.title}>
-                                        <Reveal delay={index * 100} className="flex-1">
-                                            <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
-                                                <div className="flex items-center justify-between">
-                                                    <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
-                                                        <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
-                                                    </span>
-                                                    <span className="font-pixel text-3xl tracking-wide text-orange-600">
-                                                        0{index + 1}
-                                                    </span>
-                                                </div>
-                                                <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
-                                                    {step.title}
-                                                </h3>
-                                                <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
-                                                    {step.description}
-                                                </p>
-                                                <span className="mt-auto w-fit rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-1 font-pixel text-xs tracking-wider text-zinc-900">
-                                                    {step.tag}
-                                                </span>
-                                            </div>
-                                        </Reveal>
-
-                                        {index < JOURNEY.length - 1 && (
-                                            <div className="flex shrink-0 items-center justify-center self-center">
-                                                <ArrowRight className="size-5 rotate-90 stroke-[2.5] text-orange-500 lg:rotate-0" />
-                                            </div>
-                                        )}
-                                    </Fragment>
-                                ))}
-                            </div>
                         </div>
                     </div>
                 </Reveal>
+
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+                    {JOURNEY.map((step, index) => (
+                        <Fragment key={step.title}>
+                            <Reveal delay={index * 100} className="flex-1">
+                                <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
+                                    <div className="flex items-center justify-between">
+                                        <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                            <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                        </span>
+                                        <span className="font-pixel text-3xl tracking-wide text-orange-600">
+                                            0{index + 1}
+                                        </span>
+                                    </div>
+                                    <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                        {step.title}
+                                    </h3>
+                                    <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
+                                        {step.description}
+                                    </p>
+                                    <span className="mt-auto w-fit rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-1 font-pixel text-xs tracking-wider text-zinc-900">
+                                        {step.tag}
+                                    </span>
+                                </div>
+                            </Reveal>
+
+                            {index < JOURNEY.length - 1 && (
+                                <div className="flex shrink-0 items-center justify-center self-center">
+                                    <ArrowRight className="size-5 rotate-90 stroke-[2.5] text-orange-500 lg:rotate-0" />
+                                </div>
+                            )}
+                        </Fragment>
+                    ))}
+                </div>
             </section>
 
             {/* ============ CTA BANNER ============ */}
