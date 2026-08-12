@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight, Egg, Menu } from 'lucide-react';
+import {
+    ChevronRight,
+    Egg,
+    Home,
+    Info,
+    Mail,
+    Menu,
+    ScanSearch,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,6 +16,8 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { cn } from '@/lib/utils';
 import { dashboard, home, login } from '@/routes';
 
 type FooterHref = string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
@@ -43,14 +53,15 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: FooterHref 
 ];
 
 const NAV_ITEMS = [
-    { label: 'Home', href: home() },
-    { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
-    { label: 'Verify', href: '/trace/lookup' },
+    { label: 'Home', href: home(), icon: Home },
+    { label: 'About', href: '/about', icon: Info },
+    { label: 'Contact', href: '/contact', icon: Mail },
+    { label: 'Verify', href: '/trace/lookup', icon: ScanSearch },
 ];
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
     const { auth } = usePage().props;
+    const { isCurrentUrl } = useCurrentUrl();
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const authHref = auth.user ? dashboard() : login();
@@ -87,10 +98,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                     </nav>
 
                     {/* Mobile nav */}
-                    <div className="flex items-center gap-2 md:hidden">
-                        <Button asChild size="lg" className="px-4">
-                            <Link href={authHref}>{authLabel}</Link>
-                        </Button>
+                    <div className="md:hidden">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -108,31 +116,54 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetContent
                     side="right"
-                    className="flex w-72 flex-col border-l-2 border-zinc-900 bg-white p-0"
+                    className="flex w-72 flex-col gap-0 border-l-2 border-zinc-900 bg-white p-0"
                 >
-                    <SheetHeader className="border-b-2 border-zinc-900 px-4 py-3">
+                    <SheetHeader className="border-b-2 border-zinc-900 px-4 py-4">
                         <SheetTitle className="flex items-center gap-2.5">
                             <span className="pixel-corner flex size-9 items-center justify-center border-2 border-zinc-900 bg-orange-500">
                                 <Egg className="size-4 stroke-[2.5] text-zinc-900" />
                             </span>
-                            <span className="font-cartoon text-lg font-bold uppercase tracking-wider text-zinc-900">
-                                it<span className="text-orange-600">Logs</span>
+                            <span className="flex flex-col leading-none">
+                                <span className="font-cartoon text-lg font-bold uppercase tracking-wider text-zinc-900">
+                                    it<span className="text-orange-600">Logs</span>
+                                </span>
+                                <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-zinc-900/50">
+                                    FARM TO TABLE
+                                </span>
                             </span>
                         </SheetTitle>
                     </SheetHeader>
 
-                    <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto p-4">
-                        {NAV_ITEMS.map((item) => (
-                            <Link
-                                key={item.label}
-                                href={item.href}
-                                onClick={() => setMobileOpen(false)}
-                                className="flex min-h-[44px] items-center gap-3 rounded-xl border-2 border-zinc-900 bg-white px-4 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-sm transition-colors hover:bg-yellow-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-                            >
-                                {item.label}
-                            </Link>
-                        ))}
-                    </nav>
+                    <div className="flex flex-1 flex-col overflow-y-auto p-4">
+                        <p className="px-1 pb-2 font-pixel text-xs tracking-[0.2em] text-zinc-900/40">
+                            MENU
+                        </p>
+                        <nav className="flex flex-col gap-1.5">
+                            {NAV_ITEMS.map((item) => {
+                                const active = isCurrentUrl(item.href);
+
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={item.href}
+                                        onClick={() => setMobileOpen(false)}
+                                        className={cn(
+                                            'flex min-h-[48px] items-center gap-3 rounded-xl border-2 px-3.5 font-cartoon text-sm font-bold uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                                            active
+                                                ? 'border-zinc-900 bg-yellow-400 shadow-cartoon-sm'
+                                                : 'border-zinc-900 bg-white shadow-cartoon-sm hover:bg-yellow-100',
+                                        )}
+                                    >
+                                        <item.icon className="size-5 shrink-0 stroke-[2.5] text-zinc-900" />
+                                        <span className="text-zinc-900">{item.label}</span>
+                                        {active && (
+                                            <span className="ml-auto size-2 rounded-full bg-orange-500" />
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </div>
 
                     <div className="border-t-2 border-zinc-900 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                         <Button asChild size="lg" className="w-full">
