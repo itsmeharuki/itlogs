@@ -214,22 +214,25 @@ export default function Welcome() {
                         <Reveal>
                             <span className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-4 py-1.5 font-pixel text-lg tracking-wider text-zinc-900 shadow-cartoon-sm">
                                 <Zap className="size-4 stroke-[2.5]" />
-                                FRESH EGGS, FULLY TRACKED
+                                BLOCKCHAIN POWERED
                             </span>
                         </Reveal>
 
                         <Reveal delay={100}>
                             <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-wide text-zinc-900 sm:text-6xl">
-                                Know Where Your Eggs
+                                Know Where{" "}
+                                <span className="bg-yellow-400 px-2 text-zinc-900">Your Eggs</span>
                                 <span className="block text-orange-600">Come From.</span>
                             </h1>
                         </Reveal>
 
                         <Reveal delay={200}>
                             <p className="mt-5 max-w-xl font-sans text-base font-medium text-zinc-900/70">
-                                itLogs tracks every egg batch from the farm to the store shelf.
-                                Scan the QR label on any tray to see where your eggs came from,
-                                how they were handled, and how fresh they are.
+                                itLogs tracks every egg batch{' '}
+                                <strong className="font-bold text-zinc-900">from the farm to the store shelf</strong>.
+                                Scan the <strong className="font-bold text-orange-600">QR label</strong> on any tray to see{' '}
+                                <strong className="font-bold text-orange-600">where your eggs came from</strong>, how they were
+                                handled, and <strong className="font-bold text-orange-600">how fresh they are</strong>.
                             </p>
                         </Reveal>
 
