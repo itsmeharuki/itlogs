@@ -1,5 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, Factory, ScanSearch, ShieldCheck, Store, Truck } from 'lucide-react';
+import {
+    ArrowRight,
+    Factory,
+    Fingerprint,
+    HeartHandshake,
+    ScanSearch,
+    ShieldCheck,
+    Sparkles,
+    Store,
+    Truck,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { login } from '@/routes';
 
@@ -32,16 +42,19 @@ const STEPS = [
 
 const VALUES = [
     {
+        icon: Sparkles,
         title: 'Simple',
         description:
             'One QR scan tells the whole story. No apps, no accounts - just point and check.',
     },
     {
+        icon: Fingerprint,
         title: 'Honest',
         description:
             'Every handoff is signed digitally, so everyone along the way is accountable for the eggs they pass on.',
     },
     {
+        icon: HeartHandshake,
         title: 'Safe',
         description:
             'Records are sealed and tamper-proof, so what you see is exactly what happened.',
@@ -107,18 +120,34 @@ export default function About() {
             </section>
 
             <section className="mt-20">
-                <div className="mb-8">
-                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
-                        What we stand for
-                    </h2>
+                <div className="mb-8 flex items-center gap-3">
+                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                        <ShieldCheck className="size-5 stroke-[2.5] text-zinc-900" />
+                    </span>
+                    <div>
+                        <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                            What we stand for
+                        </h2>
+                        <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
+                            Three promises behind every tray.
+                        </p>
+                    </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-3">
-                    {VALUES.map((value) => (
+                    {VALUES.map((value, index) => (
                         <div
                             key={value.title}
-                            className="flex h-full flex-col gap-2.5 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm"
+                            className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
                         >
-                            <h3 className="font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900">
+                            <div className="flex items-center justify-between">
+                                <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                    <value.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                </span>
+                                <span className="font-pixel text-3xl tracking-wide text-orange-600">
+                                    0{index + 1}
+                                </span>
+                            </div>
+                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
                                 {value.title}
                             </h3>
                             <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
