@@ -1,81 +1,73 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
-    Boxes,
+    Blocks,
     ChevronRight,
     Egg,
-    Fingerprint,
-    QrCode,
+    Factory,
     ScanSearch,
     ShieldCheck,
-    ThermometerSun,
+    Store,
     Truck,
     Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 
-const FEATURES: { icon: LucideIcon; title: string; description: string }[] = [
+const JOURNEY: {
+    icon: LucideIcon;
+    title: string;
+    tag: string;
+    description: ReactNode;
+}[] = [
     {
-        icon: Egg,
-        title: 'Batch Records',
-        description:
-            'Every harvest is logged with flock, coop, and health details the moment it leaves the farm.',
+        icon: Factory,
+        title: 'Farm',
+        tag: 'AUTOMATIC MIRROR',
+        description: (
+            <>
+                Harvest is{' '}
+                <strong className="font-bold text-orange-600">recorded and sealed</strong> on the
+                blockchain automatically.
+            </>
+        ),
     },
     {
         icon: Truck,
-        title: 'Safe Handovers',
-        description:
-            'Temperature, handling, and vehicle checks are recorded at every stop along the way.',
+        title: 'Distributor',
+        tag: 'DIGITAL SIGNATURE',
+        description: (
+            <>
+                Scans the batch, <strong className="font-bold text-orange-600">checks the eggs</strong>, then{' '}
+                <strong className="font-bold text-orange-600">signs as proof</strong> it passed.
+            </>
+        ),
     },
     {
-        icon: Fingerprint,
-        title: 'Tamper Detection',
-        description:
-            'Each batch is digitally sealed, so any tampering is caught right away.',
+        icon: Store,
+        title: 'Retailer',
+        tag: 'VERIFIED ON ARRIVAL',
+        description: (
+            <>
+                <strong className="font-bold text-orange-600">Scans and checks</strong> again before the
+                eggs reach the shelf.
+            </>
+        ),
     },
     {
-        icon: QrCode,
-        title: 'QR Tray Labels',
-        description:
-            'Every tray carries a QR label. Scan it to check authenticity in seconds.',
-    },
-    {
-        icon: ThermometerSun,
-        title: 'Freshness Checks',
-        description:
-            'Quality rules protect egg freshness from the farm all the way to the shelf.',
-    },
-    {
-        icon: ShieldCheck,
-        title: 'Quick Recall',
-        description:
-            'If a problem is found, affected batches are pulled from shelves immediately.',
-    },
-];
-
-const STEPS: { number: string; title: string; description: string }[] = [
-    {
-        number: '01',
-        title: 'Recorded at the farm',
-        description:
-            'The farm logs the harvest and locks it in as the official record.',
-    },
-    {
-        number: '02',
-        title: 'Scanned at handover',
-        description:
-            'Drivers and store staff record temperature and handling at every stop.',
-    },
-    {
-        number: '03',
-        title: 'Checked at the store',
-        description:
-            'Shoppers scan the tray label - the record is verified instantly.',
+        icon: ScanSearch,
+        title: 'Customer',
+        tag: 'ONE-SCAN HISTORY',
+        description: (
+            <>
+                <strong className="font-bold text-orange-600">One scan</strong> shows the full journey from
+                the farm to your table.
+            </>
+        ),
     },
 ];
 
@@ -95,9 +87,9 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: FooterHref 
         title: 'Trust',
         links: [
             { label: 'Secure Ledger', href: '/trace' },
-            { label: 'Tamper Detection', href: '#capabilities' },
-            { label: 'QR Tray Labels', href: '#capabilities' },
-            { label: 'Recall Alerts', href: '#capabilities' },
+            { label: 'Farm to Table', href: '#how-it-works' },
+            { label: 'QR Tray Labels', href: '#how-it-works' },
+            { label: 'Recall Alerts', href: '#how-it-works' },
         ],
     },
     {
@@ -127,8 +119,8 @@ function Reveal({
         const el = ref.current;
 
         if (!el) {
-return;
-}
+            return;
+        }
 
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -212,16 +204,20 @@ export default function Welcome() {
                     {/* ============ HERO ============ */}
                     <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
                         <Reveal>
-                            <span className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-4 py-1.5 font-pixel text-lg tracking-wider text-zinc-900 shadow-cartoon-sm">
-                                <Zap className="size-4 stroke-[2.5]" />
+                            <span className="inline-flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-white py-1 pr-4 pl-1 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm">
+                                <span className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-orange-500">
+                                    <Blocks className="size-4 stroke-[2.5] text-zinc-900" />
+                                </span>
                                 BLOCKCHAIN POWERED
                             </span>
                         </Reveal>
 
                         <Reveal delay={100}>
                             <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-wide text-zinc-900 sm:text-6xl">
-                                Know Where{" "}
-                                <span className="bg-yellow-400 px-2 text-zinc-900">Your Eggs</span>
+                                Know Where{' '}
+                                <span className="bg-yellow-400 px-2 text-zinc-900">
+                                    Your Eggs
+                                </span>
                                 <span className="block text-orange-600">Come From.</span>
                             </h1>
                         </Reveal>
@@ -229,10 +225,20 @@ export default function Welcome() {
                         <Reveal delay={200}>
                             <p className="mt-5 max-w-xl font-sans text-base font-medium text-zinc-900/70">
                                 itLogs tracks every egg batch{' '}
-                                <strong className="font-bold text-zinc-900">from the farm to the store shelf</strong>.
-                                Scan the <strong className="font-bold text-orange-600">QR label</strong> on any tray to see{' '}
-                                <strong className="font-bold text-orange-600">where your eggs came from</strong>, how they were
-                                handled, and <strong className="font-bold text-orange-600">how fresh they are</strong>.
+                                <strong className="font-bold text-zinc-900">
+                                    from the farm to the store shelf
+                                </strong>
+                                . Scan the{' '}
+                                <strong className="font-bold text-orange-600">QR label</strong>{' '}
+                                on any tray to see{' '}
+                                <strong className="font-bold text-orange-600">
+                                    where your eggs came from
+                                </strong>
+                                , how they were handled, and{' '}
+                                <strong className="font-bold text-orange-600">
+                                    how fresh they are
+                                </strong>
+                                .
                             </p>
                         </Reveal>
 
@@ -254,101 +260,98 @@ export default function Welcome() {
                         </Reveal>
                     </section>
 
-                    {/* ============ PLATFORM CAPABILITIES ============ */}
-                    <section id="capabilities" className="mt-20 scroll-mt-24">
-                        <Reveal>
-                            <div className="mb-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                                <span className="pixel-corner flex size-12 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500">
-                                    <Boxes className="size-6 stroke-[2.5] text-zinc-900" />
-                                </span>
-                                <div>
-                                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
-                                        What itLogs Does
-                                    </h2>
-                                    <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
-                                        Everything you need to trust your eggs, start to finish.
-                                    </p>
-                                </div>
-                            </div>
-                        </Reveal>
-
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {FEATURES.map((feature, index) => (
-                                <Reveal key={feature.title} delay={(index % 3) * 90}>
-                                    <div className="group flex h-full flex-col gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-xl active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                                        <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
-                                            <feature.icon className="size-5 stroke-[2.5] text-zinc-900" />
-                                        </span>
-                                        <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
-                                            {feature.title}
-                                        </h3>
-                                        <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
-                                            {feature.description}
-                                        </p>
-                                    </div>
-                                </Reveal>
-                            ))}
-                        </div>
-                    </section>
-
                     {/* ============ HOW IT WORKS ============ */}
                     <section id="how-it-works" className="mt-20 scroll-mt-24">
                         <Reveal>
-                            <div className="rounded-2xl border-2 border-zinc-900 bg-yellow-100 p-6 shadow-cartoon-lg sm:p-8">
-                                <div className="flex items-center gap-3">
-                                    <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400">
-                                        <Zap className="size-5 stroke-[2.5] text-zinc-900" />
+                            <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
+                                <div className="flex items-center justify-between gap-3 border-b-2 border-zinc-900 bg-yellow-400 px-5 py-4">
+                                    <div className="flex items-center gap-3">
+                                        <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-white">
+                                            <Zap className="size-5 stroke-[2.5] text-zinc-900" />
+                                        </span>
+                                        <h2 className="font-cartoon text-2xl font-bold uppercase tracking-wide text-zinc-900">
+                                            How it works
+                                        </h2>
+                                    </div>
+                                    <span className="hidden rounded-lg border-2 border-zinc-900 bg-white px-3 py-1 font-pixel text-sm tracking-wider text-zinc-900 shadow-cartoon-sm sm:inline-block">
+                                        FARM TO TABLE
                                     </span>
-                                    <h2 className="font-cartoon text-2xl font-bold uppercase tracking-wide text-zinc-900">
-                                        How it works
-                                    </h2>
                                 </div>
-                                <ol className="mt-6 grid gap-4 font-sans text-sm font-medium text-zinc-900/80 sm:grid-cols-3">
-                                    {STEPS.map((step, index) => (
-                                        <Reveal key={step.number} delay={index * 120}>
-                                            <li className="group h-full rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="flex size-9 items-center justify-center rounded-lg border-2 border-zinc-900 bg-yellow-400 font-pixel text-lg text-zinc-900 shadow-cartoon-sm">
-                                                        {step.number}
-                                                    </span>
-                                                    <p className="font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900">
-                                                        {step.title}
-                                                    </p>
-                                                </div>
-                                                <p className="mt-3 leading-relaxed text-zinc-900/70">
-                                                    {step.description}
-                                                </p>
-                                            </li>
-                                        </Reveal>
-                                    ))}
-                                </ol>
+
+                                <div className="p-5 sm:p-6">
+                                    <p className="mb-6 font-sans text-sm font-medium text-zinc-900/60">
+                                        From the farm to your table -{' '}
+                                        <strong className="font-bold text-orange-600">one scan</strong> tells
+                                        the whole story.
+                                    </p>
+
+                                    <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+                                        {JOURNEY.map((step, index) => (
+                                            <Fragment key={step.title}>
+                                                <Reveal delay={index * 100} className="flex-1">
+                                                    <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                                                <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                                            </span>
+                                                            <span className="font-pixel text-3xl tracking-wide text-orange-600">
+                                                                0{index + 1}
+                                                            </span>
+                                                        </div>
+                                                        <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                                            {step.title}
+                                                        </h3>
+                                                        <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
+                                                            {step.description}
+                                                        </p>
+                                                        <span className="mt-auto w-fit rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-1 font-pixel text-xs tracking-wider text-zinc-900">
+                                                            {step.tag}
+                                                        </span>
+                                                    </div>
+                                                </Reveal>
+
+                                                {index < JOURNEY.length - 1 && (
+                                                    <div className="flex shrink-0 items-center justify-center self-center">
+                                                        <ArrowRight className="size-5 rotate-90 stroke-[2.5] text-orange-500 lg:rotate-0" />
+                                                    </div>
+                                                )}
+                                            </Fragment>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
                         </Reveal>
                     </section>
 
-                    {/* ============ CTA ============ */}
-                    <section className="relative mt-20 overflow-hidden">
+                    {/* ============ CTA BANNER ============ */}
+                    <section className="mt-20">
                         <Reveal>
-                            <div className="relative flex flex-col items-center gap-6 rounded-2xl border-2 border-zinc-900 bg-white p-8 text-center shadow-cartoon-xl sm:p-12">
-                                <span className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1.5 font-pixel text-base tracking-wider text-zinc-900 shadow-cartoon-sm">
+                            <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
+                                <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
+                                <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80" />
+                                <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm">
                                     <ShieldCheck className="size-4 stroke-[2.5]" />
                                     TRUSTED, FARM TO SHELF
                                 </span>
-                                <h2 className="max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
+                                <h2 className="relative mx-auto mt-5 max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
                                     Know exactly where your eggs come from?
                                 </h2>
-                                <p className="max-w-xl font-sans text-base font-medium text-zinc-900/70">
+                                <p className="relative mx-auto mt-3 max-w-xl font-sans text-base font-medium text-zinc-900/80">
                                     Producers can track their own batches. Shoppers can check
                                     any tray label they already have in hand.
                                 </p>
-                                <div className="flex flex-wrap items-center justify-center gap-3">
-                                    <Button asChild size="lg">
+                                <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        className="border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100"
+                                    >
                                         <Link href={auth.user ? dashboard() : login()}>
                                             {auth.user ? 'Open Dashboard' : 'Log in'}
                                             <ArrowRight className="size-5 stroke-[2.5]" />
                                         </Link>
                                     </Button>
-                                    <Button asChild size="lg" variant="secondary">
+                                    <Button asChild size="lg" variant="outline">
                                         <Link href="/trace/lookup">
                                             <ScanSearch className="size-5 stroke-[2.5]" />
                                             Verify
