@@ -116,12 +116,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetContent
                     side="right"
-                    className="flex w-72 flex-col gap-0 border-l-2 border-zinc-900 bg-white p-0"
+                    className="flex w-80 max-w-[85vw] flex-col gap-0 border-l-2 border-zinc-900 bg-white p-0 shadow-[5px_5px_0px_0px_#18181B]"
                 >
-                    <SheetHeader className="border-b-2 border-zinc-900 px-4 py-4">
-                        <SheetTitle className="flex items-center gap-2.5">
-                            <span className="pixel-corner flex size-9 items-center justify-center border-2 border-zinc-900 bg-orange-500">
-                                <Egg className="size-4 stroke-[2.5] text-zinc-900" />
+                    <SheetHeader className="border-b-2 border-zinc-900 px-5 py-4">
+                        <SheetTitle className="flex items-center gap-3">
+                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                                <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                             </span>
                             <span className="flex flex-col leading-none">
                                 <span className="font-cartoon text-lg font-bold uppercase tracking-wider text-zinc-900">
@@ -134,11 +134,11 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                         </SheetTitle>
                     </SheetHeader>
 
-                    <div className="flex flex-1 flex-col overflow-y-auto p-4">
-                        <p className="px-1 pb-2 font-pixel text-xs tracking-[0.2em] text-zinc-900/40">
+                    <div className="flex flex-1 flex-col overflow-y-auto px-3 py-5">
+                        <p className="px-3 pb-2 font-pixel text-xs tracking-[0.2em] text-zinc-900/40">
                             MENU
                         </p>
-                        <nav className="flex flex-col gap-1.5">
+                        <nav className="flex flex-col gap-1">
                             {NAV_ITEMS.map((item) => {
                                 const active = isCurrentUrl(item.href);
 
@@ -148,17 +148,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                                         href={item.href}
                                         onClick={() => setMobileOpen(false)}
                                         className={cn(
-                                            'flex min-h-[48px] items-center gap-3 rounded-xl border-2 px-3.5 font-cartoon text-sm font-bold uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                                            'group flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 font-cartoon text-sm font-bold uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
                                             active
-                                                ? 'border-zinc-900 bg-yellow-400 shadow-cartoon-sm'
-                                                : 'border-zinc-900 bg-white shadow-cartoon-sm hover:bg-yellow-100',
+                                                ? 'bg-orange-500 text-zinc-900 shadow-cartoon-sm'
+                                                : 'text-zinc-900/70 hover:bg-yellow-100 hover:text-zinc-900',
                                         )}
                                     >
                                         <item.icon className="size-5 shrink-0 stroke-[2.5] text-zinc-900" />
-                                        <span className="text-zinc-900">{item.label}</span>
-                                        {active && (
-                                            <span className="ml-auto size-2 rounded-full bg-orange-500" />
-                                        )}
+                                        <span className="flex-1">{item.label}</span>
+                                        <ChevronRight className="size-4 shrink-0 stroke-[2.5] text-zinc-900/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-900" />
                                     </Link>
                                 );
                             })}
