@@ -1,0 +1,131 @@
+export type EggGrade = 'PEEWEE' | 'SMALL' | 'MEDIUM' | 'LARGE' | 'XL' | 'JUMBO';
+
+export type ShellQuality = 'GRADE_A' | 'GRADE_B';
+
+export type BatchStatus =
+    | 'CREATED'
+    | 'DISPATCHED'
+    | 'IN_TRANSIT'
+    | 'ON_SHELF'
+    | 'REJECTED'
+    | 'RECALLED';
+
+export type CustodyAction = 'MINTED' | 'DISPATCHED' | 'ACCEPTED' | 'REJECTED' | 'RECALLED';
+
+export type Freshness = 'fresh' | 'near_expiry' | 'expired' | null;
+
+export type Handler = {
+    id: number;
+    name: string;
+};
+
+export type EggBatch = {
+    id: string;
+    reference_code: string;
+    farm: Handler | null;
+    current_owner: Handler | null;
+    laying_date: string;
+    laying_time_batch: string;
+    shelf_life_days: number;
+    expiry_date: string;
+    quantity_trays: number;
+    total_egg_count: number;
+    egg_grade: EggGrade;
+    shell_quality: ShellQuality;
+    flock_id: string;
+    coop_number: string;
+    hen_age_weeks: number;
+    health_cert_no: string;
+    status: BatchStatus;
+    besu_tx_hash: string | null;
+    trace_url: string;
+    days_remaining: number | null;
+    created_at: string;
+};
+
+export type CustodyLog = {
+    id: string;
+    action: CustodyAction;
+    from_user: Handler | null;
+    to_user: Handler | null;
+    temperature_celsius: number | null;
+    humidity_percentage: number | null;
+    breakage_count: number;
+    vehicle_plate_no: string | null;
+    rejection_reason: string | null;
+    besu_tx_hash: string | null;
+    created_at: string;
+};
+
+export type PaginationLink = {
+    url: string | null;
+    label: string;
+    active: boolean;
+};
+
+export type PaginationMeta = {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: PaginationLink[];
+};
+
+export type Verification = {
+    signature_valid: boolean;
+    live_hash: string;
+    ledger_hash: string | null;
+    verified: boolean;
+    ledger_healthy: boolean;
+};
+
+export type BatchFilters = {
+    search?: string;
+    status?: BatchStatus | '';
+    shelf_status?: 'ALL' | 'FRESH' | 'NEAR_EXPIRY' | 'EXPIRED';
+};
+
+export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {
+    CREATED: 'Created',
+    DISPATCHED: 'Dispatched',
+    IN_TRANSIT: 'In Transit',
+    ON_SHELF: 'On Shelf',
+    REJECTED: 'Rejected',
+    RECALLED: 'Recalled',
+};
+
+export const EGG_GRADES: EggGrade[] = ['PEEWEE', 'SMALL', 'MEDIUM', 'LARGE', 'XL', 'JUMBO'];
+
+export const SHELL_QUALITIES: ShellQuality[] = ['GRADE_A', 'GRADE_B'];
+
+export const REJECTION_REASONS = [
+    'Excessive shell damage',
+    'Temperature out of safe range (above 25C)',
+    'Unsanitary crates',
+    'Broken seals / tampered packaging',
+    'Incorrect batch manifest',
+] as const;
+
+export function freshnessOf(daysRemaining: number | null): Freshness {
+    if (daysRemaining === null) {
+        return null;
+    }
+
+    if (daysRemaining < 0) {
+        return 'expired';
+    }
+
+    if (daysRemaining < 3) {
+        return 'near_expiry';
+    }
+
+    return 'fresh';
+}
+
+export const FRESHNESS_LABELS: Record<Exclude<Freshness, null>, string> = {
+    fresh: 'Fresh',
+    near_expiry: 'Near Expiry',
+    expired: 'Expired',
+};

@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\CreateEggBatchAction;
+use App\Http\Requests\StoreBatchRequest;
+use App\Http\Resources\EggBatchResource;
+use App\Models\EggBatch;
+use App\Support\PaginationMeta;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class FarmBatchController extends Controller
+{
+    public function __construct(private readonly CreateEggBatchAction $createBatch) {}
+
+    /**
+     * Paginated list of batches minted by the authenticated farm.
+     */
+    public function index(Request $request): Response
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', Rule::in(EggBatch::STATUSES)],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $perPage = min((int) ($validated['per_page'] ?? 15), 100);
+
+        $batches = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('farm_id', $request->user()->id)
+            ->when($request->filled('search'), fn ($q) => $q->where(function ($qq) use ($request): void {
+                $search = $request->string('search')->toString();
+                $qq->where('id', 'LIKE', "%{$search}%")
+                    ->orWhere('flock_id', 'LIKE', "%{$search}%")
+                    ->orWhere('coop_number', 'LIKE', "%{$search}%")
+                    ->orWhere('health_cert_no', 'LIKE', "%{$search}%");
+            }))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->latest('created_at')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return Inertia::render('farm/batches', [
+            'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
+            'pagination' => PaginationMeta::from($batches),
+            'filters' => $request->only(['search', 'status']),
+        ]);
+    }
+
+    /**
+     * Harvest & minting form.
+     */
+    public function create(): Response
+    {
+        return Inertia::render('farm/create-batch');
+    }
+
+    /**
+     * Mint a new batch. Renders the form again with the printable tray label.
+     */
+    public function store(StoreBatchRequest $request): Response
+    {
+        $batch = $this->createBatch->handle($request->validated(), $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Batch minted and anchored to the ledger.']);
+
+        return Inertia::render('farm/create-batch', [
+            'createdBatch' => new EggBatchResource(
+                $batch->load(['farm:id,name', 'currentOwner:id,name']),
+            ),
+        ]);
+    }
+
+    /**
+     * Printable tray label with HMAC QR code.
+     */
+    public function show(EggBatch $batch, Request $request): Response
+    {
+        Gate::authorize('farm-batch', $batch);
+
+        return Inertia::render('farm/batch-label', [
+            'batch' => new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])),
+        ]);
+    }
+}

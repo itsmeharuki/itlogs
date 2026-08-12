@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property int $farm_id
+ * @property int $current_owner_id
+ * @property Carbon $laying_date
+ * @property Carbon $laying_time_batch
+ * @property int $shelf_life_days
+ * @property Carbon $expiry_date
+ * @property int $quantity_trays
+ * @property int $total_egg_count
+ * @property string $egg_grade
+ * @property string $shell_quality
+ * @property string $flock_id
+ * @property string $coop_number
+ * @property int $hen_age_weeks
+ * @property string $health_cert_no
+ * @property string $status
+ * @property string|null $besu_tx_hash
+ * @property string|null $qr_signature
+ * @property-read string $reference_code
+ * @property-read User|null $farm
+ * @property-read User|null $currentOwner
+ * @property-read Carbon|null $created_at
+ * @property-read Carbon|null $updated_at
+ * @property-read Carbon|null $deleted_at
+ */
+#[Fillable([
+    'farm_id',
+    'current_owner_id',
+    'laying_date',
+    'laying_time_batch',
+    'shelf_life_days',
+    'expiry_date',
+    'quantity_trays',
+    'total_egg_count',
+    'egg_grade',
+    'shell_quality',
+    'flock_id',
+    'coop_number',
+    'hen_age_weeks',
+    'health_cert_no',
+    'status',
+    'besu_tx_hash',
+    'qr_signature',
+])]
+class EggBatch extends Model
+{
+    use HasUuids, SoftDeletes;
+
+    public const STATUS_CREATED = 'CREATED';
+
+    public const STATUS_DISPATCHED = 'DISPATCHED';
+
+    public const STATUS_IN_TRANSIT = 'IN_TRANSIT';
+
+    public const STATUS_ON_SHELF = 'ON_SHELF';
+
+    public const STATUS_REJECTED = 'REJECTED';
+
+    public const STATUS_RECALLED = 'RECALLED';
+
+    public const GRADES = ['PEEWEE', 'SMALL', 'MEDIUM', 'LARGE', 'XL', 'JUMBO'];
+
+    public const SHELL_QUALITIES = ['GRADE_A', 'GRADE_B'];
+
+    public const STATUSES = [
+        self::STATUS_CREATED,
+        self::STATUS_DISPATCHED,
+        self::STATUS_IN_TRANSIT,
+        self::STATUS_ON_SHELF,
+        self::STATUS_REJECTED,
+        self::STATUS_RECALLED,
+    ];
+
+    public const EGGS_PER_TRAY = 30;
+
+    public const DEFAULT_SHELF_LIFE_DAYS = 30;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'laying_date' => 'date',
+            'laying_time_batch' => 'datetime',
+            'expiry_date' => 'date',
+            'shelf_life_days' => 'integer',
+            'quantity_trays' => 'integer',
+            'total_egg_count' => 'integer',
+            'hen_age_weeks' => 'integer',
+        ];
+    }
+
+    /**
+     * Human-friendly display reference derived from the random tail of the
+     * time-ordered UUID (e.g. ITL-3F2A9C81). The prefix of UUIDv7 ids is
+     * timestamp-based and would collide for batches minted within the same
+     * second, so the random suffix is used instead.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function referenceCode(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->displayCode());
+    }
+
+    private function displayCode(): string
+    {
+        return 'ITL-'.strtoupper(substr($this->id, -8));
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function farm(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'farm_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function currentOwner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'current_owner_id');
+    }
+
+    /**
+     * @return HasMany<CustodyLog, $this>
+     */
+    public function custodyLogs(): HasMany
+    {
+        return $this->hasMany(CustodyLog::class, 'egg_batch_id')->orderBy('created_at', 'asc');
+    }
+}

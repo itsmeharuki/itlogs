@@ -1,0 +1,61 @@
+<?php
+
+use App\Http\Controllers\ConsumerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FarmBatchController;
+use App\Http\Controllers\LogisticsController;
+use App\Http\Controllers\RecallController;
+use App\Http\Controllers\RetailController;
+use Illuminate\Support\Facades\Route;
+
+Route::inertia('/', 'welcome')->name('home');
+
+// Public consumer verification (zero login) - rate limited
+Route::get('/trace', [ConsumerController::class, 'lookup'])
+    ->middleware('throttle:60,1')
+    ->name('trace.lookup');
+Route::get('/trace/{batch}', [ConsumerController::class, 'show'])
+    ->middleware('throttle:60,1')
+    ->name('trace.show');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // TASK 3 - Farm origin: harvest & minting
+    Route::middleware('role:FARM')->prefix('farm')->name('farm.')->group(function () {
+        Route::get('/batches', [FarmBatchController::class, 'index'])->name('batches.index');
+        Route::get('/batches/create', [FarmBatchController::class, 'create'])->name('batches.create');
+        Route::post('/batches', [FarmBatchController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('batches.store');
+        Route::get('/batches/{batch}', [FarmBatchController::class, 'show'])->name('batches.show');
+    });
+
+    // TASK 4 - Logistics: driver pickup handshake
+    Route::middleware('role:LOGISTICS')->prefix('logistics')->name('logistics.')->group(function () {
+        Route::get('/', [LogisticsController::class, 'index'])->name('index');
+        Route::get('/scan', [LogisticsController::class, 'scan'])->name('scan');
+        Route::get('/batches/{batch}', [LogisticsController::class, 'show'])->name('batches.show');
+        Route::post('/batches/{batch}/transfer', [LogisticsController::class, 'transfer'])
+            ->middleware('throttle:30,1')
+            ->name('batches.transfer');
+    });
+
+    // TASK 5 - Retail: receiving & shelf management
+    Route::middleware('role:RETAIL')->prefix('retail')->name('retail.')->group(function () {
+        Route::get('/', [RetailController::class, 'index'])->name('index');
+        Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
+            ->middleware('throttle:30,1')
+            ->name('batches.receive');
+    });
+
+    // TASK 7 - Regulatory emergency recalls
+    Route::middleware('role:AUDITOR')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/recalls', [RecallController::class, 'index'])->name('recalls.index');
+        Route::post('/recalls', [RecallController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('recalls.store');
+    });
+});
+
+require __DIR__.'/settings.php';
