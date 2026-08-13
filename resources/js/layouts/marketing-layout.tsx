@@ -109,18 +109,30 @@ export default function MarketingLayout({
 
                     {/* Center nav (desktop) */}
                     <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
-                        {CENTER_NAV_ITEMS.map((item) => (
-                            <Button
-                                key={item.label}
-                                asChild
-                                variant="ghost"
-                                className={cn(
-                                    isCurrentUrl(item.href) && 'bg-yellow-100',
-                                )}
-                            >
-                                <Link href={item.href}>{item.label}</Link>
-                            </Button>
-                        ))}
+                        {CENTER_NAV_ITEMS.map((item) => {
+                            const active = isCurrentUrl(item.href);
+
+                            return (
+                                <Button
+                                    key={item.label}
+                                    asChild
+                                    variant="ghost"
+                                    className={cn(
+                                        'relative px-4 hover:bg-transparent',
+                                        active
+                                            ? 'text-orange-600'
+                                            : 'text-zinc-900/70 hover:text-zinc-900',
+                                    )}
+                                >
+                                    <Link href={item.href}>
+                                        {item.label}
+                                        {active && (
+                                            <span className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-full bg-orange-500" />
+                                        )}
+                                    </Link>
+                                </Button>
+                            );
+                        })}
                     </nav>
 
                     {/* Right actions (desktop) */}
@@ -129,8 +141,10 @@ export default function MarketingLayout({
                             asChild
                             variant="ghost"
                             className={cn(
-                                isCurrentUrl('/trace/lookup') &&
-                                    'bg-yellow-100',
+                                'hover:bg-transparent',
+                                isCurrentUrl('/trace/lookup')
+                                    ? 'text-orange-600'
+                                    : 'text-zinc-900/70 hover:text-zinc-900',
                             )}
                         >
                             <Link href="/trace/lookup">Verify</Link>
