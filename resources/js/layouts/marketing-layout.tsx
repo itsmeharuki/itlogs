@@ -1,21 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    ChevronRight,
-    Egg,
-    Home,
-    Info,
-    Mail,
-    Menu,
-    ScanSearch,
-} from 'lucide-react';
+import { ChevronRight, Egg, Home, Info, Mail, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-} from '@/components/ui/sheet';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login } from '@/routes';
@@ -76,7 +62,6 @@ export default function MarketingLayout({
 }) {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
-    const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
@@ -155,89 +140,54 @@ export default function MarketingLayout({
                         </Button>
                     </div>
 
-                    {/* Mobile nav */}
+                    {/* Mobile: auth action */}
                     <div className="md:hidden">
                         <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-11 rounded-xl border-2 border-zinc-900 shadow-cartoon-sm"
-                            aria-label="Open menu"
-                            onClick={() => setMobileOpen(true)}
+                            asChild
+                            size="sm"
+                            className="h-10 min-h-[44px] rounded-xl px-4 shadow-cartoon-sm"
                         >
-                            <Menu className="size-5 stroke-[2.5]" />
+                            <Link href={authHref}>{authLabel}</Link>
                         </Button>
                     </div>
                 </div>
             </header>
 
-            {/* Mobile sidebar */}
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetContent
-                    side="right"
-                    className="flex w-80 max-w-[85vw] flex-col gap-0 border-l-2 border-zinc-900 bg-white p-0 shadow-[5px_5px_0px_0px_#18181B]"
-                >
-                    <SheetHeader className="border-b-2 border-zinc-900 px-5 py-4">
-                        <SheetTitle className="flex items-center gap-3">
-                            <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner">
-                                <Egg className="size-5 stroke-[2.5] text-zinc-900" />
-                            </span>
-                            <span className="flex flex-col leading-none">
-                                <span className="font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase">
-                                    it
-                                    <span className="text-orange-600">
-                                        Logs
-                                    </span>
-                                </span>
-                                <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-zinc-900/50">
-                                    FARM TO TABLE
-                                </span>
-                            </span>
-                        </SheetTitle>
-                    </SheetHeader>
+            {/* Native mobile bottom tab bar */}
+            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden">
+                <div className="flex items-stretch justify-around px-2 pt-1.5">
+                    {NAV_ITEMS.map((item) => {
+                        const active = isCurrentUrl(item.href);
 
-                    <div className="flex flex-1 flex-col overflow-y-auto px-3 py-5">
-                        <p className="px-3 pb-2 font-pixel text-xs tracking-[0.2em] text-zinc-900/40">
-                            MENU
-                        </p>
-                        <nav className="flex flex-col gap-1">
-                            {NAV_ITEMS.map((item) => {
-                                const active = isCurrentUrl(item.href);
-
-                                return (
-                                    <Link
-                                        key={item.label}
-                                        href={item.href}
-                                        onClick={() => setMobileOpen(false)}
-                                        className={cn(
-                                            'group flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 font-cartoon text-sm font-bold tracking-wider uppercase transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-                                            active
-                                                ? 'bg-orange-500/90 text-zinc-900 shadow-cartoon-sm'
-                                                : 'text-zinc-900/70 hover:bg-yellow-100 hover:text-zinc-900',
-                                        )}
-                                    >
-                                        <item.icon className="size-5 shrink-0 stroke-[2.5] text-zinc-900" />
-                                        <span className="flex-1">
-                                            {item.label}
-                                        </span>
-                                        <ChevronRight className="size-4 shrink-0 stroke-[2.5] text-zinc-900/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-900" />
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
-
-                    <div className="border-t-2 border-zinc-900 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                        <Button asChild size="lg" className="w-full">
+                        return (
                             <Link
-                                href={authHref}
-                                onClick={() => setMobileOpen(false)}
+                                key={item.label}
+                                href={item.href}
+                                className={cn(
+                                    'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                                    active
+                                        ? 'text-zinc-900'
+                                        : 'text-zinc-900/45 hover:text-zinc-900',
+                                )}
                             >
-                                {authLabel}
+                                <span
+                                    className={cn(
+                                        'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
+                                        active
+                                            ? 'border-zinc-900 bg-orange-500 shadow-cartoon-sm'
+                                            : 'border-transparent',
+                                    )}
+                                >
+                                    <item.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                </span>
+                                <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
+                                    {item.label}
+                                </span>
                             </Link>
-                        </Button>
-                    </div>
-                </SheetContent>
-            </Sheet>
+                        );
+                    })}
+                </div>
+            </nav>
 
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
                 {children}
@@ -298,6 +248,9 @@ export default function MarketingLayout({
                     </div>
                 </div>
             </footer>
+
+            {/* Spacer so the fixed bottom nav never covers content */}
+            <div aria-hidden="true" className="h-24 md:hidden" />
         </div>
     );
 }

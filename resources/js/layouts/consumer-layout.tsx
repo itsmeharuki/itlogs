@@ -49,7 +49,7 @@ export default function ConsumerLayout({
             </main>
 
             <footer className="border-t-2 border-zinc-900 bg-white">
-                <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
+                <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                     <p className="font-sans text-sm font-semibold text-zinc-900/60">
                         © 2026 itLogs · Egg Traceability
                     </p>
