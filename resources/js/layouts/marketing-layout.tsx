@@ -74,7 +74,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
     const authLabel = auth.user ? 'Dashboard' : 'Log in';
 
     return (
-        <div className="bg-grid-paper flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900">
+        <div className="relative isolate flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900">
+            {/* Decorative background: subtle grid pattern */}
+            <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <div className="absolute inset-0 bg-grid-paper" />
+            </div>
+
             <header className="sticky top-0 z-40 border-b-2 border-zinc-900 bg-white shadow-cartoon-sm">
                 <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
                     <Link href={home()} className="group flex min-w-0 items-center gap-2.5">

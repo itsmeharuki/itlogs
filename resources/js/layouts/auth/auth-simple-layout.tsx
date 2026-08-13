@@ -9,7 +9,11 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="bg-grid-paper flex min-h-svh flex-col items-center justify-center gap-6 bg-white p-6 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 md:p-10">
+        <div className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 bg-white p-6 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 md:p-10">
+            {/* Decorative background: subtle grid pattern */}
+            <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                <div className="absolute inset-0 bg-grid-paper" />
+            </div>
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
