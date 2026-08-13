@@ -8,7 +8,7 @@ import {
     Menu,
     ScanSearch,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -20,9 +20,13 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login } from '@/routes';
 
-type FooterHref = string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
+type FooterHref =
+    string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
 
-const FOOTER_COLUMNS: { title: string; links: { label: string; href: FooterHref }[] }[] = [
+const FOOTER_COLUMNS: {
+    title: string;
+    links: { label: string; href: FooterHref }[];
+}[] = [
     {
         title: 'Platform',
         links: [
@@ -65,10 +69,24 @@ const CENTER_NAV_ITEMS = [
     { label: 'Contact', href: '/contact' },
 ];
 
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default function MarketingLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     const authHref = auth.user ? dashboard() : login();
     const authLabel = auth.user ? 'Dashboard' : 'Log in';
@@ -80,14 +98,22 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 <div className="absolute inset-0 bg-grid-paper" />
             </div>
 
-            <header className="sticky top-0 z-40 border-b-2 border-zinc-900 bg-white shadow-cartoon-sm">
-                <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
-                    <Link href={home()} className="group flex min-w-0 items-center gap-2.5">
-                        <span className="pixel-corner flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:size-11">
+            <header
+                className={cn(
+                    'sticky top-0 z-40 transition-all duration-300',
+                    scrolled && 'backdrop-blur-md',
+                )}
+            >
+                <div className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4">
+                    <Link
+                        href={home()}
+                        className="group flex min-w-0 items-center gap-2.5"
+                    >
+                        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-11">
                             <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <span className="flex min-w-0 flex-col leading-none">
-                            <span className="truncate font-cartoon text-lg font-bold uppercase tracking-wider text-zinc-900 sm:text-xl">
+                            <span className="truncate font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase sm:text-xl">
                                 it<span className="text-orange-600">Logs</span>
                             </span>
                             <span className="mt-1 hidden font-pixel text-xs tracking-[0.2em] text-zinc-900/50 sm:block">
@@ -103,7 +129,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                                 key={item.label}
                                 asChild
                                 variant="ghost"
-                                className={cn(isCurrentUrl(item.href) && 'bg-yellow-100')}
+                                className={cn(
+                                    isCurrentUrl(item.href) && 'bg-yellow-100',
+                                )}
                             >
                                 <Link href={item.href}>{item.label}</Link>
                             </Button>
@@ -115,7 +143,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                         <Button
                             asChild
                             variant="ghost"
-                            className={cn(isCurrentUrl('/trace/lookup') && 'bg-yellow-100')}
+                            className={cn(
+                                isCurrentUrl('/trace/lookup') &&
+                                    'bg-yellow-100',
+                            )}
                         >
                             <Link href="/trace/lookup">Verify</Link>
                         </Button>
@@ -147,12 +178,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 >
                     <SheetHeader className="border-b-2 border-zinc-900 px-5 py-4">
                         <SheetTitle className="flex items-center gap-3">
-                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500/90">
+                            <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner">
                                 <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                             </span>
                             <span className="flex flex-col leading-none">
-                                <span className="font-cartoon text-lg font-bold uppercase tracking-wider text-zinc-900">
-                                    it<span className="text-orange-600">Logs</span>
+                                <span className="font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase">
+                                    it
+                                    <span className="text-orange-600">
+                                        Logs
+                                    </span>
                                 </span>
                                 <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-zinc-900/50">
                                     FARM TO TABLE
@@ -175,14 +209,16 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                                         href={item.href}
                                         onClick={() => setMobileOpen(false)}
                                         className={cn(
-                                            'group flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 font-cartoon text-sm font-bold uppercase tracking-wider transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                                            'group flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 font-cartoon text-sm font-bold tracking-wider uppercase transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
                                             active
                                                 ? 'bg-orange-500/90 text-zinc-900 shadow-cartoon-sm'
                                                 : 'text-zinc-900/70 hover:bg-yellow-100 hover:text-zinc-900',
                                         )}
                                     >
                                         <item.icon className="size-5 shrink-0 stroke-[2.5] text-zinc-900" />
-                                        <span className="flex-1">{item.label}</span>
+                                        <span className="flex-1">
+                                            {item.label}
+                                        </span>
                                         <ChevronRight className="size-4 shrink-0 stroke-[2.5] text-zinc-900/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-900" />
                                     </Link>
                                 );
@@ -192,7 +228,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
                     <div className="border-t-2 border-zinc-900 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                         <Button asChild size="lg" className="w-full">
-                            <Link href={authHref} onClick={() => setMobileOpen(false)}>
+                            <Link
+                                href={authHref}
+                                onClick={() => setMobileOpen(false)}
+                            >
                                 {authLabel}
                             </Link>
                         </Button>
@@ -200,19 +239,24 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 </SheetContent>
             </Sheet>
 
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">{children}</main>
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
+                {children}
+            </main>
 
-            <footer className="mt-20 border-t-2 border-zinc-900 bg-white">
-                <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
+            <footer className="mt-32 border-t-2 border-zinc-900 bg-white">
+                <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
                     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-2.5">
-                                <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500/90">
+                                <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner">
                                     <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                                 </span>
                                 <span className="flex flex-col leading-none">
-                                    <span className="font-cartoon text-xl font-bold uppercase tracking-wider text-zinc-900">
-                                        it<span className="text-orange-600">Logs</span>
+                                    <span className="font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase">
+                                        it
+                                        <span className="text-orange-600">
+                                            Logs
+                                        </span>
                                     </span>
                                     <span className="mt-1 font-pixel text-xs tracking-[0.2em] text-zinc-900/50">
                                         FARM TO TABLE
@@ -220,14 +264,14 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                                 </span>
                             </div>
                             <p className="mt-4 max-w-xs font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
-                                Track every egg batch from the farm gate to the store shelf
-                                - simple, fast, and secure.
+                                Track every egg batch from the farm gate to the
+                                store shelf - simple, fast, and secure.
                             </p>
                         </div>
 
                         {FOOTER_COLUMNS.map((column) => (
                             <div key={column.title}>
-                                <h4 className="font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900">
+                                <h4 className="font-cartoon text-sm font-bold tracking-wider text-zinc-900 uppercase">
                                     {column.title}
                                 </h4>
                                 <ul className="mt-4 space-y-2.5">

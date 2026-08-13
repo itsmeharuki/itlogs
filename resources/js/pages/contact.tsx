@@ -35,27 +35,38 @@ export default function Contact() {
                     </span>
                     GET IN TOUCH
                 </span>
-                <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-[0.05em] text-zinc-900 sm:text-6xl">
+                <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl">
                     We'd love to{' '}
-                    <span className="bg-yellow-400 px-2 text-zinc-900">hear from you</span>
+                    <span className="bg-yellow-400 px-2 text-zinc-900">
+                        hear from you
+                    </span>
                 </h1>
-                <p className="mt-6 max-w-xl font-sans text-base leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
-                    Questions about a tray label, a batch, or the platform itself?
-                    Reach out and we'll point you in the right direction.
+                <p className="mt-6 max-w-3xl font-sans text-lg leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-xl">
+                    Questions about a{' '}
+                    <strong className="font-bold text-orange-600">
+                        tray label
+                    </strong>
+                    , a{' '}
+                    <strong className="font-bold text-orange-600">batch</strong>
+                    , or the platform itself? Reach out and we'll{' '}
+                    <strong className="font-bold text-orange-600">
+                        point you in the right direction
+                    </strong>
+                    .
                 </p>
             </section>
 
-            <section className="mt-8">
+            <section className="mt-20">
                 <div className="grid gap-4 sm:grid-cols-3">
                     {CONTACT_METHODS.map((method) => (
                         <div
                             key={method.title}
                             className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
                         >
-                            <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                            <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500">
                                 <method.icon className="size-5 stroke-[2.5] text-zinc-900" />
                             </span>
-                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                            <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
                                 {method.title}
                             </h3>
                             {method.href ? (
@@ -75,15 +86,16 @@ export default function Contact() {
                 </div>
             </section>
 
-            <section className="mt-20">
+            <section className="mt-32">
                 <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
                     <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
                     <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80" />
-                    <h2 className="relative mx-auto max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
+                    <h2 className="relative mx-auto max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl">
                         Have a tray label to check?
                     </h2>
-                    <p className="relative mx-auto mt-3 max-w-xl font-sans text-base font-medium text-zinc-900/80">
-                        You don't need to wait for us - verify any itLogs label instantly.
+                    <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80">
+                        You don't need to wait for us - verify any itLogs label
+                        instantly.
                     </p>
                     <div className="relative mt-8">
                         <Button asChild size="lg" variant="outline">

@@ -29,8 +29,7 @@ const STEPS = [
     {
         icon: Store,
         title: 'Retailer',
-        description:
-            'Scans and checks again before the eggs reach the shelf.',
+        description: 'Scans and checks again before the eggs reach the shelf.',
     },
     {
         icon: ScanSearch,
@@ -73,24 +72,36 @@ export default function About() {
                     </span>
                     ABOUT ITLOGS
                 </span>
-                <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-[0.05em] text-zinc-900 sm:text-6xl">
+                <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl">
                     Eggs you can{' '}
-                    <span className="bg-yellow-400 px-2 text-zinc-900">actually trust</span>
+                    <span className="bg-yellow-400 px-2 text-zinc-900">
+                        actually trust
+                    </span>
                 </h1>
-                <p className="mt-6 max-w-xl font-sans text-base leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
-                    itLogs connects farms, distributors, retailers, and shoppers on one
-                    shared record. Every batch is sealed the moment it leaves the farm,
-                    checked and signed at every stop, and ready for anyone to verify
-                    with a single scan.
+                <p className="mt-6 max-w-3xl font-sans text-lg leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-xl">
+                    itLogs connects farms, distributors, retailers, and shoppers
+                    on one shared record. Every batch is{' '}
+                    <strong className="font-bold text-orange-600">
+                        sealed the moment it leaves the farm
+                    </strong>
+                    ,{' '}
+                    <strong className="font-bold text-orange-600">
+                        checked and signed at every stop
+                    </strong>
+                    , and ready for anyone to{' '}
+                    <strong className="font-bold text-orange-600">
+                        verify with a single scan
+                    </strong>
+                    .
                 </p>
             </section>
 
-            <section id="how-it-works" className="mt-20 scroll-mt-24">
+            <section id="how-it-works" className="mt-32 scroll-mt-32">
                 <div className="mb-8 flex items-center gap-3">
-                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                    <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500 pixel-corner">
                         <Truck className="size-5 stroke-[2.5] text-zinc-900" />
                     </span>
-                    <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                    <h2 className="font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase">
                         The journey
                     </h2>
                 </div>
@@ -101,14 +112,14 @@ export default function About() {
                             className="group flex flex-1 flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
                         >
                             <div className="flex items-center justify-between">
-                                <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500">
                                     <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
                                 </span>
                                 <span className="font-pixel text-3xl tracking-wide text-orange-600">
                                     0{index + 1}
                                 </span>
                             </div>
-                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                            <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
                                 {step.title}
                             </h3>
                             <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
@@ -119,13 +130,13 @@ export default function About() {
                 </div>
             </section>
 
-            <section className="mt-20">
+            <section className="mt-32">
                 <div className="mb-8 flex items-center gap-3">
-                    <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                    <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500 pixel-corner">
                         <ShieldCheck className="size-5 stroke-[2.5] text-zinc-900" />
                     </span>
                     <div>
-                        <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                        <h2 className="font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase">
                             What we stand for
                         </h2>
                         <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
@@ -140,14 +151,14 @@ export default function About() {
                             className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md"
                         >
                             <div className="flex items-center justify-between">
-                                <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500">
                                     <value.icon className="size-5 stroke-[2.5] text-zinc-900" />
                                 </span>
                                 <span className="font-pixel text-3xl tracking-wide text-orange-600">
                                     0{index + 1}
                                 </span>
                             </div>
-                            <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                            <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
                                 {value.title}
                             </h3>
                             <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
@@ -158,28 +169,34 @@ export default function About() {
                 </div>
             </section>
 
-            <section className="mt-20">
+            <section className="mt-32">
                 <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
                     <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
                     <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80" />
-                    <h2 className="relative mx-auto max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
+                    <h2 className="relative mx-auto max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl">
                         Try it with your own tray
                     </h2>
-                    <p className="relative mx-auto mt-3 max-w-xl font-sans text-base font-medium text-zinc-900/80">
-                        Scan any itLogs tray label or get started as a producer today.
+                    <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80">
+                        Scan any itLogs tray label or get started as a producer
+                        today.
                     </p>
-                    <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                         <Button
                             asChild
                             size="lg"
-                            className="border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100"
+                            className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto"
                         >
                             <Link href={login()}>
                                 Get Started
                                 <ArrowRight className="size-5 stroke-[2.5]" />
                             </Link>
                         </Button>
-                        <Button asChild size="lg" variant="outline">
+                        <Button
+                            asChild
+                            size="lg"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                        >
                             <Link href="/trace/lookup">
                                 <ScanSearch className="size-5 stroke-[2.5]" />
                                 Scan a Label

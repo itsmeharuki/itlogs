@@ -32,23 +32,26 @@ export default function Privacy() {
                     </span>
                     PRIVACY POLICY
                 </span>
-                <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-[0.05em] text-zinc-900 sm:text-5xl">
+                <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-5xl">
                     Your data,{' '}
-                    <span className="bg-yellow-400 px-2 text-zinc-900">kept simple</span>
+                    <span className="bg-yellow-400 px-2 text-zinc-900">
+                        kept simple
+                    </span>
                 </h1>
                 <p className="mt-6 max-w-xl font-sans text-base leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
-                    Last updated August 2026. We keep this short and honest - no fine print games.
+                    Last updated August 2026. We keep this short and honest - no
+                    fine print games.
                 </p>
             </section>
 
-            <section className="mt-8 max-w-3xl">
+            <section className="mt-20 max-w-3xl">
                 <div className="flex flex-col gap-4">
                     {SECTIONS.map((section) => (
                         <div
                             key={section.title}
                             className="rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm"
                         >
-                            <h2 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                            <h2 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
                                 {section.title}
                             </h2>
                             <p className="mt-2 font-sans text-sm leading-relaxed font-medium text-zinc-900/70">

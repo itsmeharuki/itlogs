@@ -29,8 +29,10 @@ const JOURNEY: {
         description: (
             <>
                 Harvest is{' '}
-                <strong className="font-bold text-orange-600">recorded and sealed</strong> on the
-                blockchain automatically.
+                <strong className="font-bold text-orange-600">
+                    recorded and sealed
+                </strong>{' '}
+                on the blockchain automatically.
             </>
         ),
     },
@@ -40,8 +42,15 @@ const JOURNEY: {
         tag: 'DIGITAL SIGNATURE',
         description: (
             <>
-                Scans the batch, <strong className="font-bold text-orange-600">checks the eggs</strong>, then{' '}
-                <strong className="font-bold text-orange-600">signs as proof</strong> it passed.
+                Scans the batch,{' '}
+                <strong className="font-bold text-orange-600">
+                    checks the eggs
+                </strong>
+                , then{' '}
+                <strong className="font-bold text-orange-600">
+                    signs as proof
+                </strong>{' '}
+                it passed.
             </>
         ),
     },
@@ -51,8 +60,10 @@ const JOURNEY: {
         tag: 'VERIFIED ON ARRIVAL',
         description: (
             <>
-                <strong className="font-bold text-orange-600">Scans and checks</strong> again before the
-                eggs reach the shelf.
+                <strong className="font-bold text-orange-600">
+                    Scans and checks
+                </strong>{' '}
+                again before the eggs reach the shelf.
             </>
         ),
     },
@@ -62,8 +73,8 @@ const JOURNEY: {
         tag: 'ONE-SCAN HISTORY',
         description: (
             <>
-                <strong className="font-bold text-orange-600">One scan</strong> shows the full journey from
-                the farm to your table.
+                <strong className="font-bold text-orange-600">One scan</strong>{' '}
+                shows the full journey from the farm to your table.
             </>
         ),
     },
@@ -136,23 +147,27 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={100}>
-                    <h1 className="mt-6 max-w-3xl font-cartoon text-4xl leading-tight font-bold uppercase tracking-[0.05em] text-zinc-900 sm:text-6xl">
+                    <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl">
                         Know Where{' '}
                         <span className="bg-yellow-400 px-2 text-zinc-900">
                             Your Eggs
                         </span>
-                        <span className="block text-orange-600">Come From.</span>
+                        <span className="block text-orange-600">
+                            Come From.
+                        </span>
                     </h1>
                 </Reveal>
 
                 <Reveal delay={200}>
-                    <p className="mt-6 max-w-xl font-sans text-lg leading-loose font-medium tracking-[0.02em] text-zinc-900/70">
+                    <p className="mt-6 max-w-3xl font-sans text-xl leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-2xl">
                         itLogs tracks every egg batch{' '}
                         <strong className="font-bold text-zinc-900">
                             from the farm to the store shelf
                         </strong>
                         . Scan the{' '}
-                        <strong className="font-bold text-orange-600">QR label</strong>{' '}
+                        <strong className="font-bold text-orange-600">
+                            QR label
+                        </strong>{' '}
                         on any tray to see{' '}
                         <strong className="font-bold text-orange-600">
                             where your eggs came from
@@ -166,14 +181,19 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={300}>
-                    <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-                        <Button asChild size="lg">
+                    <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                        <Button asChild size="lg" className="w-full sm:w-auto">
                             <Link href={auth.user ? dashboard() : login()}>
                                 {auth.user ? 'Open Dashboard' : 'Get Started'}
                                 <ArrowRight className="size-5 stroke-[2.5]" />
                             </Link>
                         </Button>
-                        <Button asChild size="lg" variant="outline">
+                        <Button
+                            asChild
+                            size="lg"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                        >
                             <Link href="/trace/lookup">
                                 <ScanSearch className="size-5 stroke-[2.5]" />
                                 Scan
@@ -184,20 +204,22 @@ export default function Welcome() {
             </section>
 
             {/* ============ HOW IT WORKS ============ */}
-            <section id="how-it-works" className="mt-20 scroll-mt-24">
+            <section id="how-it-works" className="mt-32 scroll-mt-32">
                 <Reveal>
                     <div className="mb-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                        <span className="pixel-corner flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500">
+                        <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500 pixel-corner">
                             <ListChecks className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <div>
-                            <h2 className="font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                            <h2 className="font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase">
                                 How it works
                             </h2>
                             <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
                                 From the farm to your table -{' '}
-                                <strong className="font-bold text-orange-600">one scan</strong> tells
-                                the whole story.
+                                <strong className="font-bold text-orange-600">
+                                    one scan
+                                </strong>{' '}
+                                tells the whole story.
                             </p>
                         </div>
                     </div>
@@ -209,14 +231,14 @@ export default function Welcome() {
                             <Reveal delay={index * 100} className="flex-1">
                                 <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
                                     <div className="flex items-center justify-between">
-                                        <span className="pixel-corner flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 transition-colors duration-300 group-hover:bg-orange-500">
+                                        <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500">
                                             <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
                                         </span>
                                         <span className="font-pixel text-3xl tracking-wide text-orange-600">
                                             0{index + 1}
                                         </span>
                                     </div>
-                                    <h3 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                    <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
                                         {step.title}
                                     </h3>
                                     <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
@@ -239,7 +261,7 @@ export default function Welcome() {
             </section>
 
             {/* ============ CTA BANNER ============ */}
-            <section className="mt-20">
+            <section className="mt-32">
                 <Reveal>
                     <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
                         <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
@@ -248,25 +270,30 @@ export default function Welcome() {
                             <ShieldCheck className="size-4 stroke-[2.5]" />
                             TRUSTED, FARM TO SHELF
                         </span>
-                        <h2 className="relative mx-auto mt-5 max-w-2xl font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl">
+                        <h2 className="relative mx-auto mt-5 max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl">
                             Know exactly where your eggs come from?
                         </h2>
-                        <p className="relative mx-auto mt-3 max-w-xl font-sans text-base font-medium text-zinc-900/80">
-                            Producers can track their own batches. Shoppers can check
-                            any tray label they already have in hand.
+                        <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80">
+                            Producers can track their own batches. Shoppers can
+                            check any tray label they already have in hand.
                         </p>
-                        <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+                        <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                             <Button
                                 asChild
                                 size="lg"
-                                className="border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100"
+                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto"
                             >
                                 <Link href={auth.user ? dashboard() : login()}>
                                     {auth.user ? 'Open Dashboard' : 'Log in'}
                                     <ArrowRight className="size-5 stroke-[2.5]" />
                                 </Link>
                             </Button>
-                            <Button asChild size="lg" variant="outline">
+                            <Button
+                                asChild
+                                size="lg"
+                                variant="outline"
+                                className="w-full sm:w-auto"
+                            >
                                 <Link href="/trace/lookup">
                                     <ScanSearch className="size-5 stroke-[2.5]" />
                                     Verify
