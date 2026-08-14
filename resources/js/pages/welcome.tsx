@@ -31,6 +31,54 @@ const PIXEL_ARROW = [
     '....##....',
 ];
 
+/* Small 4-point pixel star used as a cartoon sparkle accent */
+const PIXEL_STAR = [
+    '..##..',
+    '.####.',
+    '######',
+    '.####.',
+    '..##..',
+];
+
+function PixelStar({ className }: { className?: string }) {
+    const rows = PIXEL_STAR.length;
+    const cols = Math.max(...PIXEL_STAR.map((row) => row.length));
+
+    return (
+        <svg
+            viewBox={`0 0 ${cols} ${rows}`}
+            className={className}
+            aria-hidden="true"
+            shapeRendering="crispEdges"
+        >
+            <g className="fill-zinc-900 dark:fill-zinc-100">
+                {PIXEL_STAR.flatMap((row, y) =>
+                    row.split('').map((cell, x) =>
+                        cell === '#' ? (
+                            <rect
+                                key={`o-${x}-${y}`}
+                                x={x - 0.25}
+                                y={y - 0.25}
+                                width={1.5}
+                                height={1.5}
+                            />
+                        ) : null,
+                    ),
+                )}
+            </g>
+            <g className="fill-yellow-400">
+                {PIXEL_STAR.flatMap((row, y) =>
+                    row.split('').map((cell, x) =>
+                        cell === '#' ? (
+                            <rect key={`f-${x}-${y}`} x={x} y={y} width={1} height={1} />
+                        ) : null,
+                    ),
+                )}
+            </g>
+        </svg>
+    );
+}
+
 function PixelArrow({ className }: { className?: string }) {
     const rows = PIXEL_ARROW.length;
     const cols = Math.max(...PIXEL_ARROW.map((row) => row.length));
@@ -195,15 +243,21 @@ export default function Welcome() {
             {/* ============ HERO ============ */}
             <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
                 <Reveal>
-                    <span className="group inline-flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-sm tracking-[0.25em] shadow-cartoon-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
-                        <Blocks className="size-4 stroke-[2.5] text-orange-500 transition-transform duration-300 group-hover:rotate-12" />
-                        <span className="text-zinc-900/60 dark:text-zinc-100/60">
-                            BLOCKCHAIN{' '}
-                            <span className="animate-glow-pulse rounded-md bg-yellow-400 px-1.5 py-0.5 text-zinc-900">
-                                POWERED
+                    <div className="relative inline-block">
+                        {/* Cartoon sticker badge - tilted, pixel corners, wobbling,
+                            with pixel star sparkles around it */}
+                        <span className="animate-sticker-wobble pixel-corner inline-flex items-center gap-2.5 bg-yellow-400 px-5 py-2 font-cartoon text-base font-bold tracking-[0.12em] text-zinc-900 uppercase shadow-cartoon-sm transition-transform duration-300 hover:scale-105">
+                            <Blocks className="size-5 stroke-[2.5]" />
+                            <span className="flex items-center gap-1.5">
+                                Blockchain
+                                <span className="rounded-sm bg-zinc-900 px-1.5 py-0.5 text-sm text-yellow-400 dark:bg-zinc-100 dark:text-zinc-900">
+                                    Powered
+                                </span>
                             </span>
                         </span>
-                    </span>
+                        <PixelStar className="pointer-events-none absolute -top-3 -left-4 size-4 rotate-[-15deg] animate-glow-pulse" />
+                        <PixelStar className="pointer-events-none absolute -right-4 -bottom-2.5 size-3.5 rotate-12 animate-glow-pulse [animation-delay:0.8s]" />
+                    </div>
                 </Reveal>
 
                 <Reveal delay={100}>
