@@ -138,11 +138,11 @@ export default function Welcome() {
             {/* ============ HERO ============ */}
             <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
                 <Reveal>
-                    <span className="inline-flex items-center gap-2 font-pixel text-xs tracking-[0.25em]">
-                        <Blocks className="size-3.5 stroke-[2.5] text-orange-500" />
+                    <span className="group inline-flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-sm tracking-[0.25em] shadow-cartoon-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
+                        <Blocks className="size-4 stroke-[2.5] text-orange-500 transition-transform duration-300 group-hover:rotate-12" />
                         <span className="text-zinc-900/60 dark:text-zinc-100/60">
                             BLOCKCHAIN{' '}
-                            <span className="rounded-sm bg-yellow-400 px-1 py-0.5 text-zinc-900">
+                            <span className="animate-glow-pulse rounded-md bg-yellow-400 px-1.5 py-0.5 text-zinc-900">
                                 POWERED
                             </span>
                         </span>
@@ -162,24 +162,16 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={200}>
-                    <p className="mt-6 max-w-3xl font-sans text-xl leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-2xl dark:text-zinc-100/70">
-                        itLogs tracks every egg batch{' '}
-                        <strong className="font-bold text-zinc-900 dark:text-zinc-100">
-                            from the farm to the store shelf
-                        </strong>
-                        . Scan the{' '}
+                    <p className="mt-6 max-w-4xl font-sans text-2xl leading-relaxed font-medium tracking-[0.02em] text-zinc-900/70 sm:text-3xl dark:text-zinc-100/70">
+                        Scan any egg tray to trace its{' '}
                         <strong className="font-bold text-orange-600">
-                            QR label
+                            full journey
                         </strong>{' '}
-                        on any tray to see{' '}
-                        <strong className="font-bold text-orange-600">
-                            where your eggs came from
-                        </strong>
-                        , how they were handled, and{' '}
-                        <strong className="font-bold text-orange-600">
-                            how fresh they are
-                        </strong>
-                        .
+                        from{' '}
+                        <strong className="font-bold text-zinc-900 dark:text-zinc-100">
+                            farm to shelf
+                        </strong>{' '}
+                        in one tap.
                     </p>
                 </Reveal>
 

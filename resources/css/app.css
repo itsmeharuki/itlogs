@@ -4,6 +4,17 @@
 
 @import 'tw-animate-css';
 
+/* Soft pulsing glow for the hero badge - premium, alive accent */
+@keyframes glow-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(253 224 71 / 0.45);
+    }
+    50% {
+        box-shadow: 0 0 16px 4px rgb(253 224 71 / 0.3);
+    }
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -58,6 +69,8 @@
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
+
+    --animate-glow-pulse: glow-pulse 2.5s ease-in-out infinite;
 
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
