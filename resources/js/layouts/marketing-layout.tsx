@@ -196,7 +196,14 @@ export default function MarketingLayout({
                                             : 'border-transparent',
                                     )}
                                 >
-                                    <item.icon className="size-5 stroke-[2.5] text-zinc-900" />
+                                    <item.icon
+                                        className={cn(
+                                            'size-5 stroke-[2.5] text-zinc-900',
+                                            active
+                                                ? 'dark:text-zinc-900'
+                                                : 'dark:text-zinc-100',
+                                        )}
+                                    />
                                 </span>
                                 <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
                                     {item.label}
