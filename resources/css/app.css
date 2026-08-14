@@ -90,6 +90,51 @@
  * and balance without hurting readability.
  */
 :root {
+    /* Ambient glow used on the dark page backgrounds (fixed so it stays put
+       while scrolling). Applied directly on the page containers so it is
+       always visible - not diluted through translucent layers. */
+    --ambient-glow:
+        radial-gradient(
+            55rem 36rem at 8% -12%,
+            rgb(253 224 71 / 0.28),
+            transparent 62%
+        ),
+        radial-gradient(
+            48rem 32rem at 108% 8%,
+            rgb(96 165 250 / 0.2),
+            transparent 58%
+        ),
+        radial-gradient(
+            70rem 46rem at 50% -25%,
+            rgb(147 197 253 / 0.1),
+            transparent 60%
+        ),
+        radial-gradient(
+            28rem 22rem at 22% 45%,
+            rgb(253 224 71 / 0.1),
+            transparent 65%
+        ),
+        radial-gradient(
+            30rem 24rem at 78% 35%,
+            rgb(96 165 250 / 0.1),
+            transparent 65%
+        ),
+        radial-gradient(
+            26rem 20rem at 12% 78%,
+            rgb(147 197 253 / 0.08),
+            transparent 65%
+        ),
+        radial-gradient(
+            30rem 22rem at 88% 80%,
+            rgb(253 224 71 / 0.08),
+            transparent 65%
+        ),
+        radial-gradient(
+            42rem 30rem at 50% 118%,
+            rgb(253 224 71 / 0.12),
+            transparent 62%
+        );
+
     --background: #ffffff;
     --foreground: #18181b;
     --card: #ffffff;
@@ -129,22 +174,14 @@
  * while scrolling). Soft warm top-left, cool blue top-right, faint yellow
  * bottom - just enough contrast so the frosted panels read as glass. */
 .dark body {
-    background-image:
-        radial-gradient(
-            55rem 36rem at 8% -12%,
-            rgb(253 224 71 / 0.22),
-            transparent 62%
-        ),
-        radial-gradient(
-            48rem 32rem at 108% 8%,
-            rgb(96 165 250 / 0.16),
-            transparent 58%
-        ),
-        radial-gradient(
-            42rem 30rem at 50% 118%,
-            rgb(253 224 71 / 0.1),
-            transparent 62%
-        );
+    background-image: var(--ambient-glow);
+    background-attachment: fixed;
+}
+
+/* Apply the glow directly on any page container that opts in, so the glow
+ * is visible even when the canvas behind it is fully opaque. */
+@utility bg-ambient-glow {
+    background-image: var(--ambient-glow);
     background-attachment: fixed;
 }
 
@@ -215,7 +252,9 @@
 /* The sidebar wrapper is the app's outer canvas - keep it translucent so
  * the fixed ambient glow shows through the frosted sidebar and content. */
 .dark [data-slot='sidebar-wrapper'] {
-    background-color: rgb(18 23 34 / 0.6);
+    background-color: rgb(18 23 34 / 0.5);
+    background-image: var(--ambient-glow);
+    background-attachment: fixed;
 }
 
 /* Sidebar: translucent panel with a blur so the ambient glow reads through */

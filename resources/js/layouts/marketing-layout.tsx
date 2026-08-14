@@ -78,7 +78,7 @@ export default function MarketingLayout({
     const authLabel = auth.user ? 'Dashboard' : 'Log in';
 
     return (
-        <div className="relative isolate flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/80 dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="relative isolate flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             {/* Decorative background: subtle grid pattern */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute inset-0 bg-grid-paper" />
@@ -96,7 +96,7 @@ export default function MarketingLayout({
                         href={home()}
                         className="group flex min-w-0 items-center gap-2.5"
                     >
-                        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-11 dark:border-transparent">
+                        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-transparent bg-orange-500/90 pixel-corner transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-11">
                             <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <span className="flex min-w-0 flex-col leading-none">
@@ -152,7 +152,7 @@ export default function MarketingLayout({
                             <Link href="/trace/lookup">Verify</Link>
                         </Button>
                         <ThemeToggle />
-                        <Button asChild className="dark:border-transparent">
+                        <Button asChild className="border-transparent">
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
                     </div>
@@ -163,7 +163,7 @@ export default function MarketingLayout({
                         <Button
                             asChild
                             size="sm"
-                            className="h-10 min-h-[44px] rounded-xl px-4 shadow-cartoon-sm dark:border-transparent"
+                            className="h-10 min-h-[44px] rounded-xl px-4 shadow-cartoon-sm border-transparent"
                         >
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
@@ -192,7 +192,7 @@ export default function MarketingLayout({
                                     className={cn(
                                         'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
                                         active
-                                            ? 'border-zinc-900 bg-orange-500 shadow-cartoon-sm dark:border-transparent'
+                                            ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
                                             : 'border-transparent',
                                     )}
                                 >

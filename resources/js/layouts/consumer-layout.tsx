@@ -21,7 +21,7 @@ export default function ConsumerLayout({
     }, []);
 
     return (
-        <div className="flex min-h-screen w-full flex-col bg-white bg-grid-paper font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/80 dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="flex min-h-screen w-full flex-col bg-white bg-grid-paper font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             <header
                 className={cn(
                     'sticky top-0 z-40 transition-all duration-300',
@@ -31,7 +31,7 @@ export default function ConsumerLayout({
             >
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <span className="flex size-10 items-center justify-center rounded-xl border-2 border-zinc-900 bg-orange-500 shadow-cartoon-sm dark:border-transparent">
+                        <span className="flex size-10 items-center justify-center rounded-xl border-2 border-transparent bg-orange-500 shadow-cartoon-sm">
                             <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <span className="font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
@@ -41,7 +41,7 @@ export default function ConsumerLayout({
                     </Link>
 
                     <div className="flex items-center gap-2">
-                        <span className="hidden rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 sm:inline-block dark:border-zinc-100/25">
+                        <span className="hidden rounded-lg border-2 border-transparent bg-yellow-400 px-3 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 sm:inline-block">
                             VERIFIED & FRESH
                         </span>
                         <ThemeToggle />

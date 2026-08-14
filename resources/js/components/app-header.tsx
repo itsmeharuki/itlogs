@@ -61,7 +61,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <div className="flex h-full flex-1 flex-col p-4">
                                     <Link
                                         href={dashboard()}
-                                        className="flex items-center gap-3 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-3 py-2.5 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-sm dark:border-transparent"
+                                        className="flex items-center gap-3 rounded-xl border-2 border-transparent bg-yellow-400 px-3 py-2.5 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-sm"
                                     >
                                         Dashboard
                                     </Link>
@@ -84,7 +84,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             <DropdownMenuTrigger asChild>
                                 <Button
                                     variant="ghost"
-                                    className="size-11 rounded-xl border-2 border-zinc-900 p-1 shadow-cartoon-sm dark:border-zinc-100/25"
+                                    className="size-11 rounded-xl border-2 border-transparent p-1 shadow-cartoon-sm"
                                 >
                                     <Avatar className="size-8 overflow-hidden rounded-lg">
                                         <AvatarImage

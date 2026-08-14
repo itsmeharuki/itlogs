@@ -15,10 +15,10 @@ const buttonVariants = cva(
           "bg-yellow-400 text-zinc-900 shadow-cartoon-md hover:bg-yellow-500",
         outline:
           "bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15",
-        ghost: "border-transparent shadow-none hover:bg-yellow-100 text-zinc-900 dark:hover:bg-yellow-400/15 dark:text-zinc-100",
+        ghost: "border-transparent dark:border-transparent shadow-none hover:bg-yellow-100 text-zinc-900 dark:hover:bg-yellow-400/15 dark:text-zinc-100",
         destructive:
           "bg-orange-500 text-zinc-900 shadow-cartoon-md hover:bg-orange-600",
-        link: "border-transparent shadow-none text-orange-600 underline-offset-4 hover:underline",
+        link: "border-transparent dark:border-transparent shadow-none text-orange-600 underline-offset-4 hover:underline",
       },
       size: {
         default: "px-5 py-2.5",
