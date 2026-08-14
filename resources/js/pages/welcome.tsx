@@ -138,11 +138,14 @@ export default function Welcome() {
             {/* ============ HERO ============ */}
             <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
                 <Reveal>
-                    <span className="inline-flex items-center gap-2.5 rounded-full border-2 border-zinc-900 bg-white py-1 pr-4 pl-1 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm">
-                        <span className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-orange-500">
-                            <Blocks className="size-4 stroke-[2.5] text-zinc-900" />
+                    <span className="inline-flex items-center gap-2 font-pixel text-xs tracking-[0.25em]">
+                        <Blocks className="size-3.5 stroke-[2.5] text-orange-500" />
+                        <span className="text-zinc-900/60">
+                            BLOCKCHAIN{' '}
+                            <span className="rounded-sm bg-yellow-400 px-1 py-0.5 text-zinc-900">
+                                POWERED
+                            </span>
                         </span>
-                        BLOCKCHAIN POWERED
                     </span>
                 </Reveal>
 
