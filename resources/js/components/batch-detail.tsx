@@ -3,18 +3,18 @@ import type { EggBatch } from '@/types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
-        <div className="flex items-center justify-between gap-3 border-b border-dashed border-zinc-900/20 py-2 last:border-none">
-            <dt className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60">
+        <div className="flex items-center justify-between gap-3 border-b border-dashed border-zinc-900/20 py-2 last:border-none dark:border-zinc-100/10">
+            <dt className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
                 {label}
             </dt>
-            <dd className="font-pixel text-base tracking-wide text-zinc-900">{children}</dd>
+            <dd className="font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">{children}</dd>
         </div>
     );
 }
 
 export function BatchDetail({ batch }: { batch: EggBatch }) {
     return (
-        <dl className="divide-y divide-dashed divide-zinc-900/20">
+        <dl className="divide-y divide-dashed divide-zinc-900/20 dark:divide-zinc-100/10">
             <Row label="Batch Code">{batch.reference_code}</Row>
             <Row label="Flock">{batch.flock_id}</Row>
             <Row label="Coop / Shed">{batch.coop_number}</Row>

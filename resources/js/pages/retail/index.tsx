@@ -94,14 +94,13 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                         <CardTitle className="flex items-center gap-2">
                             <PackageCheck className="size-5 stroke-[2.5]" />
                             Incoming Deliveries
-                        </CardTitle>
-                        <span className="font-pixel text-base tracking-wide text-zinc-900/60">
-                            {incomingPagination.total} IN TRANSIT
-                        </span>
+                        </CardTitle>                            <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                                {incomingPagination.total} IN TRANSIT
+                            </span>
                     </CardHeader>
                     <CardContent>
                         {incoming.length === 0 && (
-                            <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-4 text-center font-pixel text-lg tracking-wide text-zinc-900">
+                            <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-4 text-center font-pixel text-lg tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                 NO INCOMING DELIVERIES
                             </p>
                         )}
@@ -110,13 +109,13 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                             {incoming.map((batch) => (
                                 <div
                                     key={batch.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm transition-colors hover:bg-yellow-100"
+                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm transition-colors hover:bg-yellow-100 dark:border-zinc-100/25 dark:bg-zinc-800 dark:hover:bg-yellow-400/15"
                                 >
                                     <div>
-                                        <p className="font-pixel text-lg tracking-wide text-zinc-900">
+                                        <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                             {batch.reference_code}
                                         </p>
-                                        <p className="font-sans text-xs font-semibold text-zinc-900/60">
+                                        <p className="font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                             From {batch.current_owner?.name} · {batch.egg_grade} ·{' '}
                                             {batch.quantity_trays} trays · Expires {batch.expiry_date}
                                         </p>
@@ -144,10 +143,10 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                                     key={tab.value}
                                     type="button"
                                     onClick={() => setShelfTab(tab.value)}
-                                    className={`min-h-[44px] cursor-pointer rounded-lg border-2 border-zinc-900 px-3 font-cartoon text-xs font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
+                                    className={`min-h-[44px] cursor-pointer rounded-lg border-2 border-zinc-900 px-3 font-cartoon text-xs font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] active:shadow-none dark:border-zinc-100/25 ${
                                         (filters.shelf_status ?? 'ALL') === tab.value
                                             ? 'bg-orange-500 text-zinc-900 shadow-cartoon-sm'
-                                            : 'bg-white text-zinc-900 shadow-cartoon-sm hover:bg-yellow-100'
+                                            : 'bg-white text-zinc-900 shadow-cartoon-sm hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15'
                                     }`}
                                 >
                                     {tab.label}
@@ -157,7 +156,7 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                     </CardHeader>
                     <CardContent>
                         {inventory.length === 0 && (
-                            <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-4 text-center font-pixel text-lg tracking-wide text-zinc-900">
+                            <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-4 text-center font-pixel text-lg tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                 NO BATCHES ON SHELF
                             </p>
                         )}
@@ -166,16 +165,16 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                             {inventory.map((batch) => (
                                 <div
                                     key={batch.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm transition-colors hover:bg-yellow-100"
+                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm transition-colors hover:bg-yellow-100 dark:border-zinc-100/25 dark:bg-zinc-800 dark:hover:bg-yellow-400/15"
                                 >
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <p className="font-pixel text-lg tracking-wide text-zinc-900">
+                                            <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                                 {batch.reference_code}
                                             </p>
                                             <BatchStatusBadge status={batch.status} />
                                         </div>
-                                        <p className="font-sans text-xs font-semibold text-zinc-900/60">
+                                        <p className="font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                             {batch.farm?.name} · {batch.egg_grade} ·{' '}
                                             {batch.quantity_trays} trays · Expires {batch.expiry_date}
                                         </p>
@@ -191,12 +190,12 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
             </div>
 
             <Dialog open={receivingBatch !== null} onOpenChange={(open) => !open && setReceivingBatch(null)}>
-                <DialogContent className="max-w-md rounded-2xl border-2 border-zinc-900 shadow-cartoon-xl">
+                <DialogContent className="max-w-md rounded-2xl border-2 border-zinc-900 shadow-cartoon-xl dark:border-zinc-100/25">
                     <DialogHeader className="text-left">
-                        <DialogTitle className="font-cartoon text-xl font-bold uppercase tracking-wide text-zinc-900">
+                        <DialogTitle className="font-cartoon text-xl font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
                             Receive {receivingBatch?.reference_code}
                         </DialogTitle>
-                        <DialogDescription className="font-sans text-sm font-medium text-zinc-900/60">
+                        <DialogDescription className="font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Log the receiving temperature and final breakage count.
                         </DialogDescription>
                     </DialogHeader>
@@ -248,7 +247,7 @@ export default function RetailIndex({ incoming, incomingPagination, inventory, i
                         </div>
 
                         {data.decision === 'reject' && (
-                            <div className="grid gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4">
+                            <div className="grid gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4 dark:border-zinc-100/25 dark:bg-yellow-400/15">
                                 <Label htmlFor="reject_reason">Rejection Reason</Label>
                                 <Select value={data.rejection_reason} onValueChange={(value) => setData('rejection_reason', value)}>
                                     <SelectTrigger id="reject_reason">

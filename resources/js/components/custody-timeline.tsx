@@ -29,7 +29,7 @@ function formatDate(value: string): string {
 export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
     if (logs.length === 0) {
         return (
-            <p className="font-pixel text-lg tracking-wide text-zinc-900/60">
+            <p className="font-pixel text-lg tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                 NO HANDLING EVENTS YET
             </p>
         );
@@ -46,17 +46,17 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                         {!isLast && (
                             <span
                                 aria-hidden
-                                className="absolute top-12 left-[22px] h-[calc(100%-3rem)] w-1 border-x-2 border-dashed border-zinc-900"
+                                className="absolute top-12 left-[22px] h-[calc(100%-3rem)] w-1 border-x-2 border-dashed border-zinc-900 dark:border-zinc-100/25"
                             />
                         )}
 
                         <span
                             className={cn(
-                                'flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm',
+                                'flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25',
                                 log.action === 'RECALLED'
                                     ? 'bg-orange-500 text-zinc-900'
                                     : log.action === 'REJECTED'
-                                      ? 'bg-white text-zinc-900'
+                                      ? 'bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
                                       : log.action === 'ACCEPTED'
                                         ? 'bg-orange-500 text-zinc-900'
                                         : 'bg-yellow-400 text-zinc-900',
@@ -67,26 +67,26 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
 
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <h4 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900">
+                                <h4 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
                                     {title}
                                 </h4>
-                                <span className="font-pixel text-sm tracking-wide text-zinc-900/60">
+                                <span className="font-pixel text-sm tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                     {formatDate(log.created_at)}
                                 </span>
                             </div>
 
-                            <p className="mt-0.5 font-sans text-sm font-semibold text-zinc-900">
+                            <p className="mt-0.5 font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                 {log.from_user ? log.from_user.name : 'System'} -&gt; {log.to_user?.name}
                             </p>
 
                             {log.action === 'RECALLED' && log.rejection_reason && (
-                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-yellow-100 p-2 font-pixel text-sm tracking-wide text-zinc-900">
+                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-yellow-100 p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                     {log.rejection_reason.toUpperCase()}
                                 </p>
                             )}
 
                             {log.action === 'REJECTED' && log.rejection_reason && (
-                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-white p-2 font-pixel text-sm tracking-wide text-zinc-900">
+                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-white p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                                     REASON: {log.rejection_reason.toUpperCase()}
                                 </p>
                             )}
@@ -97,13 +97,13 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                                 log.vehicle_plate_no) && (
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     {log.temperature_celsius !== null && (
-                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900">
+                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                             <ThermometerSun className="size-3.5 stroke-[2.5]" />
                                             {log.temperature_celsius}C
                                         </span>
                                     )}
                                     {log.humidity_percentage !== null && (
-                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900">
+                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                             {log.humidity_percentage}% RH
                                         </span>
                                     )}
@@ -113,7 +113,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                                         </span>
                                     )}
                                     {log.vehicle_plate_no && (
-                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-white px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900">
+                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-white px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                                             <Truck className="size-3.5 stroke-[2.5]" />
                                             {log.vehicle_plate_no}
                                         </span>
@@ -122,7 +122,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                             )}
 
                             {log.besu_tx_hash && (
-                                <p className="mt-1 truncate font-pixel text-sm tracking-wide text-zinc-900/50">
+                                <p className="mt-1 truncate font-pixel text-sm tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
                                     LEDGER ID {log.besu_tx_hash}
                                 </p>
                             )}

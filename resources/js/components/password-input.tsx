@@ -22,7 +22,7 @@ export default function PasswordInput({
             <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-zinc-900/50 hover:text-zinc-900 focus-visible:ring-[3px] focus-visible:ring-orange-500 focus-visible:outline-none"
+                className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-zinc-900/50 hover:text-zinc-900 focus-visible:ring-[3px] focus-visible:ring-orange-500 focus-visible:outline-none dark:text-zinc-100/50 dark:hover:text-zinc-100"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 tabIndex={-1}
             >

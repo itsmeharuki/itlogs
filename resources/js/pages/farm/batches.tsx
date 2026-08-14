@@ -62,7 +62,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="relative w-full sm:max-w-xs">
-                        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 stroke-[2.5] text-zinc-900" />
+                        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
@@ -87,10 +87,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </Select>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
+                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                     <table className="w-full min-w-[720px] text-left">
                         <thead>
-                            <tr className="border-b-2 border-zinc-900 bg-yellow-400 font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900">
+                            <tr className="border-b-2 border-zinc-900 bg-yellow-400 font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900 dark:border-zinc-100/25">
                                 <th className="px-4 py-3">Reference</th>
                                 <th className="px-4 py-3">Laying Date</th>
                                 <th className="px-4 py-3">Grade</th>
@@ -105,11 +105,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             {batches.length === 0 && (
                                 <tr>
                                     <td colSpan={8} className="px-4 py-10 text-center">
-                                        <Egg className="mx-auto mb-2 size-8 stroke-[2.5] text-zinc-900/40" />
-                                        <p className="font-cartoon font-bold uppercase tracking-wide text-zinc-900/60">
+                                        <Egg className="mx-auto mb-2 size-8 stroke-[2.5] text-zinc-900/40 dark:text-zinc-100/40" />
+                                        <p className="font-cartoon font-bold uppercase tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                             No batches found
                                         </p>
-                                        <p className="font-pixel text-base text-zinc-900/40">
+                                        <p className="font-pixel text-base text-zinc-900/40 dark:text-zinc-100/40">
                                             MINT YOUR FIRST BATCH TO START THE TRACE
                                         </p>
                                     </td>
@@ -119,31 +119,31 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             {batches.map((batch) => (
                                 <tr
                                     key={batch.id}
-                                    className="border-b border-dashed border-zinc-900/20 transition-colors last:border-none hover:bg-yellow-100"
+                                    className="border-b border-dashed border-zinc-900/20 transition-colors last:border-none hover:bg-yellow-100 dark:border-zinc-100/10 dark:hover:bg-yellow-400/15"
                                 >
                                     <td className="px-4 py-3">
-                                        <span className="font-pixel text-lg tracking-wide text-zinc-900">
+                                        <span className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                             {batch.reference_code}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 font-sans text-sm font-semibold text-zinc-900">
+                                    <td className="px-4 py-3 font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                         {batch.laying_date}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="rounded-md border-2 border-zinc-900 bg-white px-2 py-0.5 font-pixel text-base tracking-wide">
+                                        <span className="rounded-md border-2 border-zinc-900 bg-white px-2 py-0.5 font-pixel text-base tracking-wide dark:border-zinc-100/25 dark:bg-zinc-800">
                                             {batch.egg_grade}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 font-pixel text-base text-zinc-900">
+                                    <td className="px-4 py-3 font-pixel text-base text-zinc-900 dark:text-zinc-100">
                                         {batch.quantity_trays}
                                     </td>
-                                    <td className="px-4 py-3 font-pixel text-base text-zinc-900">
+                                    <td className="px-4 py-3 font-pixel text-base text-zinc-900 dark:text-zinc-100">
                                         {batch.total_egg_count.toLocaleString()}
                                     </td>
                                     <td className="px-4 py-3">
                                         <BatchStatusBadge status={batch.status} />
                                     </td>
-                                    <td className="px-4 py-3 font-sans text-sm font-semibold text-zinc-900/80">
+                                    <td className="px-4 py-3 font-sans text-sm font-semibold text-zinc-900/80 dark:text-zinc-100/80">
                                         {batch.current_owner?.name}
                                     </td>
                                     <td className="px-4 py-3 text-right">

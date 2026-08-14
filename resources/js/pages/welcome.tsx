@@ -140,7 +140,7 @@ export default function Welcome() {
                 <Reveal>
                     <span className="inline-flex items-center gap-2 font-pixel text-xs tracking-[0.25em]">
                         <Blocks className="size-3.5 stroke-[2.5] text-orange-500" />
-                        <span className="text-zinc-900/60">
+                        <span className="text-zinc-900/60 dark:text-zinc-100/60">
                             BLOCKCHAIN{' '}
                             <span className="rounded-sm bg-yellow-400 px-1 py-0.5 text-zinc-900">
                                 POWERED
@@ -150,7 +150,7 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={100}>
-                    <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl">
+                    <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl dark:text-zinc-100">
                         Know Where{' '}
                         <span className="bg-yellow-400 px-2 text-zinc-900">
                             Your Eggs
@@ -162,9 +162,9 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={200}>
-                    <p className="mt-6 max-w-3xl font-sans text-xl leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-2xl">
+                    <p className="mt-6 max-w-3xl font-sans text-xl leading-loose font-medium tracking-[0.02em] text-zinc-900/70 sm:text-2xl dark:text-zinc-100/70">
                         itLogs tracks every egg batch{' '}
-                        <strong className="font-bold text-zinc-900">
+                        <strong className="font-bold text-zinc-900 dark:text-zinc-100">
                             from the farm to the store shelf
                         </strong>
                         . Scan the{' '}
@@ -210,14 +210,14 @@ export default function Welcome() {
             <section id="how-it-works" className="mt-32 scroll-mt-32">
                 <Reveal>
                     <div className="mb-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
-                        <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500 pixel-corner">
+                        <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500 pixel-corner dark:border-zinc-100/25">
                             <ListChecks className="size-5 stroke-[2.5] text-zinc-900" />
                         </span>
                         <div>
-                            <h2 className="font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase">
+                            <h2 className="font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
                                 How it works
                             </h2>
-                            <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50">
+                            <p className="mt-1 font-sans text-sm font-medium text-zinc-900/50 dark:text-zinc-100/50">
                                 From the farm to your table -{' '}
                                 <strong className="font-bold text-orange-600">
                                     one scan
@@ -232,22 +232,22 @@ export default function Welcome() {
                     {JOURNEY.map((step, index) => (
                         <Fragment key={step.title}>
                             <Reveal delay={index * 100} className="flex-1">
-                                <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md">
+                                <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <div className="flex items-center justify-between">
-                                        <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500">
+                                        <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500 dark:border-zinc-100/25">
                                             <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
                                         </span>
                                         <span className="font-pixel text-3xl tracking-wide text-orange-600">
                                             0{index + 1}
                                         </span>
                                     </div>
-                                    <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase">
+                                    <h3 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
                                         {step.title}
                                     </h3>
-                                    <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70">
+                                    <p className="font-sans text-sm leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
                                         {step.description}
                                     </p>
-                                    <span className="mt-auto w-fit rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-1 font-pixel text-xs tracking-wider text-zinc-900">
+                                    <span className="mt-auto w-fit rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-1 font-pixel text-xs tracking-wider text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
                                         {step.tag}
                                     </span>
                                 </div>
@@ -266,10 +266,10 @@ export default function Welcome() {
             {/* ============ CTA BANNER ============ */}
             <section className="mt-32">
                 <Reveal>
-                    <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12">
-                        <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80" />
-                        <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80" />
-                        <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm">
+                    <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-zinc-100/25">
+                        <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
+                        <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80 dark:border-zinc-100/25" />
+                        <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                             <ShieldCheck className="size-4 stroke-[2.5]" />
                             TRUSTED, FARM TO SHELF
                         </span>
@@ -284,7 +284,7 @@ export default function Welcome() {
                             <Button
                                 asChild
                                 size="lg"
-                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto"
+                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15"
                             >
                                 <Link href={auth.user ? dashboard() : login()}>
                                     {auth.user ? 'Open Dashboard' : 'Log in'}

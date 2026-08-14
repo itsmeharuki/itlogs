@@ -20,7 +20,7 @@ export default function AppearanceToggleTab({
     return (
         <div
             className={cn(
-                'inline-flex gap-1 rounded-xl border-2 border-zinc-900 bg-white p-1 shadow-cartoon-sm',
+                'inline-flex gap-1 rounded-xl border-2 border-zinc-900 bg-white p-1 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800',
                 className,
             )}
             {...props}
@@ -33,7 +33,7 @@ export default function AppearanceToggleTab({
                         'flex min-h-[44px] cursor-pointer items-center rounded-lg px-3.5 py-1.5 font-cartoon text-xs font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] active:shadow-none',
                         appearance === value
                             ? 'bg-orange-500 text-zinc-900 shadow-cartoon-sm'
-                            : 'text-zinc-900/60 hover:bg-yellow-100 hover:text-zinc-900',
+                            : 'text-zinc-900/60 hover:bg-yellow-100 hover:text-zinc-900 dark:text-zinc-100/60 dark:hover:bg-yellow-400/15 dark:hover:text-zinc-100',
                     )}
                 >
                     <Icon className="-ml-1 h-4 w-4 stroke-[2.5]" />

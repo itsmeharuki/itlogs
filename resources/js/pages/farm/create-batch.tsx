@@ -83,10 +83,10 @@ export default function CreateBatch({ createdBatch }: Props) {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-                <form onSubmit={submit} className="print:hidden rounded-2xl border-2 border-zinc-900 bg-white p-6 shadow-cartoon-lg">
-                    <div className="mb-5 flex items-center gap-2 border-b-2 border-zinc-900 pb-3">
-                        <Factory className="size-5 stroke-[2.5] text-zinc-900" />
-                        <h2 className="font-cartoon text-lg font-bold uppercase tracking-wide text-zinc-900">
+                <form onSubmit={submit} className="print:hidden rounded-2xl border-2 border-zinc-900 bg-white p-6 shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                    <div className="mb-5 flex items-center gap-2 border-b-2 border-zinc-900 pb-3 dark:border-zinc-100/25">
+                        <Factory className="size-5 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
+                        <h2 className="font-cartoon text-lg font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
                             Harvest Details
                         </h2>
                     </div>
@@ -126,7 +126,7 @@ export default function CreateBatch({ createdBatch }: Props) {
                                 required
                             />
                             {errors.quantity_trays && <p className="font-pixel text-sm text-orange-600">{errors.quantity_trays}</p>}
-                            <p className="font-pixel text-sm tracking-wide text-zinc-900/50">
+                            <p className="font-pixel text-sm tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
                                 1 TRAY = 30 EGGS - TOTAL {trayCount * 30} EGGS
                             </p>
                         </div>
@@ -245,10 +245,10 @@ export default function CreateBatch({ createdBatch }: Props) {
                                 <div className="flex flex-col items-center gap-4">
                                     <QrCode value={createdBatch.trace_url} />
                                     <div className="text-center">
-                                        <p className="font-pixel text-lg tracking-wide text-zinc-900">
+                                        <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                             {createdBatch.reference_code}
                                         </p>
-                                        <p className="mt-1 font-sans text-xs font-semibold text-zinc-900/60">
+                                        <p className="mt-1 font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                             Scan with any camera to verify authenticity
                                         </p>
                                     </div>
@@ -262,7 +262,7 @@ export default function CreateBatch({ createdBatch }: Props) {
                                             {copied ? 'Copied' : 'Copy Trace Link'}
                                         </Button>
                                     </div>
-                                    <div className="w-full rounded-xl border-2 border-zinc-900 bg-white">
+                                    <div className="w-full rounded-xl border-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-800">
                                         <BatchDetail batch={createdBatch} />
                                     </div>
                                 </div>
@@ -271,11 +271,11 @@ export default function CreateBatch({ createdBatch }: Props) {
                     )}
 
                     {!createdBatch && (
-                        <div className="rounded-2xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-6 text-center">
-                            <p className="font-pixel text-lg tracking-wide text-zinc-900">
+                        <div className="rounded-2xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-6 text-center dark:border-zinc-100/25 dark:bg-yellow-400/15">
+                            <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                 NO BATCH MINTED YET
                             </p>
-                            <p className="mt-1 font-sans text-sm font-medium text-zinc-900/60">
+                            <p className="mt-1 font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                                 The tray label with QR code appears here after you mint.
                             </p>
                         </div>

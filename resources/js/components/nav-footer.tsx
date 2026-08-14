@@ -32,7 +32,7 @@ export function NavFooter({
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                className="text-zinc-900/60 hover:text-zinc-900"
+                                className="text-zinc-900/60 hover:text-zinc-900 dark:text-zinc-100/60 dark:hover:text-zinc-100"
                             >
                                 {isInternalHref(item.href) ? (
                                     <Link href={item.href} prefetch>

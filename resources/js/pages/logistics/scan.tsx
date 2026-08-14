@@ -73,10 +73,10 @@ export default function LogisticsScan({ batch, notFound }: Props) {
 
                 <form
                     onSubmit={submitLookup}
-                    className="flex flex-col gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-md sm:flex-row sm:items-center"
+                    className="flex flex-col gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-md sm:flex-row sm:items-center dark:border-zinc-100/25 dark:bg-zinc-800"
                 >
                     <div className="relative flex-1">
-                        <ScanLine className="absolute top-1/2 left-4 size-5 -translate-y-1/2 stroke-[2.5] text-zinc-900" />
+                        <ScanLine className="absolute top-1/2 left-4 size-5 -translate-y-1/2 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                         <Input
                             value={lookup}
                             onChange={(event) => setLookup(event.target.value)}
@@ -92,19 +92,19 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                 </form>
 
                 {notFound && (
-                    <div className="flex items-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-lg">
+                    <div className="flex items-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                         <XCircle className="size-6 shrink-0 stroke-[2.5] text-orange-500" />
                         Batch not found. Check the UUID and try again.
                     </div>
                 )}
 
                 {!batch && !notFound && (
-                    <div className="rounded-2xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-10 text-center">
-                        <QrCode className="mx-auto mb-3 size-10 stroke-[2.5] text-zinc-900" />
-                        <p className="font-pixel text-xl tracking-wide text-zinc-900">
+                    <div className="rounded-2xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-10 text-center dark:border-zinc-100/25 dark:bg-yellow-400/15">
+                        <QrCode className="mx-auto mb-3 size-10 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
+                        <p className="font-pixel text-xl tracking-wide text-zinc-900 dark:text-zinc-100">
                             READY TO SCAN A TRAY
                         </p>
-                        <p className="mt-1 font-sans text-sm font-medium text-zinc-900/60">
+                        <p className="mt-1 font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Paste the label link from the farm, then record temperature, humidity, and breakage.
                         </p>
                     </div>
@@ -118,10 +118,10 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                                 <BatchStatusBadge status={batch.status} />
                             </CardHeader>
                             <CardContent>
-                                <div className="rounded-xl border-2 border-zinc-900 bg-white">
+                                <div className="rounded-xl border-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <BatchDetail batch={batch} />
                                 </div>
-                                <p className="mt-3 font-sans text-xs font-semibold text-zinc-900/60">
+                                <p className="mt-3 font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                     Held by {batch.current_owner?.name} · From {batch.farm?.name}
                                 </p>
                             </CardContent>
@@ -133,7 +133,7 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                                     <ThermometerSun className="size-5 stroke-[2.5]" />
                                     Handling Metrics
                                 </CardTitle>
-                                <span className="font-pixel text-base tracking-wide text-zinc-900/60">
+                                <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                     CAPTURED AT PICKUP
                                 </span>
                             </CardHeader>
@@ -200,7 +200,7 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                                     </div>
 
                                     {data.decision === 'reject' && (
-                                        <div className="grid gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4">
+                                        <div className="grid gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4 dark:border-zinc-100/25 dark:bg-yellow-400/15">
                                             <Label htmlFor="rejection_reason">Rejection Reason</Label>
                                             <Select
                                                 value={data.rejection_reason}

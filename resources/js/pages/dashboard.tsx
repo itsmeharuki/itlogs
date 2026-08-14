@@ -97,8 +97,8 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     ))}
                 </div>
 
-                <div className="rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
-                    <div className="flex items-center justify-between border-b-2 border-zinc-900 bg-yellow-400 px-4 py-3">
+                <div className="rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                    <div className="flex items-center justify-between border-b-2 border-zinc-900 bg-yellow-400 px-4 py-3 dark:border-zinc-100/25">
                         <span className="font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900">
                             Recent Batches
                         </span>
@@ -108,30 +108,30 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     </div>
 
                     {recentBatches.length === 0 && (
-                        <p className="p-8 text-center font-pixel text-lg tracking-wide text-zinc-900/40">
+                        <p className="p-8 text-center font-pixel text-lg tracking-wide text-zinc-900/40 dark:text-zinc-100/40">
                             NO BATCHES YET - START YOUR FIRST HANDOFF
                         </p>
                     )}
 
-                    <ul className="divide-y divide-dashed divide-zinc-900/20">
+                    <ul className="divide-y divide-dashed divide-zinc-900/20 dark:divide-zinc-100/10">
                         {recentBatches.map((batch) => (
-                            <li key={batch.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-yellow-100">
+                            <li key={batch.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-yellow-100 dark:hover:bg-yellow-400/15">
                                 <div className="flex items-center gap-3">
-                                    <span className="flex size-11 items-center justify-center rounded-xl border-2 border-zinc-900 bg-yellow-400 shadow-cartoon-sm">
+                                    <span className="flex size-11 items-center justify-center rounded-xl border-2 border-zinc-900 bg-yellow-400 shadow-cartoon-sm dark:border-zinc-100/25">
                                         <Egg className="size-5 stroke-[2.5] text-zinc-900" />
                                     </span>
                                     <div>
-                                        <p className="font-pixel text-lg tracking-wide text-zinc-900">
+                                        <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
                                             {batch.reference_code}
                                         </p>
-                                        <p className="font-sans text-xs font-semibold text-zinc-900/60">
+                                        <p className="font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                             {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
                                             {batch.total_egg_count.toLocaleString()} eggs · {batch.farm?.name}
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className="hidden font-pixel text-sm tracking-wide text-zinc-900/50 sm:inline">
+                                    <span className="hidden font-pixel text-sm tracking-wide text-zinc-900/50 sm:inline dark:text-zinc-100/50">
                                         {batch.laying_date}
                                     </span>
                                     <BatchStatusBadge status={batch.status} />

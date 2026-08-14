@@ -76,11 +76,18 @@
 }
 
 /*
- * STRICT 3-COLOR SYSTEM on a Pure White canvas:
+ * STRICT 3-COLOR SYSTEM:
  *  - Off-Black #18181B (zinc-900): text, borders, hard shadows
  *  - Orange #F97316 (orange-500): primary CTAs, active states
  *  - Yellow #FACC15 (yellow-400): header banners, badges, highlights
- *  - White #FFFFFF: canvas, card bodies, inputs
+ *  - White #FFFFFF: canvas, card bodies, inputs (Light mode)
+ *
+ * Light mode lives on a Pure White canvas. Dark mode uses the same system
+ * inverted into a cool, soft slate-blue canvas so it stays easy on the
+ * eyes: zinc-100 ink, lifted card surfaces, a LIGHTER orange accent, and
+ * brightened cartoon offset shadows that still read on dark surfaces.
+ * A soft ambient glow + frosted-glass panels give the dark mode contrast
+ * and balance without hurting readability.
  */
 :root {
     --background: #ffffff;
@@ -118,40 +125,114 @@
     --sidebar-ring: #f97316;
 }
 
-/* The design is locked to the Pure White canvas - dark mode has no effect. */
+/* Ambient glow shown behind the app in dark mode (fixed so it stays put
+ * while scrolling). Soft warm top-left, cool blue top-right, faint yellow
+ * bottom - just enough contrast so the frosted panels read as glass. */
+.dark body {
+    background-image:
+        radial-gradient(
+            55rem 36rem at 8% -12%,
+            rgb(253 224 71 / 0.22),
+            transparent 62%
+        ),
+        radial-gradient(
+            48rem 32rem at 108% 8%,
+            rgb(96 165 250 / 0.16),
+            transparent 58%
+        ),
+        radial-gradient(
+            42rem 30rem at 50% 118%,
+            rgb(253 224 71 / 0.1),
+            transparent 62%
+        );
+    background-attachment: fixed;
+}
+
 .dark {
-    --background: #ffffff;
-    --foreground: #18181b;
-    --card: #ffffff;
-    --card-foreground: #18181b;
-    --popover: #ffffff;
-    --popover-foreground: #18181b;
-    --primary: #f97316;
-    --primary-foreground: #18181b;
-    --secondary: #facc15;
-    --secondary-foreground: #18181b;
-    --muted: #fef9e7;
-    --muted-foreground: #6d5c33;
-    --accent: #fef3c7;
-    --accent-foreground: #18181b;
-    --destructive: #18181b;
-    --destructive-foreground: #ffffff;
-    --border: #e8e2c8;
-    --input: #e8e2c8;
-    --ring: #f97316;
-    --chart-1: #f97316;
-    --chart-2: #facc15;
-    --chart-3: #18181b;
-    --chart-4: #a16207;
-    --chart-5: #fb923c;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #18181b;
-    --sidebar-primary: #f97316;
-    --sidebar-primary-foreground: #18181b;
-    --sidebar-accent: #fef3c7;
-    --sidebar-accent-foreground: #18181b;
-    --sidebar-border: #e4e4e7;
-    --sidebar-ring: #f97316;
+    /* Cool slate-blue surfaces - calm, modern, easy on the eyes.
+       Kept just off pure black so pages never read as a black void. */
+    --background: #121722;
+    --foreground: #e6ecf3;
+    --card: #1a2130;
+    --card-foreground: #e6ecf3;
+    --popover: #1a2130;
+    --popover-foreground: #e6ecf3;
+    /* No orange in dark mode - the whole accent system switches to the
+       yellow palette so pages never get that harsh orange-on-black look. */
+    --primary: #fde047;
+    --primary-foreground: #15181e;
+    --secondary: #fde047;
+    --secondary-foreground: #15181e;
+    --muted: #1c2434;
+    --muted-foreground: #94a3b8;
+    --accent: #253041;
+    --accent-foreground: #e6ecf3;
+    --destructive: #fde047;
+    --destructive-foreground: #15181e;
+    --border: #2b3547;
+    --input: #2b3547;
+    --ring: #fde047;
+    --chart-1: #fde047;
+    --chart-2: #fde047;
+    --chart-3: #94a3b8;
+    --chart-4: #60a5fa;
+    --chart-5: #fbbf24;
+    --sidebar: #121722;
+    --sidebar-foreground: #e6ecf3;
+    --sidebar-primary: #fde047;
+    --sidebar-primary-foreground: #15181e;
+    --sidebar-accent: #1c2434;
+    --sidebar-accent-foreground: #e6ecf3;
+    --sidebar-border: #2b3547;
+    --sidebar-ring: #fde047;
+
+    /* Tailwind palette remap in dark mode: every bg-orange-500 /
+     * text-orange-600 / hover:bg-orange-600 / ring-orange-500 site becomes
+     * a yellow instead of orange. */
+    --color-orange-500: #fde047;
+    --color-orange-600: #fef08a;
+    --color-yellow-400: #fde047;
+    --color-yellow-500: #fef08a;
+
+    /* Cool remap of the zinc shades used by the hardcoded dark: variants */
+    --color-zinc-900: #121722;
+    --color-zinc-800: #1a2130;
+    --color-zinc-100: #e6ecf3;
+    --color-zinc-50: #eef3f9;
+
+    /* Brighten the cartoon offset shadows so they still read on dark surfaces.
+       Tailwind bakes the shadow color in as a var() fallback, so we also
+       recolor --tw-shadow-color which every shadow utility resolves to. */
+    --shadow-cartoon-sm: 2px 2px 0px 0px #2c3647;
+    --shadow-cartoon-md: 3px 3px 0px 0px #2c3647;
+    --shadow-cartoon-lg: 5px 5px 0px 0px #2c3647;
+    --shadow-cartoon-xl: 7px 7px 0px 0px #2c3647;
+    --tw-shadow-color: #2c3647;
+}
+
+/* ---- Frosted glass panels (dark mode) ---- */
+
+/* The sidebar wrapper is the app's outer canvas - keep it translucent so
+ * the fixed ambient glow shows through the frosted sidebar and content. */
+.dark [data-slot='sidebar-wrapper'] {
+    background-color: rgb(18 23 34 / 0.6);
+}
+
+/* Sidebar: translucent panel with a blur so the ambient glow reads through */
+.dark [data-sidebar='sidebar'] {
+    background-color: rgb(26 33 48 / 0.8);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+/* Dropdowns, selects and sheets get the same glassy treatment */
+.dark [data-slot='dropdown-menu-content'],
+.dark [data-slot='dropdown-menu-sub-content'],
+.dark [data-slot='select-content'],
+.dark [data-slot='sheet-content'] {
+    background-color: rgb(26 33 48 / 0.85);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
 
 @utility bg-grid-paper {
@@ -161,6 +242,20 @@
         linear-gradient(to right, rgba(24, 24, 27, 0.07) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(24, 24, 27, 0.07) 1px, transparent 1px);
     background-size: 24px 24px;
+
+    &:is(.dark *) {
+        background-image:
+            linear-gradient(
+                to right,
+                rgba(230, 236, 243, 0.06) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                rgba(230, 236, 243, 0.06) 1px,
+                transparent 1px
+            );
+    }
 }
 
 /* ==========================================================================
@@ -194,6 +289,10 @@
         0 calc(100% - 10px)
     );
     filter: drop-shadow(2px 2px 0px #18181b);
+
+    &:is(.dark *) {
+        filter: drop-shadow(2px 2px 0px #2c3647);
+    }
 }
 
 @layer base {

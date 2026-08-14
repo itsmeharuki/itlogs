@@ -5,7 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-cartoon font-bold uppercase tracking-wider text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:pointer-events-none disabled:opacity-50 border-2 border-zinc-900 cursor-pointer touch-manipulation active:translate-x-[2px] active:translate-y-[2px] active:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-cartoon font-bold uppercase tracking-wider text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:pointer-events-none disabled:opacity-50 border-2 border-zinc-900 dark:border-zinc-100/25 cursor-pointer touch-manipulation active:translate-x-[2px] active:translate-y-[2px] active:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -14,8 +14,8 @@ const buttonVariants = cva(
         secondary:
           "bg-yellow-400 text-zinc-900 shadow-cartoon-md hover:bg-yellow-500",
         outline:
-          "bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100",
-        ghost: "border-transparent shadow-none hover:bg-yellow-100 text-zinc-900",
+          "bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15",
+        ghost: "border-transparent shadow-none hover:bg-yellow-100 text-zinc-900 dark:hover:bg-yellow-400/15 dark:text-zinc-100",
         destructive:
           "bg-orange-500 text-zinc-900 shadow-cartoon-md hover:bg-orange-600",
         link: "border-transparent shadow-none text-orange-600 underline-offset-4 hover:underline",

@@ -88,7 +88,7 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="relative w-full sm:max-w-xs">
-                        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 stroke-[2.5] text-zinc-900" />
+                        <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
@@ -113,10 +113,10 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                     </Select>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg">
+                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                     <table className="w-full min-w-[760px] text-left">
                         <thead>
-                            <tr className="border-b-2 border-zinc-900 bg-yellow-400 font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900">
+                            <tr className="border-b-2 border-zinc-900 bg-yellow-400 font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900 dark:border-zinc-100/25">
                                 <th className="px-4 py-3">Reference</th>
                                 <th className="px-4 py-3">Flock</th>
                                 <th className="px-4 py-3">Health Cert</th>
@@ -128,7 +128,7 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                         <tbody>
                             {batches.length === 0 && (
                                 <tr>
-                                    <td colSpan={6} className="px-4 py-10 text-center font-pixel text-lg tracking-wide text-zinc-900/40">
+                                    <td colSpan={6} className="px-4 py-10 text-center font-pixel text-lg tracking-wide text-zinc-900/40 dark:text-zinc-100/40">
                                         NO BATCHES MATCH YOUR SEARCH
                                     </td>
                                 </tr>
@@ -140,8 +140,8 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                                 return (
                                     <tr
                                         key={batch.id}
-                                        className={`border-b border-dashed border-zinc-900/20 transition-colors last:border-none hover:bg-yellow-100 ${
-                                            batch.status === 'RECALLED' ? 'bg-yellow-100' : ''
+                                        className={`border-b border-dashed border-zinc-900/20 transition-colors last:border-none hover:bg-yellow-100 dark:border-zinc-100/10 dark:hover:bg-yellow-400/15 ${
+                                            batch.status === 'RECALLED' ? 'bg-yellow-100 dark:bg-yellow-400/15' : ''
                                         }`}
                                     >
                                         <td className="px-4 py-3">
@@ -164,7 +164,7 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                                                     Initiate Recall
                                                 </Button>
                                             ) : (
-                                                <span className="font-pixel text-sm tracking-wide text-zinc-900/40">
+                                                <span className="font-pixel text-sm tracking-wide text-zinc-900/40 dark:text-zinc-100/40">
                                                     {batch.status === 'RECALLED' ? 'UNDER RECALL' : 'CLOSED'}
                                                 </span>
                                             )}
@@ -180,13 +180,13 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
             </div>
 
             <Dialog open={recallTarget !== null} onOpenChange={(open) => !open && setRecallTarget(null)}>
-                <DialogContent className="max-w-md rounded-2xl border-2 border-zinc-900 shadow-cartoon-xl">
+                <DialogContent className="max-w-md rounded-2xl border-2 border-zinc-900 shadow-cartoon-xl dark:border-zinc-100/25">
                     <DialogHeader className="text-left">
-                        <DialogTitle className="flex items-center gap-2 font-cartoon text-xl font-bold uppercase tracking-wide text-zinc-900">
+                        <DialogTitle className="flex items-center gap-2 font-cartoon text-xl font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
                             <AlertTriangle className="size-6 stroke-[2.5] text-orange-500" />
                             Initiate Recall
                         </DialogTitle>
-                        <DialogDescription className="font-sans text-sm font-medium text-zinc-900/60">
+                        <DialogDescription className="font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             {recallTarget?.reference_code} - currently held by {recallTarget?.current_owner?.name}.
                             This instantly blocks the batch from consumer verification.
                         </DialogDescription>

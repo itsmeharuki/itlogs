@@ -89,7 +89,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm font-medium text-zinc-900/60">
+                        <div className="text-center text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Don't have an account?{' '}
                             <TextLink href={register()} tabIndex={5}>
                                 Sign up
@@ -100,7 +100,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mb-4 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-4 py-3 text-center font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-sm">
+                <div className="mb-4 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-4 py-3 text-center font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
                     {status}
                 </div>
             )}

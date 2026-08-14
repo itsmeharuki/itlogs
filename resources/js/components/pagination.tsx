@@ -9,8 +9,8 @@ export function Pagination({ meta }: { meta: PaginationMeta }) {
     }
 
     return (
-        <div className="flex flex-col items-center justify-between gap-3 border-t-2 border-zinc-900 px-2 py-4 sm:flex-row">
-            <p className="font-sans text-sm font-semibold text-zinc-900">
+        <div className="flex flex-col items-center justify-between gap-3 border-t-2 border-zinc-900 px-2 py-4 sm:flex-row dark:border-zinc-100/25">
+            <p className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Showing{' '}
                 <span className="font-pixel text-base">
                     {meta.from ?? 0}-{meta.to ?? 0}
@@ -29,10 +29,10 @@ export function Pagination({ meta }: { meta: PaginationMeta }) {
                     const isNext = index === meta.links.length - 1;
 
                     const classes = cn(
-                        'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-zinc-900 px-3 font-cartoon text-sm font-bold uppercase tracking-wide shadow-cartoon-sm transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                        'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-zinc-900 px-3 font-cartoon text-sm font-bold uppercase tracking-wide shadow-cartoon-sm transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-100/25',
                         link.active
                             ? 'bg-orange-500 text-zinc-900'
-                            : 'bg-white text-zinc-900 hover:bg-yellow-100',
+                            : 'bg-white text-zinc-900 hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15',
                         !link.url && 'pointer-events-none opacity-40 shadow-none',
                     );
 

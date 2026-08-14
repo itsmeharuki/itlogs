@@ -41,13 +41,13 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
             </div>
 
             <div className="print:hidden mb-6">
-                <span className="inline-block rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm">
+                <span className="inline-block rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
                     TRAY LABEL
                 </span>
-                <h1 className="mt-3 font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900">
+                <h1 className="mt-3 font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
                     Batch {batch.reference_code}
                 </h1>
-                <p className="mt-2 max-w-2xl font-sans text-sm font-medium text-zinc-900/60">
+                <p className="mt-2 max-w-2xl font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                     Print this label and attach it to the tray. Scanners use the QR code to
                     load the custody handshake; consumers use it to verify authenticity.
                 </p>
@@ -66,18 +66,18 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                         <div className="flex flex-col items-center gap-4">
                             <QrCode value={batch.trace_url} size={192} />
 
-                            <div className="w-full border-y-2 border-dashed border-zinc-900 py-3 text-center">
-                                <p className="font-pixel text-2xl tracking-wide text-zinc-900">
+                            <div className="w-full border-y-2 border-dashed border-zinc-900 py-3 text-center dark:border-zinc-100/25">
+                                <p className="font-pixel text-2xl tracking-wide text-zinc-900 dark:text-zinc-100">
                                     {batch.reference_code}
                                 </p>
-                                <p className="mt-1 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900/70">
+                                <p className="mt-1 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900/70 dark:text-zinc-100/70">
                                     {batch.egg_grade} · {batch.shell_quality.replace('GRADE_', 'Grade ')}
                                 </p>
                             </div>
 
                             <BatchDetail batch={batch} />
 
-                            <p className="text-center font-pixel text-base tracking-wide text-zinc-900/60">
+                            <p className="text-center font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                 SCAN TO VERIFY THIS TRAY AGAINST THE BESU LEDGER
                             </p>
                         </div>

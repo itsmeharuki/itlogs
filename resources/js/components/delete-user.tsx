@@ -26,10 +26,10 @@ export default function DeleteUser() {
                 title="Delete account"
                 description="Delete your account and all of its resources"
             />
-            <div className="space-y-4 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4 shadow-cartoon-sm">
-                <div className="relative space-y-0.5 text-zinc-900">
+            <div className="space-y-4 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-yellow-400/15">
+                <div className="relative space-y-0.5 text-zinc-900 dark:text-zinc-100">
                     <p className="font-cartoon text-sm font-bold uppercase tracking-wider">Warning</p>
-                    <p className="text-sm font-medium text-zinc-900/70">
+                    <p className="text-sm font-medium text-zinc-900/70 dark:text-zinc-100/70">
                         Please proceed with caution, this cannot be undone.
                     </p>
                 </div>
