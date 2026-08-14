@@ -266,17 +266,17 @@ export default function Welcome() {
             {/* ============ CTA BANNER ============ */}
             <section className="mt-32">
                 <Reveal>
-                    <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-zinc-100/25">
+                    <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-yellow-400/40 dark:bg-zinc-800/60 dark:backdrop-blur-md">
                         <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
                         <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80 dark:border-zinc-100/25" />
                         <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                             <ShieldCheck className="size-4 stroke-[2.5]" />
                             TRUSTED, FARM TO SHELF
                         </span>
-                        <h2 className="relative mx-auto mt-5 max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl">
+                        <h2 className="relative mx-auto mt-5 max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl dark:text-zinc-100">
                             Know exactly where your eggs come from?
                         </h2>
-                        <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80">
+                        <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80 dark:text-zinc-100/80">
                             Producers can track their own batches. Shoppers can
                             check any tray label they already have in hand.
                         </p>
@@ -284,7 +284,7 @@ export default function Welcome() {
                             <Button
                                 asChild
                                 size="lg"
-                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15"
+                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
                             >
                                 <Link href={auth.user ? dashboard() : login()}>
                                     {auth.user ? 'Open Dashboard' : 'Log in'}

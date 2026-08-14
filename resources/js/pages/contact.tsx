@@ -87,13 +87,13 @@ export default function Contact() {
             </section>
 
             <section className="mt-32">
-                <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-zinc-100/25">
+                <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-yellow-400/40 dark:bg-zinc-800/60 dark:backdrop-blur-md">
                     <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
                     <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80 dark:border-zinc-100/25" />
-                    <h2 className="relative mx-auto max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl">
+                    <h2 className="relative mx-auto max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl dark:text-zinc-100">
                         Have a tray label to check?
                     </h2>
-                    <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80">
+                    <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80 dark:text-zinc-100/80">
                         You don't need to wait for us - verify any itLogs label
                         instantly.
                     </p>
