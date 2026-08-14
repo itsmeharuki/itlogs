@@ -16,6 +16,63 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 
+/* Pixel-art arrow pointing down (classic "tap here" affordance). Each '#'
+ * is one "pixel" rendered as an SVG rect so it stays crisp at any size,
+ * with a chunky outline that matches the cartoon border language. */
+const PIXEL_ARROW = [
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '.########.',
+    '.########.',
+    '..######..',
+    '...####...',
+    '....##....',
+];
+
+function PixelArrow({ className }: { className?: string }) {
+    const rows = PIXEL_ARROW.length;
+    const cols = Math.max(...PIXEL_ARROW.map((row) => row.length));
+
+    return (
+        <svg
+            viewBox={`0 0 ${cols} ${rows}`}
+            className={className}
+            aria-hidden="true"
+            shapeRendering="crispEdges"
+        >
+            {/* Outline pass: each pixel expanded by 0.25 cell in the border
+                color, so the arrow gets a chunky cartoon border. */}
+            <g className="fill-zinc-900 dark:fill-zinc-100">
+                {PIXEL_ARROW.flatMap((row, y) =>
+                    row.split('').map((cell, x) =>
+                        cell === '#' ? (
+                            <rect
+                                key={`o-${x}-${y}`}
+                                x={x - 0.25}
+                                y={y - 0.25}
+                                width={1.5}
+                                height={1.5}
+                            />
+                        ) : null,
+                    ),
+                )}
+            </g>
+            {/* Fill pass: the arrow itself in the brand yellow. */}
+            <g className="fill-yellow-400">
+                {PIXEL_ARROW.flatMap((row, y) =>
+                    row.split('').map((cell, x) =>
+                        cell === '#' ? (
+                            <rect key={`f-${x}-${y}`} x={x} y={y} width={1} height={1} />
+                        ) : null,
+                    ),
+                )}
+            </g>
+        </svg>
+    );
+}
+
 const JOURNEY: {
     icon: LucideIcon;
     title: string;
@@ -183,17 +240,24 @@ export default function Welcome() {
                                 <ArrowRight className="size-5 stroke-[2.5]" />
                             </Link>
                         </Button>
-                        <Button
-                            asChild
-                            size="lg"
-                            variant="outline"
-                            className="w-full sm:w-auto"
-                        >
-                            <Link href="/trace/lookup">
-                                <ScanSearch className="size-5 stroke-[2.5]" />
-                                Scan
-                            </Link>
-                        </Button>
+                        <div className="relative w-full sm:w-auto">
+                            {/* Pixel arrow hugging the bottom-right edge, pointing
+                                up-left at the Scan button - like a cursor about to click */}
+                            <div className="pointer-events-none absolute -right-3 -bottom-3 rotate-[135deg] sm:-right-4 sm:-bottom-4">
+                                <PixelArrow className="size-8 animate-cursor-nudge drop-shadow-[2px_2px_0_rgba(24,24,27,0.9)] sm:size-9 dark:drop-shadow-[2px_2px_0_rgba(231,231,233,0.9)]" />
+                            </div>
+                            <Button
+                                asChild
+                                size="lg"
+                                variant="outline"
+                                className="w-full sm:w-auto"
+                            >
+                                <Link href="/trace/lookup">
+                                    <ScanSearch className="size-5 stroke-[2.5]" />
+                                    Scan
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                 </Reveal>
             </section>

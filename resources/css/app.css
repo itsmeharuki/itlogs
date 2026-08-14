@@ -15,6 +15,18 @@
     }
 }
 
+/* Pixel arrow nudging toward the Scan button - infinite, playful,
+ * like a cursor inching closer before the click. */
+@keyframes cursor-nudge {
+    0%,
+    100% {
+        transform: translate(5px, 5px) scale(1);
+    }
+    50% {
+        transform: translate(-4px, -4px) scale(1.1);
+    }
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -71,6 +83,7 @@
     --color-chart-5: var(--chart-5);
 
     --animate-glow-pulse: glow-pulse 2.5s ease-in-out infinite;
+    --animate-cursor-nudge: cursor-nudge 1.6s ease-in-out infinite;
 
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
@@ -106,40 +119,30 @@
     /* Ambient glow used on the dark page backgrounds (fixed so it stays put
        while scrolling). Applied directly on the page containers so it is
        always visible - not diluted through translucent layers. */
-    /* Ambient light: a soft yellow + orange wash that flows from the top
-       of the page down, layered over a tonal contrast gradient so the
-       background never reads as flat pure black - it lifts toward the top
-       and deepens toward the bottom. */
+    /* Ambient light: one seamless, polished wash - a soft warm light that
+       fades in from the top and deepens gently toward the bottom. Fewer
+       layers with wide, overlapping fades so there is never any visible
+       banding - just clean, smooth depth. */
     --ambient-glow:
         linear-gradient(
             180deg,
-            rgb(255 255 255 / 0.05) 0%,
-            transparent 42%
-        ),
-        linear-gradient(
-            180deg,
-            rgb(253 224 71 / 0.09) 0%,
-            transparent 38%
-        ),
-        linear-gradient(
-            180deg,
-            rgb(251 146 60 / 0.06) 0%,
-            transparent 52%
+            rgb(255 255 255 / 0.04) 0%,
+            rgb(255 255 255 / 0) 35%
         ),
         radial-gradient(
-            90rem 55rem at 50% -20%,
-            rgb(253 224 71 / 0.16),
-            transparent 60%
+            100rem 60rem at 50% -25%,
+            rgb(253 224 71 / 0.14),
+            rgb(253 224 71 / 0) 60%
         ),
         radial-gradient(
-            70rem 45rem at 88% -10%,
-            rgb(251 146 60 / 0.11),
-            transparent 60%
+            80rem 50rem at 85% -15%,
+            rgb(251 146 60 / 0.09),
+            rgb(251 146 60 / 0) 60%
         ),
         linear-gradient(
             180deg,
-            rgb(255 255 255 / 0.02) 0%,
-            rgb(0 0 0 / 0.18) 100%
+            rgb(255 255 255 / 0) 45%,
+            rgb(0 0 0 / 0.14) 100%
         );
 
     --background: #ffffff;
