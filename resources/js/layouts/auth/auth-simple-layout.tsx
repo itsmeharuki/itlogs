@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Egg } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -15,7 +16,8 @@ export default function AuthSimpleLayout({
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute inset-0 bg-grid-paper" />
             </div>
-            <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-sm'}>
+            {/* Desktop only: zoom out the auth card 6% so it doesn't feel blown up. */}
+            <div className={cn(wide ? 'w-full max-w-xl' : 'w-full max-w-sm', 'md:[zoom:0.94]')}>
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         <Link

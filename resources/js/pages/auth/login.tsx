@@ -90,7 +90,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             </Button>
                         </div>
 
-                        <SocialAuthButtons tabIndex={6} />
+                        <SocialAuthButtons mode="signin" tabIndex={6} />
 
                         <div className="text-center text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Don't have an account?{' '}

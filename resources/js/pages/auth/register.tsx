@@ -85,7 +85,7 @@ export default function Register({ passwordRules }: Props) {
                             </Button>
                         </div>
 
-                        <SocialAuthButtons tabIndex={5} />
+                        <SocialAuthButtons mode="signup" tabIndex={5} />
 
                         <div className="text-center text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Already have an account?{' '}

@@ -35,31 +35,41 @@ function FacebookIcon() {
     );
 }
 
+type SocialAuthButtonsProps = {
+    /** Whether the page is signing the user in or up - changes the labels. */
+    mode: 'signin' | 'signup';
+    tabIndex?: number;
+};
+
 /**
  * Divider + Google/Facebook buttons used on both the login and register pages.
+ * The labels say exactly what will happen so nobody is confused.
  */
-export function SocialAuthButtons({ tabIndex = 0 }: { tabIndex?: number }) {
+export function SocialAuthButtons({ mode, tabIndex = 0 }: SocialAuthButtonsProps) {
+    const action = mode === 'signin' ? 'Sign in' : 'Sign up';
+    const dividerLabel = mode === 'signin' ? 'OR SIGN IN WITH' : 'OR SIGN UP WITH';
+
     return (
         <>
             <div className="flex items-center gap-3">
                 <span className="h-px flex-1 bg-zinc-900/15 dark:bg-zinc-100/15" />
                 <span className="font-pixel text-xs tracking-wider text-zinc-900/50 dark:text-zinc-100/50">
-                    OR CONTINUE WITH
+                    {dividerLabel}
                 </span>
                 <span className="h-px flex-1 bg-zinc-900/15 dark:bg-zinc-100/15" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-                <Button asChild variant="outline" tabIndex={tabIndex}>
+            <div className="grid gap-3">
+                <Button asChild variant="outline" className="w-full" tabIndex={tabIndex}>
                     <a href={oauthRedirect('google').url} data-test="google-social-button">
                         <GoogleIcon />
-                        Google
+                        {action} with Google
                     </a>
                 </Button>
-                <Button asChild variant="outline" tabIndex={tabIndex + 1}>
+                <Button asChild variant="outline" className="w-full" tabIndex={tabIndex + 1}>
                     <a href={oauthRedirect('facebook').url} data-test="facebook-social-button">
                         <FacebookIcon />
-                        Facebook
+                        {action} with Facebook
                     </a>
                 </Button>
             </div>
