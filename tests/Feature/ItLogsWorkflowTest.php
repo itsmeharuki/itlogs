@@ -100,13 +100,13 @@ test('resource props are passed flat (not wrapped in data)', function () {
     $signature = app(QrCodeGeneratorService::class)->signatureFor($batch->id);
 
     $this->actingAs($driver)
-        ->get(route('logistics.batches.show', $batch))
+        ->get(route('logistics.index'))
         ->assertStatus(200)
         ->assertInertia(fn (Assert $page) => $page
-            ->component('logistics/scan')
-            ->where('batch.id', $batch->id)
-            ->where('batch.reference_code', $batch->reference_code)
-            ->has('custodyLogs', 1));
+            ->component('logistics/index')
+            ->has('available', 1)
+            ->where('available.0.id', $batch->id)
+            ->where('available.0.reference_code', $batch->reference_code));
 
     $this->get(route('trace.show', $batch).'?signature='.$signature)
         ->assertOk()
@@ -116,26 +116,35 @@ test('resource props are passed flat (not wrapped in data)', function () {
             ->where('batch.egg_grade', 'LARGE'));
 });
 
-test('scan page passes the batch history to the driver', function () {
+test('driver takes custody of a batch by scanning', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
     $batch = mintItlogsBatch($farm);
 
     $this->actingAs($driver)
-        ->get(route('logistics.scan', ['batch' => $batch->id]))
-        ->assertStatus(200)
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('logistics/scan')
-            ->where('batch.id', $batch->id)
-            ->has('custodyLogs', 1)
-            ->where('custodyLogs.0.action', 'MINTED'));
+        ->post(route('logistics.batches.pickup', $batch))
+        ->assertRedirect();
 
-    $this->actingAs($driver)
-        ->get(route('logistics.batches.show', $batch))
-        ->assertStatus(200)
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('logistics/scan')
-            ->has('custodyLogs', 1));
+    $fresh = $batch->fresh();
+
+    expect($fresh->status)->toBe(EggBatch::STATUS_IN_TRANSIT);
+    expect($fresh->current_owner_id)->toBe($driver->id);
+    expect(CustodyLog::where('egg_batch_id', $batch->id)->where('action', CustodyLog::ACTION_ACCEPTED)->exists())->toBeTrue();
+});
+
+test('a batch already taken by another driver cannot be picked up', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $driver = itlogsUser(User::ROLE_LOGISTICS);
+    $otherDriver = itlogsUser(User::ROLE_LOGISTICS);
+    $batch = mintItlogsBatch($farm);
+
+    $this->actingAs($driver)->post(route('logistics.batches.pickup', $batch))->assertRedirect();
+
+    $this->actingAs($otherDriver)
+        ->post(route('logistics.batches.pickup', $batch))
+        ->assertRedirect();
+
+    expect($batch->fresh()->current_owner_id)->toBe($driver->id);
 });
 
 test('driver can accept custody of a created batch', function () {

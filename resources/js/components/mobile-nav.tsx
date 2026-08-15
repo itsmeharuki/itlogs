@@ -1,0 +1,89 @@
+import { Link, usePage } from '@inertiajs/react';
+import { ScanSearch } from 'lucide-react';
+import { navForRole } from '@/components/app-sidebar';
+import { useVerify } from '@/contexts/verify-context';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { cn } from '@/lib/utils';
+import type { NavItem, UserRole } from '@/types';
+
+function shortLabel(title: string): string {
+    return title === 'Complete Profile' ? 'Profile' : title;
+}
+
+export function MobileNav() {
+    const { auth } = usePage().props;
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+    const { openVerify } = useVerify();
+    const role = auth.user?.role as UserRole | undefined;
+    const items = navForRole(role);
+    // The farm is the origin source - there is nothing to verify.
+    const showVerify = role !== 'FARM';
+
+    const isActive = (href: NavItem['href'], index: number): boolean => {
+        // The first item is the role's home page - it stays highlighted on
+        // any of its sub-pages. The rest match exactly.
+        return index === 0 ? isCurrentOrParentUrl(href) : isCurrentUrl(href);
+    };
+
+    return (
+        <nav
+            aria-label="Main navigation"
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-white/95 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-white/10 dark:bg-zinc-900/95"
+        >
+            <div className="flex items-stretch justify-around px-2 pt-1.5">
+                {items.map((item, index) => {
+                    const active = isActive(item.href, index);
+
+                    return (
+                        <Link
+                            key={item.title}
+                            href={item.href}
+                            className={cn(
+                                'group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all active:scale-[0.96]',
+                                active
+                                    ? 'text-zinc-900 dark:text-zinc-100'
+                                    : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
+                            )}
+                        >
+                            <span
+                                className={cn(
+                                    'flex size-8 items-center justify-center rounded-lg transition-colors',
+                                    active && 'bg-orange-500',
+                                )}
+                            >
+                                {item.icon && (
+                                    <item.icon
+                                        className={cn(
+                                            'size-5 stroke-[2.5]',
+                                            active
+                                                ? 'text-zinc-900'
+                                                : 'text-zinc-900/45 group-hover:text-zinc-900 dark:text-zinc-100/45 dark:group-hover:text-zinc-100',
+                                        )}
+                                    />
+                                )}
+                            </span>
+                            <span className="max-w-full truncate text-[11px] font-semibold">
+                                {shortLabel(item.title)}
+                            </span>
+                        </Link>
+                    );
+                })}
+
+                {showVerify && (
+                    <button
+                        type="button"
+                        onClick={openVerify}
+                        className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                    >
+                        <span className="flex size-8 items-center justify-center rounded-lg">
+                            <ScanSearch className="size-5 stroke-[2.5] text-zinc-900/45 group-hover:text-zinc-900 dark:text-zinc-100/45 dark:group-hover:text-zinc-100" />
+                        </span>
+                        <span className="text-[11px] font-semibold">
+                            Verify
+                        </span>
+                    </button>
+                )}
+            </div>
+        </nav>
+    );
+}

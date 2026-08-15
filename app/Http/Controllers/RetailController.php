@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\TransferCustodyAction;
-use App\Http\Requests\TransferCustodyRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
@@ -62,23 +61,24 @@ class RetailController extends Controller
     }
 
     /**
-     * Store clerk accepts an incoming delivery onto the shelf.
+     * Scan-to-receive: a single scan moves the delivery onto the shelf and
+     * assigns the store as the accountable owner. No forms, no extra taps.
      */
-    public function receive(EggBatch $batch, TransferCustodyRequest $request): RedirectResponse
+    public function receive(EggBatch $batch, Request $request): RedirectResponse
     {
-        abort_if($batch->status !== EggBatch::STATUS_IN_TRANSIT, 422, 'This batch is not in transit.');
+        if ($batch->status !== EggBatch::STATUS_IN_TRANSIT) {
+            $message = $batch->status === EggBatch::STATUS_CREATED
+                ? "Batch {$batch->reference_code} is still at the farm."
+                : "Batch {$batch->reference_code} is not an incoming delivery.";
 
-        $data = $request->validated();
+            Inertia::flash('toast', ['type' => 'warning', 'message' => $message]);
 
-        if ($data['decision'] === 'reject') {
-            $this->transfer->reject($batch, $request->user(), $data['rejection_reason'], $data);
-
-            Inertia::flash('toast', ['type' => 'warning', 'message' => 'Delivery rejected and recorded on the ledger.']);
-        } else {
-            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_ON_SHELF, $data);
-
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'Delivery accepted. Batch is now ON SHELF.']);
+            return back();
         }
+
+        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_ON_SHELF, []);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} received and put on the shelf."]);
 
         return back();
     }

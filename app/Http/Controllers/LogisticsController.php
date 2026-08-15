@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\TransferCustodyAction;
 use App\Http\Requests\TransferCustodyRequest;
-use App\Http\Resources\CustodyLogResource;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
@@ -45,46 +44,23 @@ class LogisticsController extends Controller
     }
 
     /**
-     * Scan-and-sign entry page. Accepts an optional ?batch= query used when
-     * the driver scans a tray QR code or pastes a batch id.
+     * Scan-to-take-custody: a single scan assigns the batch to the driver.
+     * No forms, no extra clicks - the driver's name becomes the accountable
+     * owner the moment the tray label is scanned.
      */
-    public function scan(Request $request): Response
+    public function pickup(EggBatch $batch, Request $request): RedirectResponse
     {
-        $batchId = $request->query('batch');
+        if (! $this->isPickupable($batch)) {
+            Inertia::flash('toast', ['type' => 'warning', 'message' => "Batch {$batch->reference_code} is not available for pickup right now."]);
 
-        $batch = null;
-        if ($batchId !== null && $batchId !== '') {
-            $batch = EggBatch::query()
-                ->with(['farm:id,name', 'currentOwner:id,name', 'custodyLogs.fromUser:id,name', 'custodyLogs.toUser:id,name'])
-                ->whereKey($batchId)
-                ->first();
+            return back();
         }
 
-        return Inertia::render('logistics/scan', [
-            'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
-            'custodyLogs' => $batch ? CustodyLogResource::collection($batch->custodyLogs)->resolve() : [],
-            'notFound' => $batchId !== null && $batchId !== '' && $batch === null,
-        ]);
-    }
+        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_TRANSIT, []);
 
-    /**
-     * Scan-and-sign page for a specific batch (deep link).
-     */
-    public function show(EggBatch $batch, Request $request): Response
-    {
-        $this->assertActionable($batch, $request);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} is now assigned to you."]);
 
-        $batch->load([
-            'farm:id,name',
-            'currentOwner:id,name',
-            'custodyLogs.fromUser:id,name',
-            'custodyLogs.toUser:id,name',
-        ]);
-
-        return Inertia::render('logistics/scan', [
-            'batch' => (new EggBatchResource($batch))->resolve(),
-            'custodyLogs' => CustodyLogResource::collection($batch->custodyLogs)->resolve(),
-        ]);
+        return back();
     }
 
     /**
@@ -123,5 +99,15 @@ class LogisticsController extends Controller
             && $batch->current_owner_id === $request->user()->id;
 
         abort_unless($isPickup || $isOwnInTransit, 403, 'This batch is not available for pickup.');
+    }
+
+    /**
+     * Scan-time guard: a batch is pickable only while it is still at the
+     * farm (CREATED). Once someone else has taken it, recalled, or rejected
+     * it, the scan is refused with a friendly toast instead of an error page.
+     */
+    private function isPickupable(EggBatch $batch): bool
+    {
+        return $batch->status === EggBatch::STATUS_CREATED;
     }
 }

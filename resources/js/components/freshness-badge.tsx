@@ -2,7 +2,11 @@ import { AlarmClock, CheckCircle2, Skull } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { FRESHNESS_LABELS, freshnessOf } from '@/types';
 
-export function FreshnessBadge({ daysRemaining }: { daysRemaining: number | null }) {
+export function FreshnessBadge({
+    daysRemaining,
+}: {
+    daysRemaining: number | null;
+}) {
     const freshness = freshnessOf(daysRemaining);
 
     if (freshness === null) {
@@ -22,15 +26,19 @@ export function FreshnessBadge({ daysRemaining }: { daysRemaining: number | null
         return (
             <Badge variant="outline" className="bg-orange-500 text-zinc-900">
                 <AlarmClock className="size-3.5 stroke-[2.5]" />
-                {FRESHNESS_LABELS.near_expiry} · {daysRemaining} day{daysRemaining === 1 ? '' : 's'} left
+                {FRESHNESS_LABELS.near_expiry} · {daysRemaining} day
+                {daysRemaining === 1 ? '' : 's'} left
             </Badge>
         );
     }
 
     return (
-        <Badge variant="outline" className="bg-orange-500 text-zinc-900 animate-pulse">
+        <Badge
+            variant="outline"
+            className="animate-pulse bg-orange-500 text-zinc-900"
+        >
             <Skull className="size-3.5 stroke-[2.5]" />
-            {FRESHNESS_LABELS.expired} · Checkout blocked
+            {FRESHNESS_LABELS.expired} · Pull from shelf
         </Badge>
     );
 }

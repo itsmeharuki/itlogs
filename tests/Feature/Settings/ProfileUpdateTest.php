@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -31,6 +33,39 @@ test('profile information can be updated', function () {
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
+});
+
+test('profile picture can be uploaded and stored', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Test User',
+            'email' => $user->email,
+            'avatar' => UploadedFile::fake()->image('photo.jpg', 120, 120),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $avatar = $user->refresh()->avatar;
+
+    expect($avatar)->not->toBeNull();
+    expect(Storage::disk('public')->exists($avatar))->toBeTrue();
+});
+
+test('profile picture rejects non-image uploads', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'avatar' => UploadedFile::fake()->create('notes.txt', 10),
+        ]);
+
+    $response->assertSessionHasErrors('avatar');
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {

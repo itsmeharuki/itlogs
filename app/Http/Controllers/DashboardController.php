@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -54,9 +55,21 @@ class DashboardController extends Controller
         };
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
+
+        // Role users land directly on their workspace - no extra dashboard hop.
+        $home = match ($user->role) {
+            User::ROLE_FARM => redirect()->route('farm.batches.index'),
+            User::ROLE_LOGISTICS => redirect()->route('logistics.index'),
+            User::ROLE_RETAIL => redirect()->route('retail.index'),
+            default => null,
+        };
+
+        if ($home !== null) {
+            return $home;
+        }
 
         $recentQuery = EggBatch::query()->with(['farm:id,name', 'currentOwner:id,name']);
 

@@ -4,15 +4,14 @@ import {
     Egg,
     LayoutGrid,
     PlusCircle,
-    QrCode,
     ScanSearch,
+    Settings,
     ShoppingBasket,
     Truck,
     UserRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
-import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -27,20 +26,22 @@ import {
 import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
 import { complete as completeProfile } from '@/routes/profile';
+import { edit as editProfile } from '@/routes/profile';
 import type { NavItem, UserRole } from '@/types';
 
-function navForRole(role: UserRole | undefined): NavItem[] {
-    const items: NavItem[] = [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
-        },
-    ];
+function settingsItem(): NavItem {
+    return {
+        title: 'Settings',
+        href: editProfile(),
+        icon: Settings,
+    };
+}
 
+export function navForRole(role: UserRole | undefined): NavItem[] {
+    // Role users land directly on their workspace - no extra dashboard hop.
     switch (role) {
         case 'FARM':
-            items.push(
+            return [
                 {
                     title: 'Batches',
                     href: '/farm/batches',
@@ -51,46 +52,51 @@ function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/farm/batches/create',
                     icon: PlusCircle,
                 },
-            );
-            break;
+                settingsItem(),
+            ];
         case 'LOGISTICS':
-            items.push(
+            return [
                 {
                     title: 'Logistics',
                     href: '/logistics',
                     icon: Truck,
                 },
-                {
-                    title: 'Scan',
-                    href: '/logistics/scan',
-                    icon: QrCode,
-                },
-            );
-            break;
+                settingsItem(),
+            ];
         case 'RETAIL':
-            items.push({
-                title: 'Inventory',
-                href: '/retail',
-                icon: ShoppingBasket,
-            });
-            break;
-        case 'AUDITOR':
-            items.push({
-                title: 'Recalls',
-                href: '/admin/recalls',
-                icon: AlertTriangle,
-            });
-            break;
+            return [
+                {
+                    title: 'Inventory',
+                    href: '/retail',
+                    icon: ShoppingBasket,
+                },
+                settingsItem(),
+            ];
         default:
-            items.push({
-                title: 'Complete Profile',
-                href: completeProfile(),
-                icon: UserRound,
-            });
-            break;
+            return [
+                {
+                    title: 'Dashboard',
+                    href: dashboard(),
+                    icon: LayoutGrid,
+                },
+                ...(role === 'AUDITOR'
+                    ? [
+                          {
+                              title: 'Recalls',
+                              href: '/admin/recalls',
+                              icon: AlertTriangle,
+                          },
+                      ]
+                    : [
+                          {
+                              title: 'Complete Profile',
+                              href: completeProfile(),
+                              icon: UserRound,
+                          },
+                      ]),
+                settingsItem(),
+            ];
     }
-
-    return items;
 }
 
 export function AppSidebar() {
@@ -111,31 +117,34 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-            </SidebarContent>
-
-            <SidebarFooter>
-                <SidebarGroup className="mt-auto px-2 py-0">
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            <SidebarMenuItem>
-                                <SidebarMenuButton
-                                    asChild
-                                    className="h-11 py-0 font-cartoon text-sm font-bold uppercase tracking-wider [&>svg]:size-[18px]"
-                                >
-                                    <button type="button" onClick={openVerify}>
-                                        <ScanSearch />
-                                        <span>Verify a Batch</span>
-                                    </button>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-                <NavUser />
-            </SidebarFooter>
+            </SidebarContent>{' '}
+            {/* The farm is the origin source - there is nothing to verify */}
+            {auth.user?.role !== 'FARM' && (
+                <SidebarFooter>
+                    <SidebarGroup className="mt-auto px-2 py-0">
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px]"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={openVerify}
+                                        >
+                                            <ScanSearch />
+                                            <span>Verify a Batch</span>
+                                        </button>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                </SidebarFooter>
+            )}
         </Sidebar>
     );
 }

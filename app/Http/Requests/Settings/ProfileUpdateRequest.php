@@ -28,6 +28,7 @@ class ProfileUpdateRequest extends FormRequest
             'mobile' => ['nullable', 'string', 'regex:/^09\d{9}$/', 'max:20'],
             'business_name' => ['nullable', 'string', 'max:150'],
             'business_email' => ['nullable', 'email', 'max:255'],
+            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ];
     }
 }

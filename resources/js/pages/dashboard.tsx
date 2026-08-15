@@ -12,8 +12,6 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { PageHeader } from '@/components/page-header';
-import { StatCard } from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { index as recallsIndex } from '@/routes/admin/recalls';
@@ -26,7 +24,7 @@ type Props = {
     recentBatches: EggBatch[];
 };
 
-type StatDef = { label: string; key: string; icon: LucideIcon; hint?: string };
+type StatDef = { label: string; key: string; icon: LucideIcon };
 
 const ROLE_STATS: Record<UserRole, StatDef[]> = {
     FARM: [
@@ -54,9 +52,9 @@ const ROLE_STATS: Record<UserRole, StatDef[]> = {
 };
 
 const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
-    FARM: { label: 'Mint New Batch', href: '/farm/batches/create' },
-    LOGISTICS: { label: 'Scan & Sign', href: '/logistics/scan' },
-    RETAIL: { label: 'Receive Deliveries', href: '/retail' },
+    FARM: { label: 'New Batch', href: '/farm/batches/create' },
+    LOGISTICS: { label: 'Open Logistics', href: '/logistics' },
+    RETAIL: { label: 'Open Inventory', href: '/retail' },
     AUDITOR: { label: 'Recall Dashboard', href: '/admin/recalls' },
 };
 
@@ -70,23 +68,31 @@ export default function Dashboard({ stats, recentBatches }: Props) {
             <>
                 <Head title="Dashboard" />
 
-                <div className="flex flex-col gap-6">
-                    <PageHeader
-                        eyebrow="WELCOME"
-                        title={`Welcome, ${auth.user?.name?.split(' ')[0] ?? 'to itLogs'}`}
-                        description="One last step: tell us your role and details so we can set up your workspace."
-                    />
-
-                    <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-zinc-900 bg-white p-8 shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
-                        <p className="font-sans text-sm font-medium text-zinc-900/70 dark:text-zinc-100/70">
-                            Your account is ready. Complete your profile to start
-                            using the supply chain modules.
+                <div className="flex flex-col gap-8">
+                    <div>
+                        <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                            Welcome,{' '}
+                            {auth.user?.name?.split(' ')[0] ?? 'to itLogs'}
+                        </h1>
+                        <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                            One last step: tell us your role and details so we
+                            can set up your workspace.
                         </p>
-                        <Button asChild size="lg">
+                    </div>
+
+                    <div className="flex flex-col items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                        <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                            Your account is ready. Complete your profile to
+                            start using the supply chain modules.
+                        </p>
+                        <Button
+                            asChild
+                            className="rounded-xl font-sans font-semibold tracking-normal"
+                        >
                             <Link href={completeProfile()}>
-                                <ClipboardList className="size-5 stroke-[2.5]" />
+                                <ClipboardList className="size-5" />
                                 Complete your profile
-                                <ArrowRight className="size-4 stroke-[2.5]" />
+                                <ArrowRight className="size-4" />
                             </Link>
                         </Button>
                     </div>
@@ -102,112 +108,121 @@ export default function Dashboard({ stats, recentBatches }: Props) {
         <>
             <Head title="Dashboard" />
 
-            <div className="flex flex-col gap-6">
-                <PageHeader
-                    eyebrow={`${role} WORKSPACE`}
-                    title={`Welcome back, ${auth.user?.name?.split(' ')[0]}`}
-                    description={`Live overview of the egg supply chain for your ${role.toLowerCase()} role.`}
-                    actions={
-                        <Button asChild size="lg">
-                            <Link href={action.href}>
-                                <ClipboardList className="size-5 stroke-[2.5]" />
-                                {action.label}
-                                <ArrowRight className="size-4 stroke-[2.5]" />
-                            </Link>
-                        </Button>
-                    }
-                />
+            <div className="flex flex-col gap-8 lg:gap-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                            Welcome back, {auth.user?.name?.split(' ')[0]}
+                        </h1>
+                        <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                            A quick overview of your role in the supply chain.
+                        </p>
+                    </div>
+                    <Button
+                        asChild
+                        className="rounded-xl font-sans font-semibold tracking-normal"
+                    >
+                        <Link href={action.href}>
+                            {action.label}
+                            <ArrowRight className="size-4" />
+                        </Link>
+                    </Button>
+                </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {statDefs.map((stat) => (
-                        <StatCard
+                        <div
                             key={stat.key}
-                            label={stat.label}
-                            value={stats[stat.key] ?? 0}
-                            icon={stat.icon}
-                            hint={stat.hint}
-                        />
+                            className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-800/50"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
+                                    {stat.label}
+                                </span>
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900">
+                                    <stat.icon className="size-4.5 stroke-[2.5]" />
+                                </span>
+                            </div>
+                            <p className="mt-3 font-cartoon text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+                                {stats[stat.key] ?? 0}
+                            </p>
+                        </div>
                     ))}
                 </div>
 
-                <div className="rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
-                    <div className="flex items-center justify-between border-b-2 border-zinc-900 bg-yellow-400 px-4 py-3 dark:border-zinc-100/25">
-                        <span className="font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900">
-                            Recent Batches
-                        </span>
-                        <span className="font-pixel text-sm tracking-wide text-zinc-900/60">
-                            {recentBatches.length} SHOWN
-                        </span>
-                    </div>
+                <section>
+                    <h2 className="mb-5 font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                        Recent Batches
+                    </h2>
 
-                    {recentBatches.length === 0 && (
-                        <p className="p-8 text-center font-pixel text-lg tracking-wide text-zinc-900/40 dark:text-zinc-100/40">
-                            NO BATCHES YET - START YOUR FIRST HANDOFF
-                        </p>
+                    {recentBatches.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-12 text-center dark:bg-yellow-400/5">
+                            <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                                No batches yet.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                            <ul className="divide-y divide-zinc-100 dark:divide-white/5">
+                                {recentBatches.map((batch) => (
+                                    <li
+                                        key={batch.id}
+                                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900">
+                                                <Egg className="size-5 stroke-[2.5]" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {batch.reference_code}
+                                                </p>
+                                                <p className="mt-0.5 truncate text-xs text-zinc-900/60 dark:text-zinc-100/60">
+                                                    {batch.egg_grade} ·{' '}
+                                                    {batch.quantity_trays} trays
+                                                    · {batch.farm?.name}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="hidden text-xs font-medium text-zinc-900/50 sm:inline dark:text-zinc-100/50">
+                                                {batch.laying_date}
+                                            </span>
+                                            <BatchStatusBadge
+                                                status={batch.status}
+                                            />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
+                </section>
 
-                    <ul className="divide-y divide-dashed divide-zinc-900/20 dark:divide-zinc-100/10">
-                        {recentBatches.map((batch) => (
-                            <li key={batch.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-yellow-100 dark:hover:bg-yellow-400/15">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex size-11 items-center justify-center rounded-xl border-2 border-zinc-900 bg-yellow-400 shadow-cartoon-sm dark:border-zinc-100/25">
-                                        <Egg className="size-5 stroke-[2.5] text-zinc-900" />
-                                    </span>
-                                    <div>
-                                        <p className="font-pixel text-lg tracking-wide text-zinc-900 dark:text-zinc-100">
-                                            {batch.reference_code}
-                                        </p>
-                                        <p className="font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
-                                            {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
-                                            {batch.total_egg_count.toLocaleString()} eggs · {batch.farm?.name}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="hidden font-pixel text-sm tracking-wide text-zinc-900/50 sm:inline dark:text-zinc-100/50">
-                                        {batch.laying_date}
-                                    </span>
-                                    <BatchStatusBadge status={batch.status} />
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {role === 'FARM' && (
-                        <Button asChild variant="outline" className="justify-start gap-3">
-                            <Link href={batchesIndex()}>
-                                <Egg className="size-5 stroke-[2.5]" />
-                                Browse Farm Batches
-                            </Link>
-                        </Button>
-                    )}
-                    {role === 'LOGISTICS' && (
-                        <Button asChild variant="outline" className="justify-start gap-3">
-                            <Link href="/logistics">
-                                <Truck className="size-5 stroke-[2.5]" />
-                                Open Logistics Dashboard
-                            </Link>
-                        </Button>
-                    )}
-                    {role === 'RETAIL' && (
-                        <Button asChild variant="outline" className="justify-start gap-3">
-                            <Link href="/retail">
-                                <ShoppingBasket className="size-5 stroke-[2.5]" />
-                                Open Retail Inventory
-                            </Link>
-                        </Button>
-                    )}
-                    {role === 'AUDITOR' && (
-                        <Button asChild variant="outline" className="justify-start gap-3">
-                            <Link href={recallsIndex()}>
-                                <AlertTriangle className="size-5 stroke-[2.5]" />
-                                Open Recall Dashboard
-                            </Link>
-                        </Button>
-                    )}
-                </div>
+                {role === 'FARM' && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="justify-start gap-3 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                    >
+                        <Link href={batchesIndex()}>
+                            <Egg className="size-5" />
+                            Browse Farm Batches
+                        </Link>
+                    </Button>
+                )}
+                {role === 'AUDITOR' && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="justify-start gap-3 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                    >
+                        <Link href={recallsIndex()}>
+                            <AlertTriangle className="size-5" />
+                            Open Recall Dashboard
+                        </Link>
+                    </Button>
+                )}
             </div>
         </>
     );

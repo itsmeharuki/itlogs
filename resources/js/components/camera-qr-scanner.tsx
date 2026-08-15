@@ -1,10 +1,18 @@
 import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, CameraOff, FlipHorizontal2, ImageUp } from 'lucide-react';
-import { useCallback, useImperativeHandle, useEffect, useRef, useState } from 'react';
+import {
+    useCallback,
+    useImperativeHandle,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import type { Ref } from 'react';
 import { Button } from '@/components/ui/button';
 
 export type CameraQrScannerHandle = {
+    /** Starts the camera and begins scanning. Safe to call anytime. */
+    start: (facing?: FacingMode) => Promise<boolean>;
     /** Stops the camera and releases the media stream. Safe to call anytime. */
     stop: () => Promise<void>;
 };
@@ -17,7 +25,7 @@ type Props = {
     onScan: (raw: string) => boolean | Promise<boolean>;
     /** Removes the card chrome (border + shadow) for use inside a modal. */
     flat?: boolean;
-    /** Imperative handle so the parent can stop the camera before unmounting. */
+    /** Imperative handle so the parent can start/stop the camera. */
     ref?: Ref<CameraQrScannerHandle>;
 };
 
@@ -32,7 +40,11 @@ function humanizeCameraError(error: unknown): string {
         return 'Camera permission denied.';
     }
 
-    if (/NotFoundError|no camera|No front camera|navigator.mediaDevices/i.test(message)) {
+    if (
+        /NotFoundError|no camera|No front camera|navigator.mediaDevices/i.test(
+            message,
+        )
+    ) {
         return 'No camera detected.';
     }
 
@@ -90,10 +102,8 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
         }
     }, []);
 
-    useImperativeHandle(ref, () => ({ stop: stopCamera }), [stopCamera]);
-
     const startCamera = useCallback(
-        async (facing: FacingMode): Promise<boolean> => {
+        async (facing: FacingMode = 'environment'): Promise<boolean> => {
             if (!mountedRef.current) {
                 return false;
             }
@@ -139,7 +149,11 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
 
                         if (handled instanceof Promise) {
                             handled.then((consumed) => {
-                                if (!consumed && mountedRef.current && scanner.isScanning) {
+                                if (
+                                    !consumed &&
+                                    mountedRef.current &&
+                                    scanner.isScanning
+                                ) {
                                     scanner.resume();
                                 }
                             });
@@ -173,12 +187,18 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
         [stopCamera],
     );
 
+    useImperativeHandle(ref, () => ({ start: startCamera, stop: stopCamera }), [
+        startCamera,
+        stopCamera,
+    ]);
+
     const flipCamera = async (): Promise<void> => {
         if (!mountedRef.current || busy) {
             return;
         }
 
-        const next: FacingMode = facingMode === 'environment' ? 'user' : 'environment';
+        const next: FacingMode =
+            facingMode === 'environment' ? 'user' : 'environment';
         const previous = facingMode;
 
         // If the camera is already live, restart it on the other lens.
@@ -227,7 +247,9 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                 live.clear();
             }
 
-            const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, { verbose: false });
+            const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+                verbose: false,
+            });
             scannerRef.current = scanner;
 
             const decodedText = await scanner.scanFile(file, false);
@@ -294,7 +316,11 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                         onClick={flipCamera}
                         disabled={busy}
                         aria-label="Switch camera"
-                        title={facingMode === 'environment' ? 'Use front camera' : 'Use back camera'}
+                        title={
+                            facingMode === 'environment'
+                                ? 'Use front camera'
+                                : 'Use back camera'
+                        }
                         className="absolute top-2 right-2 z-10 flex size-11 cursor-pointer items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-zinc-900 shadow-cartoon-sm transition-all hover:bg-yellow-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
                     >
                         <FlipHorizontal2 className="size-5 stroke-[2.5]" />
@@ -330,7 +356,13 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
 
             <div className="flex flex-col gap-2 p-3">
                 {isLive ? (
-                    <Button type="button" variant="outline" size="lg" onClick={stopCamera} className="flex-1">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        onClick={stopCamera}
+                        className="flex-1"
+                    >
                         <CameraOff className="size-5 stroke-[2.5]" />
                         Stop
                     </Button>
@@ -353,7 +385,9 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                     size="lg"
                     disabled={busy}
                     className="flex-1"
-                    onClick={() => document.getElementById('itlogs-scanner-file')?.click()}
+                    onClick={() =>
+                        document.getElementById('itlogs-scanner-file')?.click()
+                    }
                 >
                     <ImageUp className="size-5 stroke-[2.5]" />
                     Scan from image

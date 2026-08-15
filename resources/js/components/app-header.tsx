@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sheet';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
+import { userAvatarUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
@@ -61,7 +62,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 <div className="flex h-full flex-1 flex-col p-4">
                                     <Link
                                         href={dashboard()}
-                                        className="flex items-center gap-3 rounded-xl border-2 border-transparent bg-yellow-400 px-3 py-2.5 font-cartoon text-sm font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-sm"
+                                        className="flex items-center gap-3 rounded-xl border-2 border-transparent bg-yellow-400 px-3 py-2.5 font-cartoon text-sm font-bold tracking-wider text-zinc-900 uppercase shadow-cartoon-sm"
                                     >
                                         Dashboard
                                     </Link>
@@ -88,7 +89,9 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 >
                                     <Avatar className="size-8 overflow-hidden rounded-lg">
                                         <AvatarImage
-                                            src={auth.user?.avatar ?? undefined}
+                                            src={userAvatarUrl(
+                                                auth.user?.avatar,
+                                            )}
                                             alt={auth.user?.name ?? undefined}
                                         />
                                         <AvatarFallback className="rounded-lg bg-yellow-400 text-zinc-900">
@@ -108,7 +111,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
             </div>
             {breadcrumbs.length > 1 && (
                 <div className="flex w-full border-b-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-900/80 dark:backdrop-blur-lg">
-                    <div className="mx-auto flex h-12 w-full items-center justify-start px-4 text-zinc-900/60 dark:text-zinc-100/60 md:max-w-7xl">
+                    <div className="mx-auto flex h-12 w-full items-center justify-start px-4 text-zinc-900/60 md:max-w-7xl dark:text-zinc-100/60">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
                     </div>
                 </div>

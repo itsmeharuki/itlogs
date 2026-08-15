@@ -62,17 +62,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/batches/{batch}', [FarmBatchController::class, 'show'])->name('batches.show');
     });
 
-    // TASK 4 - Logistics: driver pickup handshake
+    // TASK 4 - Logistics: scan-to-take-custody dashboard
     Route::middleware('role:LOGISTICS')->prefix('logistics')->name('logistics.')->group(function () {
         Route::get('/', [LogisticsController::class, 'index'])->name('index');
-        Route::get('/scan', [LogisticsController::class, 'scan'])->name('scan');
-        Route::get('/batches/{batch}', [LogisticsController::class, 'show'])->name('batches.show');
+        Route::post('/batches/{batch}/pickup', [LogisticsController::class, 'pickup'])
+            ->middleware('throttle:30,1')
+            ->name('batches.pickup');
         Route::post('/batches/{batch}/transfer', [LogisticsController::class, 'transfer'])
             ->middleware('throttle:30,1')
             ->name('batches.transfer');
     });
 
-    // TASK 5 - Retail: receiving & shelf management
+    // TASK 5 - Retail: scan-to-receive & shelf management
     Route::middleware('role:RETAIL')->prefix('retail')->name('retail.')->group(function () {
         Route::get('/', [RetailController::class, 'index'])->name('index');
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
