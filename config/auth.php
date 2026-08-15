@@ -41,6 +41,10 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // How long the "Remember me" cookie stays valid, in minutes.
+            // Days are configured via AUTH_REMEMBER_LIFETIME_DAYS in .env
+            // (default: 400 days, matching the framework default).
+            'remember' => ((int) env('AUTH_REMEMBER_LIFETIME_DAYS', 400)) * 1440,
         ],
     ],
 
