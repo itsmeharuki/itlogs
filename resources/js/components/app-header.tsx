@@ -88,8 +88,8 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 >
                                     <Avatar className="size-8 overflow-hidden rounded-lg">
                                         <AvatarImage
-                                            src={auth.user?.avatar}
-                                            alt={auth.user?.name}
+                                            src={auth.user?.avatar ?? undefined}
+                                            alt={auth.user?.name ?? undefined}
                                         />
                                         <AvatarFallback className="rounded-lg bg-yellow-400 text-zinc-900">
                                             {getInitials(auth.user?.name ?? '')}

@@ -18,4 +18,6 @@ export type AuthLayoutProps = {
     name?: string;
     title?: string;
     description?: string;
+    /** Render the card wider for forms with many fields (e.g. profile completion). */
+    wide?: boolean;
 };

@@ -13,11 +13,20 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property string $name
+ * @property string|null $name
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string $role
+ * @property string|null $role
+ * @property string|null $city
+ * @property string|null $province
+ * @property string|null $barangay
+ * @property string|null $mobile
+ * @property string|null $business_name
+ * @property string|null $business_email
+ * @property string|null $auth_provider
+ * @property string|null $auth_provider_id
+ * @property string|null $avatar
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -25,7 +34,21 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'role',
+    'city',
+    'province',
+    'barangay',
+    'mobile',
+    'business_name',
+    'business_email',
+    'auth_provider',
+    'auth_provider_id',
+    'avatar',
+])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -48,6 +71,18 @@ class User extends Authenticatable
     ];
 
     /**
+     * Roles a user may select during profile completion (auditor is
+     * reserved for platform administrators).
+     *
+     * @var array<string, string>
+     */
+    public const SELF_SELECTABLE_ROLES = [
+        self::ROLE_FARM => 'Farm',
+        self::ROLE_LOGISTICS => 'Distributor',
+        self::ROLE_RETAIL => 'Retailer',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -58,5 +93,27 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Whether the user has finished their profile (role + identity fields).
+     */
+    public function hasCompletedProfile(): bool
+    {
+        return $this->role !== null
+            && filled($this->name)
+            && filled($this->city)
+            && filled($this->province)
+            && filled($this->barangay)
+            && filled($this->mobile)
+            && filled($this->business_name);
+    }
+
+    /**
+     * Whether the account was created through a social provider.
+     */
+    public function usesSocialAuth(): bool
+    {
+        return filled($this->auth_provider);
     }
 }

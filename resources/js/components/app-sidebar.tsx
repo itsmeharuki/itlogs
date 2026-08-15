@@ -8,6 +8,7 @@ import {
     ScanSearch,
     ShoppingBasket,
     Truck,
+    UserRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -25,6 +26,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
+import { complete as completeProfile } from '@/routes/profile';
 import type { NavItem, UserRole } from '@/types';
 
 function navForRole(role: UserRole | undefined): NavItem[] {
@@ -80,6 +82,11 @@ function navForRole(role: UserRole | undefined): NavItem[] {
             });
             break;
         default:
+            items.push({
+                title: 'Complete Profile',
+                href: completeProfile(),
+                icon: UserRound,
+            });
             break;
     }
 

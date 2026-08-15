@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\OAuthController;
+use App\Http\Controllers\Auth\OtpVerificationController;
+use App\Http\Controllers\Auth\ProfileCompletionController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmBatchController;
@@ -13,6 +16,27 @@ Route::inertia('/about', 'about')->name('about');
 Route::inertia('/contact', 'contact')->name('contact');
 Route::inertia('/privacy', 'privacy')->name('privacy');
 Route::inertia('/terms', 'terms')->name('terms');
+
+// Email OTP verification (manual signup) - rate limited per security rules
+Route::middleware('auth')->group(function () {
+    Route::get('/verify', [OtpVerificationController::class, 'show'])->name('verification.otp.show');
+    Route::post('/verify', [OtpVerificationController::class, 'verify'])
+        ->middleware('throttle:5,1')
+        ->name('verification.otp.verify');
+    Route::post('/verify/resend', [OtpVerificationController::class, 'resend'])
+        ->middleware('throttle:3,5')
+        ->name('verification.otp.resend');
+
+    // Post-verification profile completion (role selection + details)
+    Route::get('/complete-profile', [ProfileCompletionController::class, 'show'])->name('profile.complete');
+    Route::post('/complete-profile', [ProfileCompletionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('profile.complete.store');
+});
+
+// Social sign-in (Google / Facebook) - Authorization Code flow
+Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
+Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 
 // Public consumer verification (zero login) - rate limited
 Route::get('/trace', [ConsumerController::class, 'lookup'])

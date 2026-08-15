@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\User;
+use App\Notifications\OtpVerification;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -12,14 +15,24 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new users can register with just an email and password', function () {
+    Notification::fake();
+
     $response = $this->post(route('register.store'), [
-        'name' => 'Test User',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
+
+    $user = User::where('email', 'test@example.com')->first();
+
+    expect($user)->not->toBeNull();
+    expect($user->name)->toBeNull();
+    expect($user->role)->toBeNull();
+
+    // An OTP was dispatched for email verification.
+    Notification::assertSentTo($user, OtpVerification::class);
 });

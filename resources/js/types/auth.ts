@@ -2,10 +2,17 @@ export type UserRole = 'FARM' | 'LOGISTICS' | 'RETAIL' | 'AUDITOR';
 
 export type User = {
     id: number;
-    name: string;
+    name: string | null;
     email: string;
-    role?: UserRole;
-    avatar?: string;
+    role?: UserRole | null;
+    avatar?: string | null;
+    city?: string | null;
+    province?: string | null;
+    barangay?: string | null;
+    mobile?: string | null;
+    business_name?: string | null;
+    business_email?: string | null;
+    auth_provider?: string | null;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

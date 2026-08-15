@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { index as recallsIndex } from '@/routes/admin/recalls';
 import { index as batchesIndex } from '@/routes/farm/batches';
+import { complete as completeProfile } from '@/routes/profile';
 import type { EggBatch, UserRole } from '@/types';
 
 type Props = {
@@ -61,7 +62,39 @@ const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
 
 export default function Dashboard({ stats, recentBatches }: Props) {
     const { auth } = usePage().props;
-    const role = (auth.user?.role ?? 'FARM') as UserRole;
+    const role = auth.user?.role as UserRole | undefined;
+
+    // Account registered but profile not completed yet.
+    if (!role) {
+        return (
+            <>
+                <Head title="Dashboard" />
+
+                <div className="flex flex-col gap-6">
+                    <PageHeader
+                        eyebrow="WELCOME"
+                        title={`Welcome, ${auth.user?.name?.split(' ')[0] ?? 'to itLogs'}`}
+                        description="One last step: tell us your role and details so we can set up your workspace."
+                    />
+
+                    <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-zinc-900 bg-white p-8 shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                        <p className="font-sans text-sm font-medium text-zinc-900/70 dark:text-zinc-100/70">
+                            Your account is ready. Complete your profile to start
+                            using the supply chain modules.
+                        </p>
+                        <Button asChild size="lg">
+                            <Link href={completeProfile()}>
+                                <ClipboardList className="size-5 stroke-[2.5]" />
+                                Complete your profile
+                                <ArrowRight className="size-4 stroke-[2.5]" />
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </>
+        );
+    }
+
     const statDefs = ROLE_STATS[role];
     const action = ROLE_ACTIONS[role];
 

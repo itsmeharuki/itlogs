@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\VerifyOtpRequest;
+use App\Models\OtpCode;
+use App\Models\User;
+use App\Services\OtpService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class OtpVerificationController extends Controller
+{
+    public function __construct(private readonly OtpService $otp)
+    {
+        //
+    }
+
+    /**
+     * Show the OTP entry screen.
+     */
+    public function show(Request $request): RedirectResponse|Response
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at !== null) {
+            return $this->postVerificationRedirect($user);
+        }
+
+        return Inertia::render('auth/verify-otp', [
+            'email' => $this->maskEmail($user->email),
+            'expiresInMinutes' => OtpService::EXPIRES_IN_MINUTES,
+        ]);
+    }
+
+    /**
+     * Verify the submitted code and complete email verification.
+     */
+    public function verify(VerifyOtpRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at !== null) {
+            return $this->postVerificationRedirect($user);
+        }
+
+        if (! $this->otp->verify($user, OtpCode::PURPOSE_EMAIL_VERIFICATION, $request->validated('code'))) {
+            return back()->withErrors([
+                'code' => 'That code is invalid or has expired. Request a new one if needed.',
+            ]);
+        }
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Email verified.')]);
+
+        return $this->postVerificationRedirect($user);
+    }
+
+    /**
+     * Re-send a fresh code to the user's email.
+     */
+    public function resend(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->email_verified_at !== null) {
+            return $this->postVerificationRedirect($user);
+        }
+
+        $this->otp->send($user);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('A new code has been sent to your email.')]);
+
+        return back();
+    }
+
+    /**
+     * Where the user lands after their email is verified.
+     */
+    private function postVerificationRedirect(User $user): RedirectResponse
+    {
+        return $user->hasCompletedProfile()
+            ? redirect()->route('dashboard')
+            : redirect()->route('profile.complete');
+    }
+
+    /**
+     * Mask an email address for display, e.g. j***@example.com.
+     */
+    private function maskEmail(string $email): string
+    {
+        [$local, $domain] = explode('@', $email, 2);
+
+        if (strlen($local) <= 1) {
+            return '***@'.$domain;
+        }
+
+        return $local[0].str_repeat('*', max(strlen($local) - 1, 0)).'@'.$domain;
+    }
+}

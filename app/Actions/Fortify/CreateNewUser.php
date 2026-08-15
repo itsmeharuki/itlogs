@@ -15,19 +15,23 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
+     * Registration only collects email + password; the name and role are
+     * completed later during profile completion.
+     *
      * @param  array<string, string>  $input
      */
     public function create(array $input): User
     {
         Validator::make($input, [
-            ...$this->profileRules(),
+            'email' => $this->emailRules(),
             'password' => $this->passwordRules(),
         ])->validate();
 
         return User::create([
-            'name' => $input['name'],
+            'name' => null,
             'email' => $input['email'],
             'password' => $input['password'],
+            'role' => null,
         ]);
     }
 }
