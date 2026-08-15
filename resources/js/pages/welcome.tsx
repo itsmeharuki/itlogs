@@ -13,6 +13,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { useVerify } from '@/contexts/verify-context';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 
@@ -235,6 +236,7 @@ function Reveal({
 
 export default function Welcome() {
     const { auth } = usePage().props;
+    const { openVerify } = useVerify();
 
     return (
         <>
@@ -301,15 +303,14 @@ export default function Welcome() {
                                 <PixelArrow className="size-8 animate-cursor-nudge drop-shadow-[2px_2px_0_rgba(24,24,27,0.9)] sm:size-9 dark:drop-shadow-[2px_2px_0_rgba(231,231,233,0.9)]" />
                             </div>
                             <Button
-                                asChild
+                                type="button"
                                 size="lg"
                                 variant="outline"
+                                onClick={openVerify}
                                 className="w-full sm:w-auto"
                             >
-                                <Link href="/trace/lookup">
-                                    <ScanSearch className="size-5 stroke-[2.5]" />
-                                    Scan
-                                </Link>
+                                <ScanSearch className="size-5 stroke-[2.5]" />
+                                Scan
                             </Button>
                         </div>
                     </div>
@@ -402,15 +403,14 @@ export default function Welcome() {
                                 </Link>
                             </Button>
                             <Button
-                                asChild
+                                type="button"
                                 size="lg"
                                 variant="outline"
+                                onClick={openVerify}
                                 className="w-full sm:w-auto"
                             >
-                                <Link href="/trace/lookup">
-                                    <ScanSearch className="size-5 stroke-[2.5]" />
-                                    Verify
-                                </Link>
+                                <ScanSearch className="size-5 stroke-[2.5]" />
+                                Verify
                             </Button>
                         </div>
                     </div>

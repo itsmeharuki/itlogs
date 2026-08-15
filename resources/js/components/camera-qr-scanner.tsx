@@ -1,0 +1,372 @@
+import { Html5Qrcode } from 'html5-qrcode';
+import { Camera, CameraOff, FlipHorizontal2, ImageUp } from 'lucide-react';
+import { useCallback, useImperativeHandle, useEffect, useRef, useState } from 'react';
+import type { Ref } from 'react';
+import { Button } from '@/components/ui/button';
+
+export type CameraQrScannerHandle = {
+    /** Stops the camera and releases the media stream. Safe to call anytime. */
+    stop: () => Promise<void>;
+};
+
+type FacingMode = 'environment' | 'user';
+
+type Props = {
+    /** Return true (or resolve true) when the scanned value was handled.
+     *  When false, the scanner resumes so the user can try again. */
+    onScan: (raw: string) => boolean | Promise<boolean>;
+    /** Removes the card chrome (border + shadow) for use inside a modal. */
+    flat?: boolean;
+    /** Imperative handle so the parent can stop the camera before unmounting. */
+    ref?: Ref<CameraQrScannerHandle>;
+};
+
+type CameraStatus = 'idle' | 'starting' | 'scanning' | 'error';
+
+const SCANNER_ELEMENT_ID = 'itlogs-camera-scanner';
+
+function humanizeCameraError(error: unknown): string {
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (/NotAllowedError|Permission|denied/i.test(message)) {
+        return 'Camera permission denied.';
+    }
+
+    if (/NotFoundError|no camera|No front camera|navigator.mediaDevices/i.test(message)) {
+        return 'No camera detected.';
+    }
+
+    if (/NotReadableError|in use/i.test(message)) {
+        return 'Camera is in use by another app.';
+    }
+
+    return 'Camera requires HTTPS or localhost.';
+}
+
+export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
+    const [status, setStatus] = useState<CameraStatus>('idle');
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [facingMode, setFacingMode] = useState<FacingMode>('environment');
+    const scannerRef = useRef<Html5Qrcode | null>(null);
+    const mountedRef = useRef(true);
+
+    // Always call the latest onScan from the parent, even from closures
+    // created while the camera stream was started.
+    const onScanRef = useRef(onScan);
+    useEffect(() => {
+        onScanRef.current = onScan;
+    });
+
+    const stopCamera = useCallback(async (): Promise<void> => {
+        const scanner = scannerRef.current;
+        scannerRef.current = null;
+
+        if (!scanner) {
+            if (mountedRef.current) {
+                setStatus('idle');
+                setErrorMessage(null);
+            }
+
+            return;
+        }
+
+        try {
+            // stop() is async - only after it resolves is the scanning flag
+            // cleared, so clear() must run after the await (clearElement()
+            // throws while a scan is still ongoing).
+            if (scanner.isScanning) {
+                await scanner.stop();
+            }
+
+            scanner.clear();
+        } catch {
+            // Never let the library throw crash the React tree.
+        }
+
+        if (mountedRef.current) {
+            setStatus('idle');
+            setErrorMessage(null);
+        }
+    }, []);
+
+    useImperativeHandle(ref, () => ({ stop: stopCamera }), [stopCamera]);
+
+    const startCamera = useCallback(
+        async (facing: FacingMode): Promise<boolean> => {
+            if (!mountedRef.current) {
+                return false;
+            }
+
+            // Release any previous session (e.g. after a paused scan) first.
+            if (scannerRef.current) {
+                await stopCamera();
+            }
+
+            setBusy(true);
+            setErrorMessage(null);
+            setStatus('starting');
+
+            try {
+                const cameras = await Html5Qrcode.getCameras();
+
+                if (!mountedRef.current) {
+                    return false;
+                }
+
+                if (!cameras || cameras.length === 0) {
+                    throw new Error('No camera found');
+                }
+
+                const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+                    verbose: false,
+                });
+                scannerRef.current = scanner;
+
+                await scanner.start(
+                    { facingMode: facing },
+                    {
+                        fps: 10,
+                        qrbox: { width: 230, height: 230 },
+                        aspectRatio: 1,
+                    },
+                    (decodedText) => {
+                        // Freeze the frame, then hand the payload to the parent.
+                        // If the parent did not consume it (e.g. invalid QR), resume.
+                        scanner.pause(true);
+
+                        const handled = onScanRef.current(decodedText);
+
+                        if (handled instanceof Promise) {
+                            handled.then((consumed) => {
+                                if (!consumed && mountedRef.current && scanner.isScanning) {
+                                    scanner.resume();
+                                }
+                            });
+                        } else if (!handled) {
+                            scanner.resume();
+                        }
+                    },
+                    () => {
+                        // Per-frame miss while no QR is in view - not an error.
+                    },
+                );
+
+                if (mountedRef.current) {
+                    setStatus('scanning');
+                }
+
+                return true;
+            } catch (error) {
+                if (mountedRef.current) {
+                    setErrorMessage(humanizeCameraError(error));
+                    setStatus('error');
+                }
+
+                return false;
+            } finally {
+                if (mountedRef.current) {
+                    setBusy(false);
+                }
+            }
+        },
+        [stopCamera],
+    );
+
+    const flipCamera = async (): Promise<void> => {
+        if (!mountedRef.current || busy) {
+            return;
+        }
+
+        const next: FacingMode = facingMode === 'environment' ? 'user' : 'environment';
+        const previous = facingMode;
+
+        // If the camera is already live, restart it on the other lens.
+        if (scannerRef.current?.isScanning) {
+            setStatus('starting');
+
+            const scanner = scannerRef.current;
+            scannerRef.current = null;
+
+            try {
+                await scanner.stop();
+                scanner.clear();
+            } catch {
+                // Ignore - the new stream is started below.
+            }
+
+            const started = await startCamera(next);
+
+            if (started) {
+                setFacingMode(next);
+            } else {
+                setFacingMode(previous);
+            }
+
+            return;
+        }
+
+        setFacingMode(next);
+    };
+
+    const scanImageFile = async (file: File | undefined): Promise<void> => {
+        if (!file || !mountedRef.current) {
+            return;
+        }
+
+        setBusy(true);
+        setErrorMessage(null);
+
+        try {
+            // A file scan renders its own preview - release any live camera
+            // first so both never fight over the same container.
+            const live = scannerRef.current;
+
+            if (live && live.isScanning) {
+                await live.stop();
+                live.clear();
+            }
+
+            const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, { verbose: false });
+            scannerRef.current = scanner;
+
+            const decodedText = await scanner.scanFile(file, false);
+            const handled = onScanRef.current(decodedText);
+
+            if (!handled) {
+                scanner.clear();
+                scannerRef.current = null;
+            }
+        } catch {
+            if (mountedRef.current) {
+                setErrorMessage('No QR code found in that image.');
+                setStatus('error');
+            }
+        } finally {
+            if (mountedRef.current) {
+                setBusy(false);
+            }
+        }
+    };
+
+    useEffect(() => {
+        mountedRef.current = true;
+
+        return () => {
+            mountedRef.current = false;
+
+            // Release the camera whenever the component unmounts. NEVER call
+            // clear() while a scan is ongoing - clearElement() throws
+            // synchronously and would crash the whole React tree (blank page).
+            // stop() cleans up its own UI once its async close resolves.
+            const scanner = scannerRef.current;
+            scannerRef.current = null;
+
+            if (!scanner) {
+                return;
+            }
+
+            try {
+                if (scanner.isScanning) {
+                    scanner.stop().catch(() => {});
+                } else {
+                    scanner.clear();
+                }
+            } catch {
+                // Swallow any library throw - never crash the app.
+            }
+        };
+    }, []);
+
+    const isLive = status === 'scanning';
+
+    return (
+        <div
+            className={`mx-auto w-full max-w-sm overflow-hidden ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
+        >
+            <div className="relative aspect-square w-full bg-zinc-900">
+                <div id={SCANNER_ELEMENT_ID} className="h-full w-full" />
+
+                {/* Flip camera - shown only while the camera is live */}
+                {isLive && (
+                    <button
+                        type="button"
+                        onClick={flipCamera}
+                        disabled={busy}
+                        aria-label="Switch camera"
+                        title={facingMode === 'environment' ? 'Use front camera' : 'Use back camera'}
+                        className="absolute top-2 right-2 z-10 flex size-11 cursor-pointer items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-zinc-900 shadow-cartoon-sm transition-all hover:bg-yellow-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
+                    >
+                        <FlipHorizontal2 className="size-5 stroke-[2.5]" />
+                    </button>
+                )}
+
+                {status === 'idle' && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
+                        <Camera className="size-8 stroke-[2.5] text-zinc-100" />
+                        <p className="font-pixel text-lg tracking-wide text-zinc-100">
+                            Start the camera to scan a label
+                        </p>
+                    </div>
+                )}
+
+                {status === 'starting' && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <p className="animate-pulse font-pixel text-lg tracking-wide text-yellow-400">
+                            Starting...
+                        </p>
+                    </div>
+                )}
+
+                {status === 'error' && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-900/90 p-4 text-center">
+                        <CameraOff className="size-8 stroke-[2.5] text-zinc-100" />
+                        <p className="font-pixel text-lg tracking-wide text-zinc-100">
+                            {errorMessage}
+                        </p>
+                    </div>
+                )}
+            </div>
+
+            <div className="flex flex-col gap-2 p-3">
+                {isLive ? (
+                    <Button type="button" variant="outline" size="lg" onClick={stopCamera} className="flex-1">
+                        <CameraOff className="size-5 stroke-[2.5]" />
+                        Stop
+                    </Button>
+                ) : (
+                    <Button
+                        type="button"
+                        size="lg"
+                        onClick={() => startCamera(facingMode)}
+                        disabled={busy}
+                        className="flex-1"
+                    >
+                        <Camera className="size-5 stroke-[2.5]" />
+                        Start
+                    </Button>
+                )}
+
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    disabled={busy}
+                    className="flex-1"
+                    onClick={() => document.getElementById('itlogs-scanner-file')?.click()}
+                >
+                    <ImageUp className="size-5 stroke-[2.5]" />
+                    Scan from image
+                </Button>
+
+                <input
+                    id="itlogs-scanner-file"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => scanImageFile(event.target.files?.[0])}
+                />
+            </div>
+        </div>
+    );
+}

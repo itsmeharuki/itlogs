@@ -3,16 +3,23 @@ import { ChevronRight, Egg, Home, Info, Mail, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
+import { useVerify } from '@/contexts/verify-context';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login } from '@/routes';
 
-type FooterHref =
-    string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
+type FooterHref = string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
+
+type FooterLink = {
+    label: string;
+    href?: FooterHref;
+    /** Renders as a button that opens the verify modal instead of a link. */
+    verify?: boolean;
+};
 
 const FOOTER_COLUMNS: {
     title: string;
-    links: { label: string; href: FooterHref }[];
+    links: FooterLink[];
 }[] = [
     {
         title: 'Platform',
@@ -26,9 +33,7 @@ const FOOTER_COLUMNS: {
     {
         title: 'Trust',
         links: [
-            { label: 'Verify', href: '/trace/lookup' },
-            { label: 'Scan', href: '/trace/lookup' },
-            { label: 'Secure Ledger', href: '/trace' },
+            { label: 'Verify a Batch', verify: true },
             { label: 'How it works', href: '/about#how-it-works' },
         ],
     },
@@ -47,7 +52,6 @@ const NAV_ITEMS = [
     { label: 'Home', href: home(), icon: Home },
     { label: 'About', href: '/about', icon: Info },
     { label: 'Contact', href: '/contact', icon: Mail },
-    { label: 'Verify', href: '/trace/lookup', icon: ScanSearch },
 ];
 
 const CENTER_NAV_ITEMS = [
@@ -63,6 +67,7 @@ export default function MarketingLayout({
 }) {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
+    const { openVerify } = useVerify();
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
@@ -137,20 +142,9 @@ export default function MarketingLayout({
                         })}
                     </nav>
 
-                    {/* Right actions (desktop) */}
+                    {/* Right actions (desktop) - Verify lives in the footer /
+                        page CTAs; only the mobile tab bar keeps a shortcut. */}
                     <div className="hidden items-center gap-2 md:flex">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            className={cn(
-                                'hover:bg-transparent',
-                                isCurrentUrl('/trace/lookup')
-                                    ? 'text-orange-600'
-                                    : 'text-zinc-900/70 hover:text-zinc-900 dark:text-zinc-100/70 dark:hover:text-zinc-100',
-                            )}
-                        >
-                            <Link href="/trace/lookup">Verify</Link>
-                        </Button>
                         <ThemeToggle />
                         <Button asChild className="border-transparent">
                             <Link href={authHref}>{authLabel}</Link>
@@ -173,46 +167,58 @@ export default function MarketingLayout({
 
             {/* Native mobile bottom tab bar */}
             <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#2c3647]">
-                <div className="flex items-stretch justify-around px-2 pt-1.5">
-                    {NAV_ITEMS.map((item) => {
-                        const active = isCurrentUrl(item.href);
+                <div className="flex items-stretch justify-around px-2 pt-1.5">                            {NAV_ITEMS.map((item) => {
+                                const active = isCurrentUrl(item.href);
 
-                        return (
-                            <Link
-                                key={item.label}
-                                href={item.href}
-                                className={cn(
-                                    'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-                                    active
-                                        ? 'text-zinc-900 dark:text-zinc-100'
-                                        : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
-                                        active
-                                            ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
-                                            : 'border-transparent',
-                                    )}
-                                >
-                                    <item.icon
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={item.href}
                                         className={cn(
-                                            'size-5 stroke-[2.5] text-zinc-900',
+                                            'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
                                             active
-                                                ? 'dark:text-zinc-900'
-                                                : 'dark:text-zinc-100',
+                                                ? 'text-zinc-900 dark:text-zinc-100'
+                                                : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
                                         )}
-                                    />
+                                    >
+                                        <span
+                                            className={cn(
+                                                'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
+                                                active
+                                                    ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
+                                                    : 'border-transparent',
+                                            )}
+                                        >
+                                            <item.icon
+                                                className={cn(
+                                                    'size-5 stroke-[2.5] text-zinc-900',
+                                                    active
+                                                        ? 'dark:text-zinc-900'
+                                                        : 'dark:text-zinc-100',
+                                                )}
+                                            />
+                                        </span>
+                                        <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
+                                            {item.label}
+                                        </span>
+                                    </Link>
+                                );
+                            })}
+
+                            <button
+                                type="button"
+                                onClick={openVerify}
+                                className="group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-zinc-900/45 transition-all hover:text-zinc-900 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                            >
+                                <span className="flex size-8 items-center justify-center rounded-lg border-2 border-transparent">
+                                    <ScanSearch className="size-5 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                 </span>
                                 <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
-                                    {item.label}
+                                    Verify
                                 </span>
-                            </Link>
-                        );
-                    })}
-                </div>
-            </nav>
+                            </button>
+                        </div>
+                    </nav>
 
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
                 {children}
@@ -252,13 +258,24 @@ export default function MarketingLayout({
                                 <ul className="mt-4 space-y-2.5">
                                     {column.links.map((link) => (
                                         <li key={link.label}>
-                                            <Link
-                                                href={link.href}
-                                                className="group inline-flex min-h-[36px] items-center gap-1.5 font-sans text-sm font-medium text-zinc-900/70 transition-colors hover:text-zinc-900 dark:text-zinc-100/70 dark:hover:text-zinc-100"
-                                            >
-                                                <ChevronRight className="size-3.5 stroke-[2.5] text-orange-500 transition-transform duration-200 group-hover:translate-x-0.5" />
-                                                {link.label}
-                                            </Link>
+                                            {link.verify ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={openVerify}
+                                                    className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 font-sans text-sm font-medium text-zinc-900/70 transition-colors hover:text-zinc-900 dark:text-zinc-100/70 dark:hover:text-zinc-100"
+                                                >
+                                                    <ChevronRight className="size-3.5 stroke-[2.5] text-orange-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                                    {link.label}
+                                                </button>
+                                            ) : (
+                                                <Link
+                                                    href={link.href ?? '#'}
+                                                    className="group inline-flex min-h-[36px] items-center gap-1.5 font-sans text-sm font-medium text-zinc-900/70 transition-colors hover:text-zinc-900 dark:text-zinc-100/70 dark:hover:text-zinc-100"
+                                                >
+                                                    <ChevronRight className="size-3.5 stroke-[2.5] text-orange-500 transition-transform duration-200 group-hover:translate-x-0.5" />
+                                                    {link.label}
+                                                </Link>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>

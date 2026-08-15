@@ -8,6 +8,7 @@ use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Services\DynamicHashService;
 use App\Services\QrCodeGeneratorService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,6 +38,25 @@ class ConsumerController extends Controller
      */
     public function show(EggBatch $batch, Request $request): Response
     {
+        return Inertia::render('consumer/trace', $this->verificationPayload($batch, $request));
+    }
+
+    /**
+     * JSON payload for the in-site verify modal (no navigation required).
+     */
+    public function inspect(EggBatch $batch, Request $request): JsonResponse
+    {
+        return response()->json($this->verificationPayload($batch, $request));
+    }
+
+    /**
+     * Shared live-verification payload: batch, full handling history, and the
+     * dynamic hash comparison against the Besu ledger.
+     *
+     * @return array<string, mixed>
+     */
+    private function verificationPayload(EggBatch $batch, Request $request): array
+    {
         $batch->load([
             'farm:id,name',
             'currentOwner:id,name',
@@ -47,8 +67,8 @@ class ConsumerController extends Controller
         $liveHash = $this->hashService->computeBatchHash($batch);
         $ledgerHash = $this->besu->getStateHash($batch->id);
 
-        return Inertia::render('consumer/trace', [
-            'batch' => new EggBatchResource($batch),
+        return [
+            'batch' => (new EggBatchResource($batch))->resolve(),
             'custodyLogs' => CustodyLogResource::collection($batch->custodyLogs)->resolve(),
             'verification' => [
                 'signature_valid' => $this->qr->verify($batch->id, $request->query('signature')),
@@ -57,6 +77,6 @@ class ConsumerController extends Controller
                 'verified' => $ledgerHash !== null && hash_equals($ledgerHash, $liveHash),
                 'ledger_healthy' => $this->besu->isHealthy(),
             ],
-        ]);
+        ];
     }
 }

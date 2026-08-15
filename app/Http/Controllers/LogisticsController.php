@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\TransferCustodyAction;
 use App\Http\Requests\TransferCustodyRequest;
+use App\Http\Resources\CustodyLogResource;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
@@ -50,13 +51,19 @@ class LogisticsController extends Controller
     public function scan(Request $request): Response
     {
         $batchId = $request->query('batch');
-        $batch = $batchId
-            ? EggBatch::query()->with(['farm:id,name', 'currentOwner:id,name'])->find($batchId)
-            : null;
+
+        $batch = null;
+        if ($batchId !== null && $batchId !== '') {
+            $batch = EggBatch::query()
+                ->with(['farm:id,name', 'currentOwner:id,name', 'custodyLogs.fromUser:id,name', 'custodyLogs.toUser:id,name'])
+                ->whereKey($batchId)
+                ->first();
+        }
 
         return Inertia::render('logistics/scan', [
-            'batch' => $batch ? new EggBatchResource($batch) : null,
-            'notFound' => $batchId !== null && $batch === null,
+            'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
+            'custodyLogs' => $batch ? CustodyLogResource::collection($batch->custodyLogs)->resolve() : [],
+            'notFound' => $batchId !== null && $batchId !== '' && $batch === null,
         ]);
     }
 
@@ -67,8 +74,16 @@ class LogisticsController extends Controller
     {
         $this->assertActionable($batch, $request);
 
+        $batch->load([
+            'farm:id,name',
+            'currentOwner:id,name',
+            'custodyLogs.fromUser:id,name',
+            'custodyLogs.toUser:id,name',
+        ]);
+
         return Inertia::render('logistics/scan', [
-            'batch' => new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])),
+            'batch' => (new EggBatchResource($batch))->resolve(),
+            'custodyLogs' => CustodyLogResource::collection($batch->custodyLogs)->resolve(),
         ]);
     }
 

@@ -70,9 +70,9 @@ class FarmBatchController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Batch minted and anchored to the ledger.']);
 
         return Inertia::render('farm/create-batch', [
-            'createdBatch' => new EggBatchResource(
+            'createdBatch' => (new EggBatchResource(
                 $batch->load(['farm:id,name', 'currentOwner:id,name']),
-            ),
+            ))->resolve(),
         ]);
     }
 
@@ -84,7 +84,7 @@ class FarmBatchController extends Controller
         Gate::authorize('farm-batch', $batch);
 
         return Inertia::render('farm/batch-label', [
-            'batch' => new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])),
+            'batch' => (new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])))->resolve(),
         ]);
     }
 }

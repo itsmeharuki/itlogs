@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useVerify } from '@/contexts/verify-context';
 
 const CONTACT_METHODS = [
     {
@@ -24,6 +25,8 @@ const CONTACT_METHODS = [
 ];
 
 export default function Contact() {
+    const { openVerify } = useVerify();
+
     return (
         <>
             <Head title="Contact" />
@@ -98,11 +101,9 @@ export default function Contact() {
                         instantly.
                     </p>
                     <div className="relative mt-8">
-                        <Button asChild size="lg" variant="outline">
-                            <Link href="/trace/lookup">
-                                Verify a Label
-                                <ArrowRight className="size-5 stroke-[2.5]" />
-                            </Link>
+                        <Button type="button" size="lg" variant="outline" onClick={openVerify}>
+                            Verify a Label
+                            <ArrowRight className="size-5 stroke-[2.5]" />
                         </Button>
                     </div>
                 </div>

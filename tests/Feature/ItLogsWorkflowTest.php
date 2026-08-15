@@ -93,6 +93,51 @@ test('farm batch list is paginated and shows only own batches', function () {
         ->has('pagination'));
 });
 
+test('resource props are passed flat (not wrapped in data)', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $driver = itlogsUser(User::ROLE_LOGISTICS);
+    $batch = mintItlogsBatch($farm);
+    $signature = app(QrCodeGeneratorService::class)->signatureFor($batch->id);
+
+    $this->actingAs($driver)
+        ->get(route('logistics.batches.show', $batch))
+        ->assertStatus(200)
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('logistics/scan')
+            ->where('batch.id', $batch->id)
+            ->where('batch.reference_code', $batch->reference_code)
+            ->has('custodyLogs', 1));
+
+    $this->get(route('trace.show', $batch).'?signature='.$signature)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('consumer/trace')
+            ->where('batch.id', $batch->id)
+            ->where('batch.egg_grade', 'LARGE'));
+});
+
+test('scan page passes the batch history to the driver', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $driver = itlogsUser(User::ROLE_LOGISTICS);
+    $batch = mintItlogsBatch($farm);
+
+    $this->actingAs($driver)
+        ->get(route('logistics.scan', ['batch' => $batch->id]))
+        ->assertStatus(200)
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('logistics/scan')
+            ->where('batch.id', $batch->id)
+            ->has('custodyLogs', 1)
+            ->where('custodyLogs.0.action', 'MINTED'));
+
+    $this->actingAs($driver)
+        ->get(route('logistics.batches.show', $batch))
+        ->assertStatus(200)
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('logistics/scan')
+            ->has('custodyLogs', 1));
+});
+
 test('driver can accept custody of a created batch', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
@@ -220,6 +265,18 @@ test('auditor can initiate an emergency recall and block transfers', function ()
             'breakage_count' => 0,
         ])
         ->assertStatus(422);
+});
+
+test('inspect endpoint returns the verification payload as json', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $batch = mintItlogsBatch($farm);
+
+    $this->get(route('trace.inspect', $batch))
+        ->assertOk()
+        ->assertJsonPath('batch.id', $batch->id)
+        ->assertJsonPath('verification.verified', true)
+        ->assertJsonPath('custodyLogs.0.action', 'MINTED')
+        ->assertJsonMissingPath('batch.data');
 });
 
 test('consumer verification passes for a clean batch', function () {

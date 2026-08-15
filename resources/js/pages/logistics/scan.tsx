@@ -1,8 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, CheckCircle2, QrCode, ScanLine, ThermometerSun, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { AlertTriangle, CheckCircle2, History, ThermometerSun, XCircle } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { BatchDetail } from '@/components/batch-detail';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
+import { CustodyTimeline } from '@/components/custody-timeline';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,12 +12,17 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { show, transfer } from '@/routes/logistics/batches';
-import type { EggBatch } from '@/types';
+import type { CustodyLog, EggBatch } from '@/types';
 import { REJECTION_REASONS } from '@/types';
+
+// html5-qrcode ships a large decoder - load it only when this page needs it.
+const CameraQrScanner = lazy(() =>
+    import('@/components/camera-qr-scanner').then((module) => ({ default: module.CameraQrScanner })),
+);
 
 type Props = {
     batch: EggBatch | null;
-    notFound: boolean;
+    custodyLogs: CustodyLog[];
 };
 
 type HandoffForm = {
@@ -30,9 +36,7 @@ type HandoffForm = {
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
-export default function LogisticsScan({ batch, notFound }: Props) {
-    const [lookup, setLookup] = useState('');
-
+export default function LogisticsScan({ batch, custodyLogs }: Props) {
     const { data, setData, post, processing, errors } = useForm<HandoffForm>({
         decision: 'accept',
         temperature_celsius: '',
@@ -42,14 +46,17 @@ export default function LogisticsScan({ batch, notFound }: Props) {
         rejection_reason: '',
     });
 
-    const submitLookup = (event: React.FormEvent) => {
-        event.preventDefault();
-        const match = lookup.match(UUID_PATTERN);
-        const id = match ? match[0] : lookup.trim();
+    const loadBatch = (raw: string): boolean => {
+        const match = raw.match(UUID_PATTERN);
+        const id = match ? match[0] : raw.trim();
 
         if (id) {
             router.visit(show(id));
+
+            return true;
         }
+
+        return false;
     };
 
     const submitHandoff = (event: React.FormEvent) => {
@@ -68,64 +75,56 @@ export default function LogisticsScan({ batch, notFound }: Props) {
                 <PageHeader
                     eyebrow="LOGISTICS MODULE"
                     title="Scan"
-                    description="Enter the batch UUID or paste the tray QR link to load the handshake."
+                    description="Point the camera at the tray QR code to load the handshake and its full handling history."
                 />
 
-                <form
-                    onSubmit={submitLookup}
-                    className="flex flex-col gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-md sm:flex-row sm:items-center dark:border-zinc-100/25 dark:bg-zinc-800"
-                >
-                    <div className="relative flex-1">
-                        <ScanLine className="absolute top-1/2 left-4 size-5 -translate-y-1/2 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
-                        <Input
-                            value={lookup}
-                            onChange={(event) => setLookup(event.target.value)}
-                            placeholder="Batch UUID or full trace URL"
-                            className="pl-11"
-                            aria-label="Batch lookup"
-                        />
-                    </div>
-                    <Button type="submit" size="lg">
-                        <QrCode className="size-5 stroke-[2.5]" />
-                        Load Batch
-                    </Button>
-                </form>
-
-                {notFound && (
-                    <div className="flex items-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
-                        <XCircle className="size-6 shrink-0 stroke-[2.5] text-orange-500" />
-                        Batch not found. Check the UUID and try again.
-                    </div>
-                )}
-
-                {!batch && !notFound && (
-                    <div className="rounded-2xl border-2 border-dashed border-zinc-900 bg-yellow-100 p-10 text-center dark:border-zinc-100/25 dark:bg-yellow-400/15">
-                        <QrCode className="mx-auto mb-3 size-10 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
-                        <p className="font-pixel text-xl tracking-wide text-zinc-900 dark:text-zinc-100">
-                            READY TO SCAN A TRAY
-                        </p>
-                        <p className="mt-1 font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            Paste the label link from the farm, then record temperature, humidity, and breakage.
-                        </p>
-                    </div>
+                {!batch && (
+                    <Suspense
+                        fallback={
+                            <div className="flex h-64 items-center justify-center rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <p className="animate-pulse font-pixel text-lg tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                                    LOADING SCANNER...
+                                </p>
+                            </div>
+                        }
+                    >
+                        <CameraQrScanner onScan={loadBatch} />
+                    </Suspense>
                 )}
 
                 {batch && (
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Batch Details</CardTitle>
-                                <BatchStatusBadge status={batch.status} />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="rounded-xl border-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-800">
-                                    <BatchDetail batch={batch} />
-                                </div>
-                                <p className="mt-3 font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
-                                    Held by {batch.current_owner?.name} · From {batch.farm?.name}
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <div className="flex flex-col gap-6">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Batch Details</CardTitle>
+                                    <BatchStatusBadge status={batch.status} />
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="rounded-xl border-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-800">
+                                        <BatchDetail batch={batch} />
+                                    </div>
+                                    <p className="mt-3 font-sans text-xs font-semibold text-zinc-900/60 dark:text-zinc-100/60">
+                                        Held by {batch.current_owner?.name} · From {batch.farm?.name}
+                                    </p>
+                                </CardContent>
+                            </Card>
+
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <History className="size-5 stroke-[2.5]" />
+                                        Batch History
+                                    </CardTitle>
+                                    <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                                        {custodyLogs.length} HANDLING EVENTS
+                                    </span>
+                                </CardHeader>
+                                <CardContent>
+                                    <CustodyTimeline logs={custodyLogs} />
+                                </CardContent>
+                            </Card>
+                        </div>
 
                         <Card>
                             <CardHeader>

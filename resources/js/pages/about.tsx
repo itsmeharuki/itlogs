@@ -11,6 +11,7 @@ import {
     Truck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useVerify } from '@/contexts/verify-context';
 import { login } from '@/routes';
 
 const STEPS = [
@@ -61,6 +62,8 @@ const VALUES = [
 ];
 
 export default function About() {
+    const { openVerify } = useVerify();
+
     return (
         <>
             <Head title="About" />
@@ -192,15 +195,14 @@ export default function About() {
                             </Link>
                         </Button>
                         <Button
-                            asChild
+                            type="button"
                             size="lg"
                             variant="outline"
                             className="w-full sm:w-auto"
+                            onClick={openVerify}
                         >
-                            <Link href="/trace/lookup">
-                                <ScanSearch className="size-5 stroke-[2.5]" />
-                                Scan a Label
-                            </Link>
+                            <ScanSearch className="size-5 stroke-[2.5]" />
+                            Scan a Label
                         </Button>
                     </div>
                 </div>

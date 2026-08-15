@@ -10,18 +10,20 @@ import {
     Truck,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupContent,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
 import type { NavItem, UserRole } from '@/types';
 
@@ -84,16 +86,9 @@ function navForRole(role: UserRole | undefined): NavItem[] {
     return items;
 }
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Verify',
-        href: '/trace/lookup',
-        icon: ScanSearch,
-    },
-];
-
 export function AppSidebar() {
     const { auth } = usePage().props;
+    const { openVerify } = useVerify();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
 
     return (
@@ -115,7 +110,23 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <SidebarGroup className="mt-auto px-2 py-0">
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    className="h-11 py-0 font-cartoon text-sm font-bold uppercase tracking-wider [&>svg]:size-[18px]"
+                                >
+                                    <button type="button" onClick={openVerify}>
+                                        <ScanSearch />
+                                        <span>Verify a Batch</span>
+                                    </button>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

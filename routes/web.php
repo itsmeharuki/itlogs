@@ -18,6 +18,9 @@ Route::inertia('/terms', 'terms')->name('terms');
 Route::get('/trace', [ConsumerController::class, 'lookup'])
     ->middleware('throttle:60,1')
     ->name('trace.lookup');
+Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
+    ->middleware('throttle:60,1')
+    ->name('trace.inspect');
 Route::get('/trace/{batch}', [ConsumerController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('trace.show');
