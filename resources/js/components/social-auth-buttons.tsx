@@ -24,17 +24,6 @@ function GoogleIcon() {
     );
 }
 
-function FacebookIcon() {
-    return (
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-            <path
-                fill="#1877F2"
-                d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.09 24 18.1 24 12.07Z"
-            />
-        </svg>
-    );
-}
-
 type SocialAuthButtonsProps = {
     /** Whether the page is signing the user in or up - changes the labels. */
     mode: 'signin' | 'signup';
@@ -42,8 +31,8 @@ type SocialAuthButtonsProps = {
 };
 
 /**
- * Divider + Google/Facebook buttons used on both the login and register pages.
- * The labels say exactly what will happen so nobody is confused.
+ * Divider + Google button used on both the login and register pages.
+ * The label says exactly what will happen so nobody is confused.
  */
 export function SocialAuthButtons({ mode, tabIndex = 0 }: SocialAuthButtonsProps) {
     const action = mode === 'signin' ? 'Sign in' : 'Sign up';
@@ -64,12 +53,6 @@ export function SocialAuthButtons({ mode, tabIndex = 0 }: SocialAuthButtonsProps
                     <a href={oauthRedirect('google').url} data-test="google-social-button">
                         <GoogleIcon />
                         {action} with Google
-                    </a>
-                </Button>
-                <Button asChild variant="outline" className="w-full" tabIndex={tabIndex + 1}>
-                    <a href={oauthRedirect('facebook').url} data-test="facebook-social-button">
-                        <FacebookIcon />
-                        {action} with Facebook
                     </a>
                 </Button>
             </div>

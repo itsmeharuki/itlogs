@@ -32,14 +32,14 @@ test('social callback with a mismatched state is rejected', function () {
 
 test('social callback bounces back when the provider is not configured', function () {
     config([
-        'services.facebook.client_id' => null,
-        'services.facebook.client_secret' => null,
+        'services.google.client_id' => null,
+        'services.google.client_secret' => null,
     ]);
 
     session(['oauth_state' => 'valid-state']);
 
     $this->get(route('oauth.callback', [
-        'provider' => 'facebook',
+        'provider' => 'google',
         'state' => 'valid-state',
         'code' => 'abc',
     ]))->assertRedirect(route('register', absolute: false));

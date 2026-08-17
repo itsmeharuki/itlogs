@@ -8,7 +8,7 @@ use RuntimeException;
 
 class SocialAuthService
 {
-    public const PROVIDERS = ['google', 'facebook'];
+    public const PROVIDERS = ['google'];
 
     /**
      * Whether the provider credentials are configured.
@@ -45,17 +45,10 @@ class SocialAuthService
             'response_type' => 'code',
         ]);
 
-        if ($provider === 'google') {
-            $query .= '&'.http_build_query([
-                'scope' => 'openid email profile',
-                'prompt' => 'select_account',
-            ]);
-
-            return "https://accounts.google.com/o/oauth2/v2/auth?{$query}";
-        }
-
-        // Facebook
-        return "https://www.facebook.com/v21.0/dialog/oauth?{$query}&scope=email";
+        return "https://accounts.google.com/o/oauth2/v2/auth?{$query}&".http_build_query([
+            'scope' => 'openid email profile',
+            'prompt' => 'select_account',
+        ]);
     }
 
     /**
@@ -67,9 +60,7 @@ class SocialAuthService
     {
         $this->assertConfigured($provider);
 
-        return $provider === 'google'
-            ? $this->googleUser($code)
-            : $this->facebookUser($code);
+        return $this->googleUser($code);
     }
 
     /**
@@ -119,47 +110,6 @@ class SocialAuthService
             'email' => (string) $profile['email'],
             'name' => (string) ($profile['name'] ?? $profile['email']),
             'avatar' => $profile['picture'] ?? null,
-        ];
-    }
-
-    /**
-     * @return array{id: string, email: string, name: string, avatar: string|null}
-     */
-    private function facebookUser(string $code): array
-    {
-        $tokenResponse = Http::get('https://graph.facebook.com/v21.0/oauth/access_token', [
-            'client_id' => config('services.facebook.client_id'),
-            'client_secret' => config('services.facebook.client_secret'),
-            'redirect_uri' => $this->redirectUri('facebook'),
-            'code' => $code,
-        ]);
-
-        if (! $tokenResponse->ok()) {
-            throw new RuntimeException('Facebook could not exchange the authorization code.');
-        }
-
-        $accessToken = $tokenResponse->json('access_token');
-
-        $profileResponse = Http::get('https://graph.facebook.com/v21.0/me', [
-            'fields' => 'id,name,email,picture',
-            'access_token' => $accessToken,
-        ]);
-
-        if (! $profileResponse->ok()) {
-            throw new RuntimeException('Facebook profile could not be fetched.');
-        }
-
-        $profile = $profileResponse->json();
-
-        if (blank($profile['email'])) {
-            throw new RuntimeException('No email address was returned by Facebook.');
-        }
-
-        return [
-            'id' => (string) $profile['id'],
-            'email' => (string) $profile['email'],
-            'name' => (string) ($profile['name'] ?? $profile['email']),
-            'avatar' => data_get($profile, 'picture.data.url'),
         ];
     }
 

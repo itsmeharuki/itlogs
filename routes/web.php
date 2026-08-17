@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
         ->name('profile.complete.store');
 });
 
-// Social sign-in (Google / Facebook) - Authorization Code flow
+// Social sign-in (Google) - Authorization Code flow
 Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
 Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 
