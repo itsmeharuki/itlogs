@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ThemeToggle } from '@/components/theme-toggle';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
@@ -57,7 +57,7 @@ export function AppSidebarHeader({
             </div>
 
             <div className="ml-auto flex items-center gap-2">
-                <ThemeToggle />
+
                 {user && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>

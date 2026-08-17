@@ -119,43 +119,10 @@
  *  - Orange #F97316 (orange-500): primary CTAs, active states
  *  - Yellow #FACC15 (yellow-400): header banners, badges, highlights
  *  - White #FFFFFF: canvas, card bodies, inputs (Light mode)
- *
- * Light mode lives on a Pure White canvas. Dark mode uses the same system
- * inverted into a cool, soft slate-blue canvas so it stays easy on the
- * eyes: zinc-100 ink, lifted card surfaces, a LIGHTER orange accent, and
- * brightened cartoon offset shadows that still read on dark surfaces.
- * A soft ambient glow + frosted-glass panels give the dark mode contrast
- * and balance without hurting readability.
  */
 :root {
-    /* Ambient glow used on the dark page backgrounds (fixed so it stays put
-       while scrolling). Applied directly on the page containers so it is
-       always visible - not diluted through translucent layers. */
-    /* Ambient light: one seamless, polished wash - a soft warm light that
-       fades in from the top and deepens gently toward the bottom. Fewer
-       layers with wide, overlapping fades so there is never any visible
-       banding - just clean, smooth depth. */
-    --ambient-glow:
-        linear-gradient(
-            180deg,
-            rgb(255 255 255 / 0.04) 0%,
-            rgb(255 255 255 / 0) 35%
-        ),
-        radial-gradient(
-            100rem 60rem at 50% -25%,
-            rgb(253 224 71 / 0.14),
-            rgb(253 224 71 / 0) 60%
-        ),
-        radial-gradient(
-            80rem 50rem at 85% -15%,
-            rgb(251 146 60 / 0.09),
-            rgb(251 146 60 / 0) 60%
-        ),
-        linear-gradient(
-            180deg,
-            rgb(255 255 255 / 0) 45%,
-            rgb(0 0 0 / 0.14) 100%
-        );
+    /* Ambient glow - disabled in light mode */
+    --ambient-glow: transparent;
 
     --background: #ffffff;
     --foreground: #18181b;
@@ -192,110 +159,10 @@
     --sidebar-ring: #f97316;
 }
 
-/* Ambient glow shown behind the app in dark mode (fixed so it stays put
- * while scrolling). Soft warm top-left, cool blue top-right, faint yellow
- * bottom - just enough contrast so the frosted panels read as glass. */
-.dark body {
-    background-image: var(--ambient-glow);
-    background-attachment: fixed;
-}
-
-/* Apply the glow directly on any page container that opts in, so the glow
- * is visible even when the canvas behind it is fully opaque. */
+/* Apply the glow directly on any page container that opts in. */
 @utility bg-ambient-glow {
     background-image: var(--ambient-glow);
     background-attachment: fixed;
-}
-
-.dark {
-    /* Neutral charcoal surfaces - clean, seamless, easy on the eyes.
-       No blue cast, no warm cast: a simple neutral scale that lets the
-       yellow accents and the ambient glow do the talking. Kept a few
-       steps off pure black so pages never read as a flat black void. */
-    --background: #15181e;
-    --foreground: #e7e7e9;
-    --card: #1a1e25;
-    --card-foreground: #e7e7e9;
-    --popover: #1a1e25;
-    --popover-foreground: #e7e7e9;
-    /* No orange in dark mode - the whole accent system switches to the
-       yellow palette so pages never get that harsh orange-on-black look. */
-    --primary: #fde047;
-    --primary-foreground: #15181e;
-    --secondary: #fde047;
-    --secondary-foreground: #15181e;
-    --muted: #20242b;
-    --muted-foreground: #9ca1ab;
-    --accent: #262a32;
-    --accent-foreground: #e7e7e9;
-    --destructive: #fde047;
-    --destructive-foreground: #15181e;
-    --border: #2e323a;
-    --input: #2e323a;
-    --ring: #fde047;
-    --chart-1: #fde047;
-    --chart-2: #fde047;
-    --chart-3: #9ca1ab;
-    --chart-4: #fbbf24;
-    --chart-5: #fde68a;
-    --sidebar: #15181e;
-    --sidebar-foreground: #e7e7e9;
-    --sidebar-primary: #fde047;
-    --sidebar-primary-foreground: #15181e;
-    --sidebar-accent: #20242b;
-    --sidebar-accent-foreground: #e7e7e9;
-    --sidebar-border: #2e323a;
-    --sidebar-ring: #fde047;
-
-    /* Tailwind palette remap in dark mode: every bg-orange-500 /
-     * text-orange-600 / hover:bg-orange-600 / ring-orange-500 site becomes
-     * a yellow instead of orange. */
-    --color-orange-500: #fde047;
-    --color-orange-600: #fef08a;
-    --color-yellow-400: #fde047;
-    --color-yellow-500: #fef08a;
-
-    /* Neutral remap of the zinc shades used by the hardcoded dark: variants */
-    --color-zinc-900: #15181e;
-    --color-zinc-800: #1a1e25;
-    --color-zinc-100: #e7e7e9;
-    --color-zinc-50: #f0f0f1;
-
-    /* Brighten the cartoon offset shadows so they still read on dark surfaces.
-       Tailwind bakes the shadow color in as a var() fallback, so we also
-       recolor --tw-shadow-color which every shadow utility resolves to. */
-    --shadow-cartoon-sm: 2px 2px 0px 0px #26282e;
-    --shadow-cartoon-md: 3px 3px 0px 0px #26282e;
-    --shadow-cartoon-lg: 5px 5px 0px 0px #26282e;
-    --shadow-cartoon-xl: 7px 7px 0px 0px #26282e;
-    --tw-shadow-color: #26282e;
-}
-
-/* ---- Frosted glass panels (dark mode) ---- */
-
-/* The sidebar wrapper is the app's outer canvas - keep it translucent so
- * the fixed ambient glow shows through the frosted sidebar and content. */
-.dark [data-slot='sidebar-wrapper'] {
-    background-color: rgb(21 24 30 / 0.5);
-    background-image: var(--ambient-glow);
-    background-attachment: fixed;
-}
-
-/* Sidebar: translucent panel with a blur so the ambient glow reads through */
-.dark [data-sidebar='sidebar'] {
-    background-color: rgb(29 33 40 / 0.8);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-}
-
-/* Dropdowns, selects and sheets get the same glassy treatment */
-.dark [data-slot='dropdown-menu-content'],
-.dark [data-slot='dropdown-menu-sub-content'],
-.dark [data-slot='select-content'],
-.dark [data-slot='sheet-content'] {
-    background-color: rgb(29 33 40 / 0.85);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
 }
 
 @utility bg-grid-paper {
@@ -305,20 +172,6 @@
         linear-gradient(to right, rgba(24, 24, 27, 0.07) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(24, 24, 27, 0.07) 1px, transparent 1px);
     background-size: 24px 24px;
-
-    &:is(.dark *) {
-        background-image:
-            linear-gradient(
-                to right,
-                rgba(230, 236, 243, 0.04) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                to bottom,
-                rgba(230, 236, 243, 0.04) 1px,
-                transparent 1px
-            );
-    }
 }
 
 /* ==========================================================================

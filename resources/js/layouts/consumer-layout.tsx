@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { ThemeToggle } from '@/components/theme-toggle';
+
 import { cn } from '@/lib/utils';
 
 export default function ConsumerLayout({
@@ -45,7 +45,7 @@ export default function ConsumerLayout({
                         <span className="hidden rounded-lg border-2 border-transparent bg-yellow-400 px-3 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 sm:inline-block">
                             VERIFIED & FRESH
                         </span>
-                        <ThemeToggle />
+
                     </div>
                 </div>
             </header>

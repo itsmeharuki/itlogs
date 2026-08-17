@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ThemeToggle } from '@/components/theme-toggle';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -80,7 +80,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </Link>
 
                     <div className="ml-auto flex items-center space-x-2">
-                        <ThemeToggle />
+
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button

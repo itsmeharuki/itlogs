@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronRight, Home, Info, Mail, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ThemeToggle } from '@/components/theme-toggle';
+
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -148,7 +148,6 @@ export default function MarketingLayout({
                     {/* Right actions (desktop) - Verify lives in the footer /
                         page CTAs; only the mobile tab bar keeps a shortcut. */}
                     <div className="hidden items-center gap-2 md:flex">
-                        <ThemeToggle />
                         <Button asChild className="border-transparent">
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
@@ -156,7 +155,6 @@ export default function MarketingLayout({
 
                     {/* Mobile: auth action */}
                     <div className="flex items-center gap-2 md:hidden">
-                        <ThemeToggle />
                         <Button
                             asChild
                             size="sm"
@@ -169,7 +167,7 @@ export default function MarketingLayout({
             </header>
 
             {/* Native mobile bottom tab bar */}
-            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#2c3647]">
+            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#fde047]">
                 <div className="flex items-stretch justify-around px-2 pt-1.5">
                     {' '}
                     {NAV_ITEMS.map((item) => {
