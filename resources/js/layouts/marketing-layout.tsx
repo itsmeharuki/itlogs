@@ -94,7 +94,7 @@ export default function MarketingLayout({
                 className={cn(
                     'sticky top-0 z-40 transition-all duration-300',
                     scrolled && 'backdrop-blur-md',
-                    'dark:bg-zinc-900/60 dark:backdrop-blur-lg',
+                    'dark:bg-transparent dark:backdrop-blur-lg',
                 )}
             >
                 <div className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4">

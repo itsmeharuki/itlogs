@@ -31,7 +31,7 @@ export function ThemeToggle() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11 rounded-xl border-2 border-transparent bg-white p-1 shadow-cartoon-sm dark:bg-zinc-800"
+                    className="size-11 rounded-xl border-2 border-transparent bg-white p-1 shadow-cartoon-sm dark:border-white/10 dark:bg-white/5 dark:shadow-none dark:backdrop-blur-md dark:hover:bg-yellow-400/20"
                     aria-label="Toggle theme"
                     data-test="theme-toggle"
                 >

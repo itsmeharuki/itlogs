@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
 import { cn } from '@/lib/utils';
-import { dashboard, login } from '@/routes';
+import { dashboard, login, register } from '@/routes';
 
 /* Pixel-art arrow pointing down (classic "tap here" affordance). Each '#'
  * is one "pixel" rendered as an SVG rect so it stays crisp at any size,
@@ -291,7 +291,7 @@ export default function Welcome() {
                 <Reveal delay={300}>
                     <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                         <Button asChild size="lg" className="w-full sm:w-auto">
-                            <Link href={auth.user ? dashboard() : login()}>
+                            <Link href={auth.user ? dashboard() : register()}>
                                 {auth.user ? 'Open Dashboard' : 'Get Started'}
                                 <ArrowRight className="size-5 stroke-[2.5]" />
                             </Link>

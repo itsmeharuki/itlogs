@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
-import { login } from '@/routes';
+import { login, register } from '@/routes';
 
 const STEPS = [
     {
@@ -189,7 +189,7 @@ export default function About() {
                             size="lg"
                             className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
                         >
-                            <Link href={login()}>
+                            <Link href={register()}>
                                 Get Started
                                 <ArrowRight className="size-5 stroke-[2.5]" />
                             </Link>

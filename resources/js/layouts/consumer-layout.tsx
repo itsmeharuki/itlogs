@@ -25,7 +25,7 @@ export default function ConsumerLayout({
                 className={cn(
                     'sticky top-0 z-40 transition-all duration-300',
                     scrolled && 'backdrop-blur-md',
-                    'dark:bg-zinc-900/60 dark:backdrop-blur-lg',
+                    'dark:bg-transparent dark:backdrop-blur-lg',
                 )}
             >
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
