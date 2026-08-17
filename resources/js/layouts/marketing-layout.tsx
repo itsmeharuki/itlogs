@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight, Egg, Home, Info, Mail, ScanSearch } from 'lucide-react';
+import { ChevronRight, Home, Info, Mail, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login } from '@/routes';
 
-type FooterHref = string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
+type FooterHref =
+    string | ReturnType<typeof dashboard> | ReturnType<typeof home>;
 
 type FooterLink = {
     label: string;
@@ -101,12 +102,14 @@ export default function MarketingLayout({
                         href={home()}
                         className="group flex min-w-0 items-center gap-2.5"
                     >
-                        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-transparent bg-orange-500/90 pixel-corner transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-11">
-                            <Egg className="size-5 stroke-[2.5] text-zinc-900" />
-                        </span>
+                        <img
+                            src="/images/mascot.png"
+                            alt="ItLogs"
+                            className="size-11 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-12"
+                        />
                         <span className="flex min-w-0 flex-col leading-none">
                             <span className="truncate font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase sm:text-xl dark:text-zinc-100">
-                                it<span className="text-orange-600">Logs</span>
+                                It<span className="text-orange-600">Logs</span>
                             </span>
                             <span className="mt-1 hidden font-pixel text-xs tracking-[0.2em] text-zinc-900/50 sm:block dark:text-zinc-100/50">
                                 FARM TO TABLE
@@ -157,7 +160,7 @@ export default function MarketingLayout({
                         <Button
                             asChild
                             size="sm"
-                            className="h-10 min-h-[44px] rounded-xl px-4 shadow-cartoon-sm border-transparent"
+                            className="h-10 min-h-[44px] rounded-xl border-transparent px-4 shadow-cartoon-sm"
                         >
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
@@ -167,58 +170,59 @@ export default function MarketingLayout({
 
             {/* Native mobile bottom tab bar */}
             <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#2c3647]">
-                <div className="flex items-stretch justify-around px-2 pt-1.5">                            {NAV_ITEMS.map((item) => {
-                                const active = isCurrentUrl(item.href);
+                <div className="flex items-stretch justify-around px-2 pt-1.5">
+                    {' '}
+                    {NAV_ITEMS.map((item) => {
+                        const active = isCurrentUrl(item.href);
 
-                                return (
-                                    <Link
-                                        key={item.label}
-                                        href={item.href}
-                                        className={cn(
-                                            'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-                                            active
-                                                ? 'text-zinc-900 dark:text-zinc-100'
-                                                : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
-                                        )}
-                                    >
-                                        <span
-                                            className={cn(
-                                                'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
-                                                active
-                                                    ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
-                                                    : 'border-transparent',
-                                            )}
-                                        >
-                                            <item.icon
-                                                className={cn(
-                                                    'size-5 stroke-[2.5] text-zinc-900',
-                                                    active
-                                                        ? 'dark:text-zinc-900'
-                                                        : 'dark:text-zinc-100',
-                                                )}
-                                            />
-                                        </span>
-                                        <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
-                                            {item.label}
-                                        </span>
-                                    </Link>
-                                );
-                            })}
-
-                            <button
-                                type="button"
-                                onClick={openVerify}
-                                className="group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-zinc-900/45 transition-all hover:text-zinc-900 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                        return (
+                            <Link
+                                key={item.label}
+                                href={item.href}
+                                className={cn(
+                                    'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
+                                    active
+                                        ? 'text-zinc-900 dark:text-zinc-100'
+                                        : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
+                                )}
                             >
-                                <span className="flex size-8 items-center justify-center rounded-lg border-2 border-transparent">
-                                    <ScanSearch className="size-5 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
+                                <span
+                                    className={cn(
+                                        'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
+                                        active
+                                            ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
+                                            : 'border-transparent',
+                                    )}
+                                >
+                                    <item.icon
+                                        className={cn(
+                                            'size-5 stroke-[2.5] text-zinc-900',
+                                            active
+                                                ? 'dark:text-zinc-900'
+                                                : 'dark:text-zinc-100',
+                                        )}
+                                    />
                                 </span>
                                 <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
-                                    Verify
+                                    {item.label}
                                 </span>
-                            </button>
-                        </div>
-                    </nav>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={openVerify}
+                        className="group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-zinc-900/45 transition-all hover:text-zinc-900 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                    >
+                        <span className="flex size-8 items-center justify-center rounded-lg border-2 border-transparent">
+                            <ScanSearch className="size-5 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
+                        </span>
+                        <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
+                            Verify
+                        </span>
+                    </button>
+                </div>
+            </nav>
 
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6">
                 {children}
@@ -229,12 +233,14 @@ export default function MarketingLayout({
                     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-2.5">
-                                <span className="flex size-11 items-center justify-center border-2 border-zinc-900 bg-orange-500/90 pixel-corner dark:border-zinc-100/25">
-                                    <Egg className="size-5 stroke-[2.5] text-zinc-900" />
-                                </span>
+                                <img
+                                    src="/images/mascot.png"
+                                    alt="ItLogs"
+                                    className="size-12 shrink-0"
+                                />
                                 <span className="flex flex-col leading-none">
                                     <span className="font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
-                                        it
+                                        It
                                         <span className="text-orange-600">
                                             Logs
                                         </span>
@@ -285,7 +291,7 @@ export default function MarketingLayout({
 
                     <div className="mt-12 border-t-2 border-zinc-900/15 pt-6 dark:border-zinc-100/10">
                         <p className="font-pixel text-sm tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
-                            © 2026 ITLOGS
+                            © 2026 ItLogs
                         </p>
                     </div>
                 </div>

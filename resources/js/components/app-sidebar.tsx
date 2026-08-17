@@ -111,7 +111,8 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                {/* Image only - the ItLogs wordmark lives in the nav group label below. */}
+                                <AppLogo showName={false} />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

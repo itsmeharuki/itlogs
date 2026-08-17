@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { Egg } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
@@ -31,11 +30,13 @@ export default function ConsumerLayout({
             >
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <span className="flex size-10 items-center justify-center rounded-xl border-2 border-transparent bg-orange-500 shadow-cartoon-sm">
-                            <Egg className="size-5 stroke-[2.5] text-zinc-900" />
-                        </span>
+                        <img
+                            src="/images/mascot.png"
+                            alt="ItLogs"
+                            className="size-11 shrink-0"
+                        />
                         <span className="font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
-                            itLogs{' '}
+                            ItLogs{' '}
                             <span className="text-orange-600">Trace</span>
                         </span>
                     </Link>
@@ -56,7 +57,7 @@ export default function ConsumerLayout({
             <footer className="border-t-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                     <p className="font-sans text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
-                        © 2026 itLogs · Egg Traceability
+                        © 2026 ItLogs · Egg Traceability
                     </p>
                 </div>
             </footer>
