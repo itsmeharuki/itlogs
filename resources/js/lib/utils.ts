@@ -23,3 +23,22 @@ export function userAvatarUrl(avatar?: string | null): string | undefined {
 
     return avatar.startsWith('http') ? avatar : `/storage/${avatar}`;
 }
+
+/**
+ * Format an ISO date string as a plain, readable date (e.g. "June 23, 2025").
+ */
+export function formatDate(value: string): string {
+    return new Intl.DateTimeFormat('en-PH', {
+        dateStyle: 'long',
+    }).format(new Date(value));
+}
+
+/**
+ * Format an ISO date string with the time (e.g. "June 23, 2025, 4:00 PM").
+ */
+export function formatDateTime(value: string): string {
+    return new Intl.DateTimeFormat('en-PH', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+    }).format(new Date(value));
+}

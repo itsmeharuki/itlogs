@@ -8,23 +8,17 @@ import {
     Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 import type { CustodyAction, CustodyLog } from '@/types';
 
-const ACTION_META: Record<CustodyAction, { title: string; icon: LucideIcon }> = {
-    MINTED: { title: 'Farm Origin', icon: Factory },
-    DISPATCHED: { title: 'Dispatched', icon: PackagePlus },
-    ACCEPTED: { title: 'Accepted', icon: CheckCircle2 },
-    REJECTED: { title: 'Rejected', icon: AlertTriangle },
-    RECALLED: { title: 'Recalled', icon: RotateCcw },
-};
-
-function formatDate(value: string): string {
-    return new Intl.DateTimeFormat('en-PH', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(value));
-}
+const ACTION_META: Record<CustodyAction, { title: string; icon: LucideIcon }> =
+    {
+        MINTED: { title: 'Farm Origin', icon: Factory },
+        DISPATCHED: { title: 'Dispatched', icon: PackagePlus },
+        ACCEPTED: { title: 'Accepted', icon: CheckCircle2 },
+        REJECTED: { title: 'Rejected', icon: AlertTriangle },
+        RECALLED: { title: 'Recalled', icon: RotateCcw },
+    };
 
 export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
     if (logs.length === 0) {
@@ -42,7 +36,10 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                 const isLast = index === logs.length - 1;
 
                 return (
-                    <li key={log.id} className="relative flex gap-4 pb-6 last:pb-0">
+                    <li
+                        key={log.id}
+                        className="relative flex gap-4 pb-6 last:pb-0"
+                    >
                         {!isLast && (
                             <span
                                 aria-hidden
@@ -67,29 +64,33 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
 
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <h4 className="font-cartoon text-base font-bold uppercase tracking-wide text-zinc-900 dark:text-zinc-100">
+                                <h4 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
                                     {title}
                                 </h4>
                                 <span className="font-pixel text-sm tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
-                                    {formatDate(log.created_at)}
+                                    {formatDateTime(log.created_at)}
                                 </span>
                             </div>
 
                             <p className="mt-0.5 font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {log.from_user ? log.from_user.name : 'System'} -&gt; {log.to_user?.name}
+                                {log.from_user ? log.from_user.name : 'System'}{' '}
+                                -&gt; {log.to_user?.name}
                             </p>
 
-                            {log.action === 'RECALLED' && log.rejection_reason && (
-                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-yellow-100 p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
-                                    {log.rejection_reason.toUpperCase()}
-                                </p>
-                            )}
+                            {log.action === 'RECALLED' &&
+                                log.rejection_reason && (
+                                    <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-yellow-100 p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100">
+                                        {log.rejection_reason.toUpperCase()}
+                                    </p>
+                                )}
 
-                            {log.action === 'REJECTED' && log.rejection_reason && (
-                                <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-white p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
-                                    REASON: {log.rejection_reason.toUpperCase()}
-                                </p>
-                            )}
+                            {log.action === 'REJECTED' &&
+                                log.rejection_reason && (
+                                    <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-white p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                                        REASON:{' '}
+                                        {log.rejection_reason.toUpperCase()}
+                                    </p>
+                                )}
 
                             {(log.temperature_celsius !== null ||
                                 log.humidity_percentage !== null ||

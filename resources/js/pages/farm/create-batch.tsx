@@ -45,7 +45,7 @@ const INPUT_CLASS =
 
 function FieldHint({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
+        <p className="text-xs leading-relaxed font-medium text-zinc-900/50 dark:text-zinc-100/50">
             {children}
         </p>
     );
@@ -90,22 +90,22 @@ export default function CreateBatch({ createdBatch }: Props) {
         <>
             <Head title="Record a Batch" />
 
-            <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 print:hidden">
                 <div>
                     <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                         Record a Batch
                     </h1>
-                    <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                    <p className="mt-2.5 max-w-xl text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
                         Enter the harvest details. After saving, print the QR
                         label and attach it to the tray.
                     </p>
                 </div>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-10">
+            <div className="flex flex-col gap-8">
                 <form
                     onSubmit={submit}
-                    className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50 print:hidden"
+                    className="w-full rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50 print:hidden"
                 >
                     <div className="mb-8 flex items-center gap-3 border-b border-zinc-100 pb-6 dark:border-white/5">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
@@ -366,76 +366,59 @@ export default function CreateBatch({ createdBatch }: Props) {
                     </Button>
                 </form>
 
-                <div className="flex flex-col gap-6">
-                    {createdBatch && (
-                        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
-                            <div className="mb-6 flex items-center justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/5">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
-                                        <CheckCircle2 className="size-5 stroke-[2.5] text-zinc-900" />
-                                    </span>
-                                    <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                                        Batch saved
-                                    </h2>
-                                </div>
-                                <BatchStatusBadge
-                                    status={createdBatch.status}
-                                />
+                {createdBatch && (
+                    <div className="mx-auto w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
+                        <div className="mb-6 flex items-center justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/5">
+                            <div className="flex items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
+                                    <CheckCircle2 className="size-5 stroke-[2.5] text-zinc-900" />
+                                </span>
+                                <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                                    Batch saved
+                                </h2>
                             </div>
+                            <BatchStatusBadge status={createdBatch.status} />
+                        </div>
 
-                            <div className="flex flex-col items-center gap-5">
-                                <QrCode value={createdBatch.trace_url} />
-                                <div className="text-center">
-                                    <p className="font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                                        {createdBatch.reference_code}
-                                    </p>
-                                    <p className="mt-1 text-xs font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                        Print this label and attach it to the
-                                        tray. Scanners update the batch as it
-                                        moves.
-                                    </p>
-                                </div>
-                                <div className="flex w-full flex-col gap-2 sm:flex-row">
-                                    <Button
-                                        variant="secondary"
-                                        onClick={() => window.print()}
-                                        className="flex-1 rounded-xl font-sans font-semibold tracking-normal"
-                                    >
-                                        <Printer className="size-4" />
-                                        Print Label
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        onClick={copyTraceUrl}
-                                        className="flex-1 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
-                                    >
-                                        {copied ? (
-                                            <CheckCircle2 className="size-4" />
-                                        ) : (
-                                            <Copy className="size-4" />
-                                        )}
-                                        {copied ? 'Copied' : 'Copy Link'}
-                                    </Button>
-                                </div>
-                                <div className="w-full rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-800">
-                                    <BatchDetail batch={createdBatch} />
-                                </div>
+                        <div className="flex flex-col items-center gap-5">
+                            <QrCode value={createdBatch.trace_url} />
+                            <div className="text-center">
+                                <p className="font-mono text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                                    {createdBatch.reference_code}
+                                </p>
+                                <p className="mt-1.5 text-xs leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                                    Print this label and attach it to the tray.
+                                    Scanners update the batch as it moves.
+                                </p>
+                            </div>
+                            <div className="flex w-full flex-col gap-2 sm:flex-row">
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => window.print()}
+                                    className="flex-1 rounded-xl font-sans font-semibold tracking-normal"
+                                >
+                                    <Printer className="size-4" />
+                                    Print Label
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={copyTraceUrl}
+                                    className="flex-1 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                                >
+                                    {copied ? (
+                                        <CheckCircle2 className="size-4" />
+                                    ) : (
+                                        <Copy className="size-4" />
+                                    )}
+                                    {copied ? 'Copied' : 'Copy Link'}
+                                </Button>
+                            </div>
+                            <div className="w-full rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-800">
+                                <BatchDetail batch={createdBatch} />
                             </div>
                         </div>
-                    )}
-
-                    {!createdBatch && (
-                        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-14 text-center dark:bg-yellow-400/5">
-                            <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400">
-                                <Egg className="size-6 stroke-[2.5] text-zinc-900" />
-                            </span>
-                            <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                The QR label for your batch appears here after
-                                you save.
-                            </p>
-                        </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
         </>
     );

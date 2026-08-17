@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -7,11 +8,30 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useSidebar } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
 import { userAvatarUrl } from '@/lib/utils';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+
+/**
+ * Premium sidebar collapse toggle - a clean hamburger in a soft pill that
+ * matches the dashboard cards. Replaces the default shadcn panel icon.
+ */
+function SidebarToggle() {
+    const { toggleSidebar } = useSidebar();
+
+    return (
+        <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label="Toggle sidebar"
+            className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-yellow-400 text-zinc-900 shadow-sm transition-colors hover:bg-yellow-500 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none dark:bg-yellow-400 dark:text-zinc-900 dark:hover:bg-yellow-500"
+        >
+            <Menu className="size-5 stroke-[2.5]" />
+        </button>
+    );
+}
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -24,10 +44,10 @@ export function AppSidebarHeader({
 
     return (
         <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 bg-background/90 px-4 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
                 {/* Mobile uses the bottom tab bar instead of the sidebar */}
                 <div className="hidden md:flex">
-                    <SidebarTrigger className="-ml-1" />
+                    <SidebarToggle />
                 </div>
                 {/* Only show the trail when it adds context - a single crumb
                     that duplicates the page title is just noise. */}

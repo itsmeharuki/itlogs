@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index as recallsIndex } from '@/routes/admin/recalls';
 import { index as batchesIndex } from '@/routes/farm/batches';
@@ -28,7 +29,7 @@ type StatDef = { label: string; key: string; icon: LucideIcon };
 
 const ROLE_STATS: Record<UserRole, StatDef[]> = {
     FARM: [
-        { label: 'Total Minted', key: 'total', icon: Boxes },
+        { label: 'Total Batches', key: 'total', icon: Boxes },
         { label: 'In Transit', key: 'in_transit', icon: Truck },
         { label: 'On Shelf', key: 'on_shelf', icon: ShoppingBasket },
         { label: 'Rejected', key: 'rejected', icon: AlertTriangle },
@@ -186,7 +187,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <span className="hidden text-xs font-medium text-zinc-900/50 sm:inline dark:text-zinc-100/50">
-                                                {batch.laying_date}
+                                                {formatDate(batch.laying_date)}
                                             </span>
                                             <BatchStatusBadge
                                                 status={batch.status}

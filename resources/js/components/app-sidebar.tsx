@@ -48,7 +48,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     icon: Egg,
                 },
                 {
-                    title: 'Mint',
+                    title: 'Record Batch',
                     href: '/farm/batches/create',
                     icon: PlusCircle,
                 },

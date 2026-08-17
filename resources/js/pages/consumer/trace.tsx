@@ -4,6 +4,7 @@ import { BatchDetail } from '@/components/batch-detail';
 import { CustodyTimeline } from '@/components/custody-timeline';
 import { SignatureNote, TamperBadge } from '@/components/tamper-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatDate } from '@/lib/utils';
 import type { CustodyLog, EggBatch, Verification } from '@/types';
 
 type Props = {
@@ -12,7 +13,11 @@ type Props = {
     verification: Verification;
 };
 
-export default function ConsumerTrace({ batch, custodyLogs, verification }: Props) {
+export default function ConsumerTrace({
+    batch,
+    custodyLogs,
+    verification,
+}: Props) {
     const isRecalled = batch.status === 'RECALLED';
 
     return (
@@ -24,7 +29,7 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                     <span className="inline-block rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
                         VERIFICATION RESULT
                     </span>
-                    <h1 className="mt-3 font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                    <h1 className="mt-3 font-cartoon text-3xl font-bold tracking-wide text-zinc-900 uppercase sm:text-4xl dark:text-zinc-100">
                         Batch {batch.reference_code}
                     </h1>
                     <p className="mt-2 max-w-2xl font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
@@ -33,7 +38,7 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                 </div>
 
                 {isRecalled && (
-                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon text-xl font-bold uppercase tracking-wider text-zinc-900 shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                         <AlertTriangle className="size-8 stroke-[2.5] text-orange-500" />
                         Recalled Batch - Do Not Consume
                     </div>
@@ -66,9 +71,9 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                                 <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-3 dark:border-zinc-100/25 dark:bg-yellow-400/15">
                                     <Fingerprint className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                     <div className="min-w-0">
-                                <p className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
-                                    Digital Fingerprint
-                                </p>
+                                        <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                            Digital Fingerprint
+                                        </p>
                                         <p className="truncate font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">
                                             {verification.live_hash}
                                         </p>
@@ -78,11 +83,12 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                                 <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <Fingerprint className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                     <div className="min-w-0">
-                                        <p className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
+                                        <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                             Sealed Record
                                         </p>
                                         <p className="truncate font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">
-                                            {verification.ledger_hash ?? 'NONE - NOT ANCHORED'}
+                                            {verification.ledger_hash ??
+                                                'NONE - NOT ANCHORED'}
                                         </p>
                                     </div>
                                 </div>
@@ -90,23 +96,28 @@ export default function ConsumerTrace({ batch, custodyLogs, verification }: Prop
                                 <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <CalendarDays className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                     <div>
-                                        <p className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
+                                        <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                             Shelf Life
                                         </p>
                                         <p className="font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">
-                                            Expires {batch.expiry_date} · {batch.days_remaining} days remaining
+                                            Expires{' '}
+                                            {formatDate(batch.expiry_date)} ·{' '}
+                                            {batch.days_remaining} days
+                                            remaining
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
-                                    <p className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
+                                    <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                         How It's Checked
                                     </p>
                                     <p className="mt-1 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
-                                        Every batch is sealed with a unique digital code. If the record is changed
-                                        or tampered with at any point, the code no longer matches - and we flag it
-                                        right away.
+                                        Every batch is sealed with a unique
+                                        digital code. If the record is changed
+                                        or tampered with at any point, the code
+                                        no longer matches - and we flag it right
+                                        away.
                                     </p>
                                 </div>
                             </div>

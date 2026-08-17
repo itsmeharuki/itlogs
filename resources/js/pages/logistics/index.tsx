@@ -6,6 +6,7 @@ import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatDate } from '@/lib/utils';
 import { pickup } from '@/routes/logistics/batches';
 import type { EggBatch, PaginationMeta } from '@/types';
 
@@ -219,7 +220,10 @@ export default function LogisticsIndex({
                                                     {batch.farm?.name} ·{' '}
                                                     {batch.egg_grade} ·{' '}
                                                     {batch.quantity_trays} trays
-                                                    · Laid {batch.laying_date}
+                                                    · Laid{' '}
+                                                    {formatDate(
+                                                        batch.laying_date,
+                                                    )}
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-2">

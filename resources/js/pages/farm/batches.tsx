@@ -1,9 +1,23 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Egg, PlusCircle, Search } from 'lucide-react';
+import {
+    Check,
+    Egg,
+    EllipsisVertical,
+    Link2,
+    PlusCircle,
+    Search,
+    Tag,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -13,6 +27,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { formatDate } from '@/lib/utils';
 import { create, show } from '@/routes/farm/batches';
 import type {
     BatchFilters,
@@ -39,8 +54,15 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     const [status, setStatus] = useState<BatchStatus | ''>(
         filters.status ?? '',
     );
+    const [copiedId, setCopiedId] = useState<string | null>(null);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
+
+    const copyTraceUrl = async (batch: EggBatch) => {
+        await navigator.clipboard.writeText(batch.trace_url);
+        setCopiedId(batch.id);
+        window.setTimeout(() => setCopiedId(null), 2000);
+    };
 
     useEffect(() => {
         if (isFirstRender.current) {
@@ -149,10 +171,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 {batches.map((batch) => (
                                     <li
                                         key={batch.id}
-                                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
+                                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-6 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
                                     >
-                                        <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2.5">
                                                 <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                                     {batch.reference_code}
                                                 </p>
@@ -160,31 +182,61 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                     status={batch.status}
                                                 />
                                             </div>
-                                            <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
-                                                Laid {batch.laying_date} ·{' '}
-                                                {batch.egg_grade} ·{' '}
+                                            <p className="mt-2 text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
+                                                Laid{' '}
+                                                {formatDate(batch.laying_date)}{' '}
+                                                · {batch.egg_grade} ·{' '}
                                                 {batch.quantity_trays} trays ·{' '}
                                                 {batch.total_egg_count.toLocaleString()}{' '}
                                                 eggs
                                             </p>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="hidden text-xs font-medium text-zinc-900/50 sm:inline dark:text-zinc-100/50">
+                                            <p className="mt-1.5 text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
                                                 Held by{' '}
                                                 {batch.current_owner?.name ??
                                                     batch.farm?.name}
-                                            </span>
-                                            <Button
-                                                asChild
-                                                size="sm"
-                                                variant="outline"
-                                                className="min-h-[44px] rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 sm:min-h-[36px] dark:border-white/10 dark:hover:bg-yellow-400/10"
-                                            >
-                                                <Link href={show(batch.id)}>
-                                                    View Label
-                                                </Link>
-                                            </Button>
+                                            </p>
                                         </div>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                    size="icon"
+                                                    variant="outline"
+                                                    aria-label={`Actions for ${batch.reference_code}`}
+                                                    className="min-h-[44px] min-w-[44px] rounded-xl border-zinc-200 shadow-none hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-white/10 dark:hover:bg-yellow-400/10"
+                                                >
+                                                    <EllipsisVertical className="size-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="w-44 rounded-xl border-zinc-200 p-1 shadow-lg dark:border-white/10"
+                                            >
+                                                <DropdownMenuItem
+                                                    asChild
+                                                    className="cursor-pointer rounded-lg py-2 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                >
+                                                    <Link href={show(batch.id)}>
+                                                        <Tag className="size-4" />
+                                                        View Label
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        copyTraceUrl(batch)
+                                                    }
+                                                    className="cursor-pointer rounded-lg py-2 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                >
+                                                    {copiedId === batch.id ? (
+                                                        <Check className="size-4" />
+                                                    ) : (
+                                                        <Link2 className="size-4" />
+                                                    )}
+                                                    {copiedId === batch.id
+                                                        ? 'Copied'
+                                                        : 'Copy Trace Link'}
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </li>
                                 ))}
                             </ul>

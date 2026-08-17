@@ -7,6 +7,7 @@ import { FreshnessBadge } from '@/components/freshness-badge';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatDate } from '@/lib/utils';
 import { receive } from '@/routes/retail/batches';
 import type { BatchFilters, EggBatch, PaginationMeta } from '@/types';
 
@@ -198,7 +199,9 @@ export default function RetailIndex({
                                                     · {batch.egg_grade} ·{' '}
                                                     {batch.quantity_trays} trays
                                                     · Expires{' '}
-                                                    {batch.expiry_date}
+                                                    {formatDate(
+                                                        batch.expiry_date,
+                                                    )}
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-2">
@@ -286,7 +289,9 @@ export default function RetailIndex({
                                                     {batch.egg_grade} ·{' '}
                                                     {batch.quantity_trays} trays
                                                     · Expires{' '}
-                                                    {batch.expiry_date}
+                                                    {formatDate(
+                                                        batch.expiry_date,
+                                                    )}
                                                 </p>
                                             </div>
                                             <FreshnessBadge
