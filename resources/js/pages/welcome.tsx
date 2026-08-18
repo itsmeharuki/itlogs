@@ -242,8 +242,14 @@ export default function Welcome() {
         <>
             <Head title="itLogs - Egg Traceability" />
 
+            {/* Zoomed out ~7% so more of the page fits on screen */}
+            <div className="[zoom:0.97]">
+
             {/* ============ HERO ============ */}
-            <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
+            <section className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center pt-16 pb-14 text-center sm:min-h-0 sm:justify-start sm:pt-[calc(5rem-4vh)] sm:pb-16">
+                {/* Mobile only: nudge the centered hero up ~7% of the viewport
+                    height so it doesn't sit dead-centre on small screens. */}
+                <div className="flex w-full flex-col items-center -translate-y-[7vh] sm:translate-y-0">
                 <Reveal>
                     <div className="relative inline-block">
                         {/* Cartoon sticker badge - tilted, pixel corners, wobbling,
@@ -263,7 +269,7 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={100}>
-                    <h1 className="mt-6 max-w-4xl font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-7xl dark:text-zinc-100">
+                    <h1 className="mt-[1.55rem] max-w-4xl font-cartoon text-5xl leading-[1.28] font-bold tracking-[0.05em] text-zinc-900 uppercase sm:mt-6 sm:leading-tight sm:text-7xl dark:text-zinc-100">
                         Know Where{' '}
                         <span className="bg-yellow-400 px-2 text-zinc-900">
                             Your Eggs
@@ -275,7 +281,7 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={200}>
-                    <p className="mt-6 max-w-4xl font-sans text-2xl leading-relaxed font-medium tracking-[0.02em] text-zinc-900/70 sm:text-3xl dark:text-zinc-100/70">
+                    <p className="mt-[1.55rem] max-w-4xl font-sans text-2xl leading-[1.66] font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:leading-relaxed sm:text-3xl dark:text-zinc-100/70">
                         Scan any egg tray to trace its{' '}
                         <strong className="font-bold text-orange-600">
                             full journey
@@ -289,7 +295,7 @@ export default function Welcome() {
                 </Reveal>
 
                 <Reveal delay={300}>
-                    <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <div className="mt-[2.32rem] flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row">
                         <Button asChild size="lg" className="w-full sm:w-auto">
                             <Link href={auth.user ? dashboard() : register()}>
                                 {auth.user ? 'Open Dashboard' : 'Get Started'}
@@ -315,6 +321,7 @@ export default function Welcome() {
                         </div>
                     </div>
                 </Reveal>
+                </div>
             </section>
 
             {/* ============ HOW IT WORKS ============ */}
@@ -416,6 +423,7 @@ export default function Welcome() {
                     </div>
                 </Reveal>
             </section>
+            </div>
         </>
     );
 }

@@ -165,6 +165,21 @@
     background-attachment: fixed;
 }
 
+/* Background pixel decorations slowly rotate anti-clockwise forever so the
+ * blurred shapes stay alive without being distracting. */
+@keyframes pixel-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+@utility animate-pixel-spin {
+    animation: pixel-spin 8s linear infinite;
+}
+
 @utility bg-grid-paper {
     /* Soft grid: a touch more visible than before so the pattern reads
        as a subtle retro texture without overpowering the content. */

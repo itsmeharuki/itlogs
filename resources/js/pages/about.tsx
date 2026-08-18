@@ -68,6 +68,9 @@ export default function About() {
         <>
             <Head title="About" />
 
+            {/* Zoomed out ~7% so more of the page fits on screen */}
+            <div className="[zoom:0.93]">
+
             <section className="relative flex flex-col items-center pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
                 <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white py-1 pr-4 pl-1 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                     <span className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-orange-500 dark:border-zinc-100/25">
@@ -207,6 +210,7 @@ export default function About() {
                     </div>
                 </div>
             </section>
+            </div>
         </>
     );
 }

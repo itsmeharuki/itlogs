@@ -69,7 +69,8 @@ export default function Dashboard({ stats, recentBatches }: Props) {
             <>
                 <Head title="Dashboard" />
 
-                <div className="flex flex-col gap-8">
+                {/* Zoomed out ~7% so more of the page fits on screen */}
+                <div className="flex flex-col gap-8 [zoom:0.93]">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                             Welcome,{' '}
@@ -109,7 +110,8 @@ export default function Dashboard({ stats, recentBatches }: Props) {
         <>
             <Head title="Dashboard" />
 
-            <div className="flex flex-col gap-8 lg:gap-10">
+            {/* Zoomed out ~7% so more of the page fits on screen */}
+            <div className="flex flex-col gap-8 lg:gap-10 [zoom:0.93]">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
