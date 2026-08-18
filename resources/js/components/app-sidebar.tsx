@@ -106,46 +106,65 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
-                                {/* Image only - the ItLogs wordmark lives in the nav group label below. */}
-                                <AppLogo showName={false} />
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarHeader>
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
-            </SidebarContent>{' '}
-            {/* The farm is the origin source - there is nothing to verify */}
-            {auth.user?.role !== 'FARM' && (
-                <SidebarFooter>
-                    <SidebarGroup className="mt-auto px-2 py-0">
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                <SidebarMenuItem>
-                                    <SidebarMenuButton
-                                        asChild
-                                        className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px]"
-                                    >
-                                        <button
-                                            type="button"
-                                            onClick={openVerify}
+            {/* Dot pattern layer - sits behind the content, keeping the
+                sidebar from feeling like a flat white slab. */}
+            <div className="flex h-full min-h-0 w-full flex-col bg-dot-grid">
+                <SidebarHeader>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                size="lg"
+                                asChild
+                                className="h-14"
+                            >
+                                <Link href={dashboard()} prefetch>
+                                    <AppLogo
+                                        showName={false}
+                                        className="size-14 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 group-data-[collapsible=icon]:size-10"
+                                    />
+                                    {/* Wordmark sits on the same line as the mascot logo */}
+                                    <span className="grid flex-1 leading-none group-data-[collapsible=icon]:hidden">
+                                        <span className="truncate font-cartoon text-2xl font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
+                                            It
+                                            <span className="text-orange-600">
+                                                Logs
+                                            </span>
+                                        </span>
+                                    </span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarHeader>
+                <SidebarContent>
+                    <NavMain items={mainNavItems} />
+                </SidebarContent>{' '}
+                {/* The farm is the origin source - there is nothing to verify */}
+                {auth.user?.role !== 'FARM' && (
+                    <SidebarFooter>
+                        <SidebarGroup className="mt-auto px-2 py-0">
+                            <SidebarGroupContent>
+                                <SidebarMenu>
+                                    <SidebarMenuItem>
+                                        <SidebarMenuButton
+                                            asChild
+                                            className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-6"
                                         >
-                                            <ScanSearch />
-                                            <span>Verify a Batch</span>
-                                        </button>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                </SidebarFooter>
-            )}
+                                            <button
+                                                type="button"
+                                                onClick={openVerify}
+                                            >
+                                                <ScanSearch />
+                                                <span>Verify a Batch</span>
+                                            </button>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                </SidebarMenu>
+                            </SidebarGroupContent>
+                        </SidebarGroup>
+                    </SidebarFooter>
+                )}
+            </div>
         </Sidebar>
     );
 }

@@ -43,7 +43,7 @@ export function AppSidebarHeader({
     const user = auth.user;
 
     return (
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 bg-background/90 px-4 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
             <div className="flex items-center gap-2.5">
                 {/* Mobile uses the bottom tab bar instead of the sidebar */}
                 <div className="hidden md:flex">
@@ -57,7 +57,6 @@ export function AppSidebarHeader({
             </div>
 
             <div className="ml-auto flex items-center gap-2">
-
                 {user && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>

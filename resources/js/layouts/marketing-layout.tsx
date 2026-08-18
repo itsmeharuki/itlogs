@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import { ChevronRight, Home, Info, Mail, ScanSearch } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import PixelDecor from '@/components/pixel-decor';
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -86,10 +85,9 @@ export default function MarketingLayout({
 
     return (
         <div className="relative isolate flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
-            {/* Decorative background: subtle grid pattern + pixel art */}
+            {/* Decorative background: subtle grid pattern */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute inset-0 bg-grid-paper" />
-                <PixelDecor />
             </div>
 
             <header

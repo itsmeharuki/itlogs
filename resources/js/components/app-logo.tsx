@@ -1,6 +1,14 @@
 import { usePage } from '@inertiajs/react';
 
-export default function AppLogo({ showName = true }: { showName?: boolean }) {
+import { cn } from '@/lib/utils';
+
+export default function AppLogo({
+    showName = true,
+    className,
+}: {
+    showName?: boolean;
+    className?: string;
+}) {
     const { name } = usePage().props;
 
     return (
@@ -8,7 +16,7 @@ export default function AppLogo({ showName = true }: { showName?: boolean }) {
             <img
                 src="/images/mascot.png"
                 alt={name}
-                className="size-10 shrink-0"
+                className={cn('size-10 shrink-0', className)}
             />
             {showName && (
                 <div className="ml-2 grid flex-1 text-left text-sm">
