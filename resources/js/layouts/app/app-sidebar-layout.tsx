@@ -14,7 +14,7 @@ export default function AppSidebarLayout({
             <AppSidebar />
             <AppContent
                 variant="sidebar"
-                className="overflow-x-hidden dark:bg-background/65"
+                className="overflow-x-clip dark:bg-background/65"
             >
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {/* Bottom padding on mobile keeps content clear of the tab bar */}

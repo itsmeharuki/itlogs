@@ -56,7 +56,7 @@ const STATUS_OPTIONS = Object.entries(BATCH_STATUS_LABELS) as [
 ][];
 
 const INPUT_CLASS =
-    'rounded-xl border-2 border-zinc-900 bg-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
+    'rounded-xl border border-zinc-200 bg-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
 
 export default function FarmBatches({ batches, pagination, filters }: Props) {
     const pathname = usePage().url.split('?')[0];
@@ -112,7 +112,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
                     <Button
                         onClick={() => setShowCreateModal(true)}
-                        className="rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
+                        className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                     >
                         <PlusCircle className="size-5" />
                         New Batch
@@ -138,7 +138,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="w-full rounded-xl border-2 border-zinc-900 bg-white font-sans font-semibold text-sm shadow-[2px_2px_0px_0px_#18181B] sm:w-48 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100"
+                            className="w-full rounded-xl border border-zinc-200 bg-white font-sans font-semibold text-sm sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
                             <SelectValue placeholder="All statuses" />
@@ -156,7 +156,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                 {batches.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-16 text-center dark:bg-yellow-400/5">
-                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]">
+                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 dark:bg-yellow-400/20">
                             <Egg className="size-6 stroke-[2.5]" />
                         </span>
                         <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
@@ -165,7 +165,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </p>
                         <Button
                             onClick={() => setShowCreateModal(true)}
-                            className="mt-1 rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
+                            className="mt-1 rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                         >
                             <PlusCircle className="size-5" />
                             Record a Batch
@@ -173,8 +173,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
                 ) : (
                     <>
-                        <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
-                            <ul className="divide-y-2 divide-zinc-900 dark:divide-zinc-100">
+                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-100/25">
+                            <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
                                 {batches.map((batch) => (
                                     <li
                                         key={batch.id}
@@ -209,14 +209,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                     size="icon"
                                                     variant="outline"
                                                     aria-label={`Actions for ${batch.reference_code}`}
-                                                    className="min-h-[44px] min-w-[44px] rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
+                                                    className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-200 hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-zinc-100/25"
                                                 >
                                                     <EllipsisVertical className="size-4" />
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent
                                                 align="end"
-                                                className="w-44 rounded-xl border-2 border-zinc-900 p-1 shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]"
+                                                className="w-44 rounded-xl border border-zinc-200 p-1 dark:border-zinc-100/25"
                                             >
                                                 <DropdownMenuItem
                                                     asChild

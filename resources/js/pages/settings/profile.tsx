@@ -1,16 +1,14 @@
-import { Form, Head, useForm, usePage } from '@inertiajs/react';
-import { Camera, KeyRound, MapPin, UserRound } from 'lucide-react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import { KeyRound, MapPin, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import DeleteUser from '@/components/delete-user';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import {
     Select,
     SelectContent,
@@ -18,9 +16,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useInitials } from '@/hooks/use-initials';
-import { edit, update } from '@/routes/profile';
-import type { Auth, User, UserRole } from '@/types';
+import { edit } from '@/routes/profile';
+import type { Auth } from '@/types';
 
 type PageProps = {
     auth: Auth;
@@ -28,10 +25,10 @@ type PageProps = {
 };
 
 const INPUT_CLASS =
-    'rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 shadow-[2px_2px_0px_0px_#18181B] transition-all focus-visible:outline-none focus-visible:bg-yellow-100 focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
+    'rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
 
 const PASSWORD_INPUT_CLASS =
-    'rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 shadow-[2px_2px_0px_0px_#18181B] focus-visible:outline-none focus-visible:bg-yellow-100 focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
+    'rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
 
 /* ------------------------------------------------------------------ */
 /*  Section card wrapper                                              */
@@ -49,23 +46,21 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <section className="rounded-2xl border-2 border-zinc-900 bg-white shadow-[5px_5px_0px_0px_#18181B] overflow-hidden dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
-            <div className="flex items-center gap-3 border-b-2 border-zinc-900 bg-yellow-400 px-6 py-4 font-cartoon uppercase tracking-wider dark:border-zinc-100">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]">
-                    <Icon className="size-4.5 stroke-[2.5] text-zinc-900" />
+        <section className="group rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 transition-colors hover:border-zinc-300 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+            <div className="mb-5 flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                    <Icon className="size-4 text-zinc-900" />
                 </span>
                 <div>
-                    <h2 className="text-sm font-bold text-zinc-900">
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         {title}
                     </h2>
-                    <p className="text-xs font-medium text-zinc-900/60">
+                    <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
                         {description}
                     </p>
                 </div>
             </div>
-            <div className="p-6 sm:p-8">
-                {children}
-            </div>
+            {children}
         </section>
     );
 }
@@ -90,7 +85,7 @@ function Field({
     }) {
     return (
         <div className="grid gap-1.5">
-            <Label htmlFor={id} className="font-cartoon text-sm font-bold uppercase tracking-wider">
+            <Label htmlFor={id} className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                 {label}
             </Label>
             <Input
@@ -101,78 +96,6 @@ function Field({
             />
             <InputError message={error} />
         </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Profile picture card                                              */
-/* ------------------------------------------------------------------ */
-
-function ProfilePictureCard({ user }: { user: User }) {
-    const getInitials = useInitials();
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const { data, setData, post, processing } = useForm<{ avatar: File | null }>({
-        avatar: null,
-    });
-    const preview = data.avatar
-        ? URL.createObjectURL(data.avatar)
-        : user.avatar
-            ? `/storage/${user.avatar}`
-            : undefined;
-
-    const pickAvatar = (file?: File) => {
-        if (!file) return;
-        setData('avatar', file);
-        post(update().url, { preserveScroll: true });
-    };
-
-    return (
-        <Section
-            icon={Camera}
-            title="Profile picture"
-            description="Upload a profile photo"
-        >
-            <div className="flex flex-col items-center gap-5">
-                <Avatar className="size-28 overflow-hidden rounded-full border-4 border-zinc-900 bg-white shadow-[3px_3px_0px_0px_#18181B] sm:size-32 dark:border-zinc-100 dark:shadow-[3px_3px_0px_0px_#E4E4E7]">
-                    <AvatarImage
-                        src={preview}
-                        alt={user.name ?? 'Profile picture'}
-                        className="object-cover"
-                    />
-                    <AvatarFallback className="rounded-full bg-yellow-400 text-2xl font-bold font-cartoon text-zinc-900">
-                        {getInitials(user.name ?? '')}
-                    </AvatarFallback>
-                </Avatar>
-
-                <div className="flex flex-col items-center gap-1.5">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={processing}
-                        className="rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100/70 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
-                    >
-                        {processing ? (
-                            <Spinner className="size-4" />
-                        ) : (
-                            <Camera className="size-4" />
-                        )}
-                        {processing ? 'Uploading...' : 'Change photo'}
-                    </Button>
-                    <p className="text-xs leading-relaxed font-medium text-zinc-900/50">
-                        JPG, PNG or WebP · up to 2 MB
-                    </p>
-                </div>
-
-                <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(event) => pickAvatar(event.target.files?.[0])}
-                />
-            </div>
-        </Section>
     );
 }
 
@@ -206,7 +129,7 @@ function ChangePasswordCard() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="current_password"
-                                className="font-cartoon text-sm font-bold uppercase tracking-wider"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 Current password
                             </Label>
@@ -224,7 +147,7 @@ function ChangePasswordCard() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="password"
-                                className="font-cartoon text-sm font-bold uppercase tracking-wider"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 New password
                             </Label>
@@ -242,7 +165,7 @@ function ChangePasswordCard() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="password_confirmation"
-                                className="font-cartoon text-sm font-bold uppercase tracking-wider"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 Confirm password
                             </Label>
@@ -286,8 +209,6 @@ export default function Profile() {
             <h1 className="sr-only">Profile settings</h1>
 
             <div className="mx-auto w-full max-w-2xl flex flex-col gap-8">
-                <ProfilePictureCard user={user} />
-
                 {/* Personal info card */}
                 <Section
                     icon={UserRound}
@@ -325,7 +246,7 @@ export default function Profile() {
                                     <div className="grid gap-1.5">
                                         <Label
                                             htmlFor="role"
-                                            className="font-cartoon text-sm font-bold uppercase tracking-wider"
+                                            className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                                         >
                                             Role
                                         </Label>
@@ -335,7 +256,7 @@ export default function Profile() {
                                         >
                                             <SelectTrigger
                                                 id="role"
-                                                className="rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-sm font-sans font-semibold shadow-[2px_2px_0px_0px_#18181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100"
+                                                className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-sans font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100"
                                             >
                                                 <SelectValue placeholder="Select a role" />
                                             </SelectTrigger>

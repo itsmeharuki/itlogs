@@ -4,6 +4,7 @@ import {
     Egg,
     LayoutGrid,
     ScanSearch,
+    Settings,
     ShoppingBasket,
     Truck,
     UserRound,
@@ -23,11 +24,19 @@ import {
 } from '@/components/ui/sidebar';
 import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
-import { complete as completeProfile } from '@/routes/profile';
+import { edit as editProfile } from '@/routes/profile';
 import type { NavItem, UserRole } from '@/types';
 
 export function navForRole(role: UserRole | undefined): NavItem[] {
     // Role users land directly on their workspace - no extra dashboard hop.
+    const common: NavItem[] = [
+        {
+            title: 'Settings',
+            href: editProfile(),
+            icon: Settings,
+        },
+    ];
+
     switch (role) {
         case 'FARM':
             return [
@@ -36,6 +45,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/farm/batches',
                     icon: Egg,
                 },
+                ...common,
             ];
         case 'LOGISTICS':
             return [
@@ -44,6 +54,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/logistics',
                     icon: Truck,
                 },
+                ...common,
             ];
         case 'RETAIL':
             return [
@@ -52,6 +63,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/retail',
                     icon: ShoppingBasket,
                 },
+                ...common,
             ];
         default:
             return [
@@ -71,10 +83,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     : [
                           {
                               title: 'Complete Profile',
-                              href: completeProfile(),
+                              href: editProfile(),
                               icon: UserRound,
                           },
                       ]),
+                ...common,
             ];
     }
 }
