@@ -3,9 +3,7 @@ import {
     AlertTriangle,
     Egg,
     LayoutGrid,
-    PlusCircle,
     ScanSearch,
-    Settings,
     ShoppingBasket,
     Truck,
     UserRound,
@@ -26,16 +24,7 @@ import {
 import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
 import { complete as completeProfile } from '@/routes/profile';
-import { edit as editProfile } from '@/routes/profile';
 import type { NavItem, UserRole } from '@/types';
-
-function settingsItem(): NavItem {
-    return {
-        title: 'Settings',
-        href: editProfile(),
-        icon: Settings,
-    };
-}
 
 export function navForRole(role: UserRole | undefined): NavItem[] {
     // Role users land directly on their workspace - no extra dashboard hop.
@@ -47,12 +36,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/farm/batches',
                     icon: Egg,
                 },
-                {
-                    title: 'Record Batch',
-                    href: '/farm/batches/create',
-                    icon: PlusCircle,
-                },
-                settingsItem(),
             ];
         case 'LOGISTICS':
             return [
@@ -61,7 +44,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/logistics',
                     icon: Truck,
                 },
-                settingsItem(),
             ];
         case 'RETAIL':
             return [
@@ -70,7 +52,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/retail',
                     icon: ShoppingBasket,
                 },
-                settingsItem(),
             ];
         default:
             return [
@@ -94,7 +75,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                               icon: UserRound,
                           },
                       ]),
-                settingsItem(),
             ];
     }
 }

@@ -53,7 +53,7 @@ const ROLE_STATS: Record<UserRole, StatDef[]> = {
 };
 
 const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
-    FARM: { label: 'New Batch', href: '/farm/batches/create' },
+    FARM: { label: 'New Batch', href: '/farm/batches' },
     LOGISTICS: { label: 'Open Logistics', href: '/logistics' },
     RETAIL: { label: 'Open Inventory', href: '/retail' },
     AUDITOR: { label: 'Recall Dashboard', href: '/admin/recalls' },
@@ -69,8 +69,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
             <>
                 <Head title="Dashboard" />
 
-                {/* Zoomed out ~7% so more of the page fits on screen */}
-                <div className="flex flex-col gap-8 [zoom:0.93]">
+                <div className="flex flex-col gap-8">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                             Welcome,{' '}
@@ -82,14 +81,14 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                         </p>
                     </div>
 
-                    <div className="flex flex-col items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                    <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-zinc-900 bg-white p-8 shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
                         <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Your account is ready. Complete your profile to
                             start using the supply chain modules.
                         </p>
                         <Button
                             asChild
-                            className="rounded-xl font-sans font-semibold tracking-normal"
+                            className="rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                         >
                             <Link href={completeProfile()}>
                                 <ClipboardList className="size-5" />
@@ -110,8 +109,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
         <>
             <Head title="Dashboard" />
 
-            {/* Zoomed out ~7% so more of the page fits on screen */}
-            <div className="flex flex-col gap-8 lg:gap-10 [zoom:0.93]">
+            <div className="flex flex-col gap-8 lg:gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
@@ -123,7 +121,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     </div>
                     <Button
                         asChild
-                        className="rounded-xl font-sans font-semibold tracking-normal"
+                        className="rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                     >
                         <Link href={action.href}>
                             {action.label}
@@ -136,14 +134,14 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     {statDefs.map((stat) => (
                         <div
                             key={stat.key}
-                            className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-800/50"
+                            className="rounded-2xl border-2 border-zinc-900 bg-white p-5 shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]"
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
+                                <span className="text-sm font-bold font-cartoon uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
                                     {stat.label}
                                 </span>
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900">
-                                    <stat.icon className="size-4.5 stroke-[2.5]" />
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400 border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]">
+                                    <stat.icon className="size-4.5 stroke-[2.5] text-zinc-900" />
                                 </span>
                             </div>
                             <p className="mt-3 font-cartoon text-3xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -159,21 +157,21 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     </h2>
 
                     {recentBatches.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-12 text-center dark:bg-yellow-400/5">
+                        <div className="rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-12 text-center dark:bg-yellow-400/5">
                             <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
                                 No batches yet.
                             </p>
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
-                            <ul className="divide-y divide-zinc-100 dark:divide-white/5">
+                        <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
+                            <ul className="divide-y-2 divide-zinc-900 dark:divide-zinc-100">
                                 {recentBatches.map((batch) => (
                                     <li
                                         key={batch.id}
                                         className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
                                     >
                                         <div className="flex min-w-0 items-center gap-3">
-                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900">
+                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]">
                                                 <Egg className="size-5 stroke-[2.5]" />
                                             </span>
                                             <div className="min-w-0">
@@ -206,7 +204,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     <Button
                         asChild
                         variant="outline"
-                        className="justify-start gap-3 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                        className="justify-start gap-3 rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100/70 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                     >
                         <Link href={batchesIndex()}>
                             <Egg className="size-5" />
@@ -218,7 +216,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     <Button
                         asChild
                         variant="outline"
-                        className="justify-start gap-3 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                        className="justify-start gap-3 rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100/70 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                     >
                         <Link href={recallsIndex()}>
                             <AlertTriangle className="size-5" />

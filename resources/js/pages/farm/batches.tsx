@@ -9,9 +9,16 @@ import {
     Tag,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { BatchForm } from '@/components/batch-form';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -28,7 +35,7 @@ import {
 } from '@/components/ui/select';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatDate } from '@/lib/utils';
-import { create, show } from '@/routes/farm/batches';
+import { show } from '@/routes/farm/batches';
 import type {
     BatchFilters,
     BatchStatus,
@@ -48,6 +55,9 @@ const STATUS_OPTIONS = Object.entries(BATCH_STATUS_LABELS) as [
     string,
 ][];
 
+const INPUT_CLASS =
+    'rounded-xl border-2 border-zinc-900 bg-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
+
 export default function FarmBatches({ batches, pagination, filters }: Props) {
     const pathname = usePage().url.split('?')[0];
     const [search, setSearch] = useState(filters.search ?? '');
@@ -55,6 +65,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
         filters.status ?? '',
     );
     const [copiedId, setCopiedId] = useState<string | null>(null);
+    const [showCreateModal, setShowCreateModal] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
 
@@ -100,13 +111,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </p>
                     </div>
                     <Button
-                        asChild
-                        className="rounded-xl font-sans font-semibold tracking-normal"
+                        onClick={() => setShowCreateModal(true)}
+                        className="rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                     >
-                        <Link href={create()}>
-                            <PlusCircle className="size-5" />
-                            New Batch
-                        </Link>
+                        <PlusCircle className="size-5" />
+                        New Batch
                     </Button>
                 </div>
 
@@ -117,7 +126,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search flock, coop, health cert..."
-                            className="rounded-xl border-zinc-200 pl-10 font-sans shadow-none dark:border-white/10"
+                            className={INPUT_CLASS}
                             aria-label="Search batches"
                         />
                     </div>
@@ -129,7 +138,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="w-full rounded-xl border-zinc-200 font-sans shadow-none sm:w-48 dark:border-white/10"
+                            className="w-full rounded-xl border-2 border-zinc-900 bg-white font-sans font-semibold text-sm shadow-[2px_2px_0px_0px_#18181B] sm:w-48 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7] dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
                             <SelectValue placeholder="All statuses" />
@@ -146,8 +155,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 </div>
 
                 {batches.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-16 text-center dark:bg-yellow-400/5">
-                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900">
+                    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-16 text-center dark:bg-yellow-400/5">
+                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]">
                             <Egg className="size-6 stroke-[2.5]" />
                         </span>
                         <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
@@ -155,19 +164,17 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             tracking label.
                         </p>
                         <Button
-                            asChild
-                            className="mt-1 rounded-xl font-sans font-semibold tracking-normal"
+                            onClick={() => setShowCreateModal(true)}
+                            className="mt-1 rounded-xl border-2 border-zinc-900 font-sans font-semibold tracking-normal shadow-[2px_2px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                         >
-                            <Link href={create()}>
-                                <PlusCircle className="size-5" />
-                                Record a Batch
-                            </Link>
+                            <PlusCircle className="size-5" />
+                            Record a Batch
                         </Button>
                     </div>
                 ) : (
                     <>
-                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
-                            <ul className="divide-y divide-zinc-100 dark:divide-white/5">
+                        <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
+                            <ul className="divide-y-2 divide-zinc-900 dark:divide-zinc-100">
                                 {batches.map((batch) => (
                                     <li
                                         key={batch.id}
@@ -202,14 +209,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                     size="icon"
                                                     variant="outline"
                                                     aria-label={`Actions for ${batch.reference_code}`}
-                                                    className="min-h-[44px] min-w-[44px] rounded-xl border-zinc-200 shadow-none hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-white/10 dark:hover:bg-yellow-400/10"
+                                                    className="min-h-[44px] min-w-[44px] rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_#E4E4E7]"
                                                 >
                                                     <EllipsisVertical className="size-4" />
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent
                                                 align="end"
-                                                className="w-44 rounded-xl border-zinc-200 p-1 shadow-lg dark:border-white/10"
+                                                className="w-44 rounded-xl border-2 border-zinc-900 p-1 shadow-[5px_5px_0px_0px_#18181B] dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]"
                                             >
                                                 <DropdownMenuItem
                                                     asChild
@@ -245,6 +252,23 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </>
                 )}
             </div>
+
+            {/* Create Batch Modal */}
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+                <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle className="font-cartoon text-lg font-bold text-zinc-900">
+                            Record a Batch
+                        </DialogTitle>
+                    </DialogHeader>
+                    <BatchForm
+                        onSuccess={() => {
+                            setShowCreateModal(false);
+                            router.reload({ only: ['batches', 'pagination'] });
+                        }}
+                    />
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
