@@ -14,8 +14,8 @@
             }
         </style>
 
-        <link rel="icon" href="/images/mascot.png" type="image/png">
-        <link rel="apple-touch-icon" href="/images/mascot.png">
+        <link rel="icon" href="/images/Itlogs.png" type="image/png">
+        <link rel="apple-touch-icon" href="/images/Itlogs.png">
 
         @fonts
 

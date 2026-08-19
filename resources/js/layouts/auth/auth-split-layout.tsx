@@ -16,7 +16,7 @@ export default function AuthSplitLayout({
                 <div className="relative z-10 mx-auto flex max-w-md flex-col gap-6">
                     <Link href={home()} className="flex items-center gap-3">
                         <img
-                            src="/images/mascot.png"
+                            src="/images/Itlogs.png"
                             alt="ItLogs"
                             className="size-14 shrink-0"
                         />
@@ -40,7 +40,7 @@ export default function AuthSplitLayout({
                         className="flex flex-col items-center gap-2 lg:hidden"
                     >
                         <img
-                            src="/images/mascot.png"
+                            src="/images/Itlogs.png"
                             alt="ItLogs"
                             className="size-16 shrink-0"
                         />

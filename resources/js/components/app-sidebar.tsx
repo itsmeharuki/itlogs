@@ -108,20 +108,23 @@ export function AppSidebar() {
                             <SidebarMenuButton
                                 size="lg"
                                 asChild
-                                className="h-14"
+                                className="h-14 hover:bg-transparent data-[active=true]:bg-transparent cursor-default"
                             >
                                 <Link href={dashboard()} prefetch>
                                     <AppLogo
                                         showName={false}
-                                        className="size-14 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 group-data-[collapsible=icon]:size-10"
+                                        className="size-14 group-data-[collapsible=icon]:size-10"
                                     />
                                     {/* Wordmark sits on the same line as the mascot logo */}
-                                    <span className="grid flex-1 leading-none group-data-[collapsible=icon]:hidden">
+                                    <span className="grid flex-1 gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
                                         <span className="truncate font-cartoon text-2xl font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
                                             It
                                             <span className="text-orange-600">
                                                 Logs
                                             </span>
+                                        </span>
+                                        <span className="text-[10px] font-semibold leading-normal tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                                            Egg History Tracker
                                         </span>
                                     </span>
                                 </Link>

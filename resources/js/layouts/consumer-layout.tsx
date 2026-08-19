@@ -31,7 +31,7 @@ export default function ConsumerLayout({
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
                     <Link href="/" className="flex items-center gap-2.5">
                         <img
-                            src="/images/mascot.png"
+                            src="/images/Itlogs.png"
                             alt="ItLogs"
                             className="size-11 shrink-0"
                         />

@@ -230,3 +230,50 @@
         @apply bg-background font-sans text-foreground antialiased;
     }
 }
+
+/* QR code print-only: hidden on screen */
+.print-only-qr {
+    display: none;
+}
+
+/* Print: hide everything, show only QR code */
+@media print {
+    @page {
+        margin: 0;
+        size: auto;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .print-only-qr,
+    .print-only-qr * {
+        visibility: visible !important;
+    }
+
+    .print-only-qr {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .print-only-qr svg {
+        width: 100%;
+        height: auto;
+    }
+}

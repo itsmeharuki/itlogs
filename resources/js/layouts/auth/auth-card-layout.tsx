@@ -26,7 +26,7 @@ export default function AuthCardLayout({
                     className="flex flex-col items-center gap-3 self-center"
                 >
                     <img
-                        src="/images/mascot.png"
+                        src="/images/Itlogs.png"
                         alt="ItLogs"
                         className="size-16 shrink-0"
                     />

@@ -29,7 +29,7 @@ export default function AuthSimpleLayout({
                             className="flex flex-col items-center gap-3"
                         >
                             <img
-                                src="/images/mascot.png"
+                                src="/images/Itlogs.png"
                                 alt="ItLogs"
                                 className="size-16 shrink-0"
                             />

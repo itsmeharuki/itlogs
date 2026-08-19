@@ -14,7 +14,7 @@ export default function AppLogo({
     return (
         <>
             <img
-                src="/images/mascot.png"
+                src="/images/Itlogs.png"
                 alt={name}
                 className={cn('size-10 shrink-0', className)}
             />
@@ -22,6 +22,9 @@ export default function AppLogo({
                 <div className="ml-2 grid flex-1 text-left text-sm">
                     <span className="mb-0.5 truncate leading-tight font-semibold text-zinc-900 dark:text-zinc-100">
                         {name}
+                    </span>
+                    <span className="truncate text-[10px] font-medium tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                        Egg History Tracker
                     </span>
                 </div>
             )}

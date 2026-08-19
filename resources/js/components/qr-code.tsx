@@ -1,6 +1,14 @@
 import { QRCodeSVG } from 'qrcode.react';
 
-export function QrCode({ value, size = 168 }: { value: string; size?: number }) {
+export function QrCode({
+    value,
+    size = 168,
+    fgColor = '#18181B',
+}: {
+    value: string;
+    size?: number;
+    fgColor?: string;
+}) {
     return (
         <div className="inline-block rounded-xl border-2 border-zinc-900 bg-white p-3 shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
             <QRCodeSVG
@@ -8,7 +16,7 @@ export function QrCode({ value, size = 168 }: { value: string; size?: number }) 
                 size={size}
                 level="M"
                 bgColor="#FFFFFF"
-                fgColor="#18181B"
+                fgColor={fgColor}
                 marginSize={0}
             />
         </div>

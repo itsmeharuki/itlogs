@@ -103,7 +103,7 @@ export default function MarketingLayout({
                         className="group flex min-w-0 items-center gap-2.5"
                     >
                         <img
-                            src="/images/mascot.png"
+                            src="/images/Itlogs.png"
                             alt="ItLogs"
                             className="size-11 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 sm:size-12"
                         />
@@ -232,7 +232,7 @@ export default function MarketingLayout({
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-2.5">
                                 <img
-                                    src="/images/mascot.png"
+                                    src="/images/Itlogs.png"
                                     alt="ItLogs"
                                     className="size-12 shrink-0"
                                 />
