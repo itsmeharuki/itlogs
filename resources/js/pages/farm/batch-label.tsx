@@ -114,15 +114,5 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
     );
 }
 
-BatchLabel.layout = {
-    breadcrumbs: [
-        {
-            title: 'My Batches',
-            href: '/farm/batches',
-        },
-        {
-            title: 'Tray Label',
-            href: '/farm/batches/label',
-        },
-    ],
-};
+// Breadcrumbs are passed dynamically from the controller
+// so the label shows the actual batch reference code.

@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 
@@ -8,6 +8,7 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import AppLogo from '@/components/app-logo';
 import { useSidebar } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
@@ -34,52 +35,94 @@ function SidebarToggle() {
 }
 
 export function AppSidebarHeader({
-    breadcrumbs = [],
+    breadcrumbs: layoutBreadcrumbs = [],
 }: {
     breadcrumbs?: BreadcrumbItemType[];
 }) {
-    const { auth } = usePage().props;
+    const pageProps = usePage().props;
+    const breadcrumbs = (pageProps.breadcrumbs as BreadcrumbItemType[] | undefined) ?? layoutBreadcrumbs;
     const getInitials = useInitials();
-    const user = auth.user;
+    const user = pageProps.auth.user;
 
     return (
-        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2.5">
-                {/* Mobile uses the bottom tab bar instead of the sidebar */}
-                <div className="hidden md:flex">
+        <header className="sticky top-0 z-40 shrink-0 border-b border-sidebar-border/50 bg-background/90 backdrop-blur-md">
+            {/* ── Desktop: single row ── */}
+            <div className="hidden h-16 items-center gap-2 px-6 lg:px-8 md:flex">
+                <div className="flex items-center gap-2.5">
                     <SidebarToggle />
+                    {breadcrumbs.length > 0 && (
+                        <Breadcrumbs breadcrumbs={breadcrumbs} />
+                    )}
                 </div>
-                {/* Only show the trail when it adds context - a single crumb
-                    that duplicates the page title is just noise. */}
-                {breadcrumbs.length > 1 && (
-                    <Breadcrumbs breadcrumbs={breadcrumbs} />
-                )}
+
+                <div className="ml-auto flex items-center gap-2">
+                    {user && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    aria-label="Open profile menu"
+                                    className="flex size-11 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
+                                >
+                                    <Avatar className="size-9 overflow-hidden rounded-full border-2 border-zinc-200 dark:border-white/10">
+                                        <AvatarImage
+                                            src={userAvatarUrl(user.avatar)}
+                                            alt={user.name ?? undefined}
+                                        />
+                                        <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
+                                            {getInitials(user.name ?? '')}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56" align="end">
+                                <UserMenuContent user={user} />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
             </div>
 
-            <div className="ml-auto flex items-center gap-2">
-                {user && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button
-                                type="button"
-                                aria-label="Open profile menu"
-                                className="flex size-11 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
-                            >
-                                <Avatar className="size-9 overflow-hidden rounded-full border-2 border-zinc-200 dark:border-white/10">
-                                    <AvatarImage
-                                        src={userAvatarUrl(user.avatar)}
-                                        alt={user.name ?? undefined}
-                                    />
-                                    <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
-                                        {getInitials(user.name ?? '')}
-                                    </AvatarFallback>
-                                </Avatar>
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56" align="end">
-                            <UserMenuContent user={user} />
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+            {/* ── Mobile: two rows — logo on top, breadcrumb below ── */}
+            <div className="flex h-auto flex-col px-4 md:hidden">
+                <div className="flex h-11 items-center justify-between">
+                    <Link href="/" prefetch className="flex items-center gap-2">
+                        <AppLogo showName={false} className="size-8" />
+                        <span className="font-cartoon text-lg font-bold tracking-wider text-zinc-900 uppercase">
+                            It<span className="text-orange-600">Logs</span>
+                        </span>
+                    </Link>
+
+                    {user && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button
+                                    type="button"
+                                    aria-label="Open profile menu"
+                                    className="flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-80"
+                                >
+                                    <Avatar className="size-8 overflow-hidden rounded-full border-2 border-zinc-200">
+                                        <AvatarImage
+                                            src={userAvatarUrl(user.avatar)}
+                                            alt={user.name ?? undefined}
+                                        />
+                                        <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
+                                            {getInitials(user.name ?? '')}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56" align="end">
+                                <UserMenuContent user={user} />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
+
+                {breadcrumbs.length > 0 && (
+                    <div className="leading-none pl-[42px] -mt-2.5">
+                        <Breadcrumbs breadcrumbs={breadcrumbs} />
+                    </div>
                 )}
             </div>
         </header>

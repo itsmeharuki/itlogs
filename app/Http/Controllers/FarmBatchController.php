@@ -83,8 +83,14 @@ class FarmBatchController extends Controller
     {
         Gate::authorize('farm-batch', $batch);
 
+        $resource = (new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])))->resolve();
+
         return Inertia::render('farm/batch-label', [
-            'batch' => (new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])))->resolve(),
+            'batch' => $resource,
+            'breadcrumbs' => [
+                ['title' => 'My Batches', 'href' => route('farm.batches.index')],
+                ['title' => $resource['reference_code'], 'href' => route('farm.batches.show', $batch)],
+            ],
         ]);
     }
 }

@@ -98,27 +98,30 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
     return (
         <>
-            <Head title="My Batches" />{' '}
-            <div className="flex flex-col gap-8 lg:gap-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+            <Head title="My Batches" />
+
+            <div className="flex flex-col gap-6 pb-24 md:pb-0 lg:gap-10">
+                {/* ── Page header ── */}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                             My Batches
                         </h1>
-                        <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                        <p className="mt-1.5 max-w-xs text-sm text-zinc-900/60 sm:max-w-none dark:text-zinc-100/60">
                             Every batch you record gets a QR label that tracks
                             it from farm to shelf.
                         </p>
                     </div>
                     <Button
                         onClick={() => setShowCreateModal(true)}
-                        className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                        className="w-full sm:w-auto rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                     >
                         <PlusCircle className="size-5" />
                         New Batch
                     </Button>
                 </div>
 
+                {/* ── Filters ── */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="relative w-full sm:max-w-xs">
                         <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
@@ -154,15 +157,20 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </Select>
                 </div>
 
+                {/* ── Batch list ── */}
                 {batches.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-16 text-center dark:bg-yellow-400/5">
-                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400 dark:bg-yellow-400/20">
-                            <Egg className="size-6 stroke-[2.5]" />
+                    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/30 px-5 py-16 text-center dark:bg-yellow-400/5">
+                        <span className="flex size-14 items-center justify-center rounded-xl bg-yellow-400">
+                            <Egg className="size-7 stroke-[2.5] text-zinc-900" />
                         </span>
-                        <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            No batches yet. Record your first batch to get its
-                            tracking label.
-                        </p>
+                        <div>
+                            <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                                No batches yet
+                            </p>
+                            <p className="mt-1 text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                                Record your first batch to get a tracking label.
+                            </p>
+                        </div>
                         <Button
                             onClick={() => setShowCreateModal(true)}
                             className="mt-1 rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
@@ -173,12 +181,87 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
                 ) : (
                     <>
-                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-100/25">
+                        {/* Mobile: stacked cards */}
+                        <div className="flex flex-col gap-3 md:hidden">
+                            {batches.map((batch) => (
+                                <div
+                                    key={batch.id}
+                                    className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-100/25"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {batch.reference_code}
+                                                </p>
+                                                <BatchStatusBadge
+                                                    status={batch.status}
+                                                />
+                                            </div>
+                                            <p className="mt-2 text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                                {formatDate(batch.laying_date)}{' '}
+                                                · {batch.egg_grade} ·{' '}
+                                                {batch.quantity_trays} trays ·{' '}
+                                                {batch.total_egg_count.toLocaleString()}{' '}
+                                                eggs
+                                            </p>
+                                            <p className="mt-1 text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                                {batch.current_owner?.name ??
+                                                    batch.farm?.name}
+                                            </p>
+                                        </div>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Actions for ${batch.reference_code}`}
+                                                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-800"
+                                                >
+                                                    <EllipsisVertical className="size-5" />
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="w-44 rounded-xl border border-zinc-200 p-1 dark:border-zinc-100/25"
+                                            >
+                                                <DropdownMenuItem
+                                                    asChild
+                                                    className="cursor-pointer rounded-lg py-2.5 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                >
+                                                    <Link href={show(batch.id)}>
+                                                        <Tag className="size-4" />
+                                                        View Label
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        copyTraceUrl(batch)
+                                                    }
+                                                    className="cursor-pointer rounded-lg py-2.5 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                >
+                                                    {copiedId === batch.id ? (
+                                                        <Check className="size-4" />
+                                                    ) : (
+                                                        <Link2 className="size-4" />
+                                                    )}
+                                                    {copiedId === batch.id
+                                                        ? 'Copied'
+                                                        : 'Copy Trace Link'}
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Desktop: table-like list */}
+                        <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-100/25 md:block">
                             <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
                                 {batches.map((batch) => (
                                     <li
                                         key={batch.id}
-                                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-6 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
+                                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
                                     >
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2.5">
@@ -209,7 +292,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                     size="icon"
                                                     variant="outline"
                                                     aria-label={`Actions for ${batch.reference_code}`}
-                                                    className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-200 hover:bg-yellow-100/70 sm:min-h-[36px] sm:min-w-[36px] dark:border-zinc-100/25"
+                                                    className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-200 hover:bg-yellow-100/70 dark:border-zinc-100/25"
                                                 >
                                                     <EllipsisVertical className="size-4" />
                                                 </Button>
@@ -248,25 +331,40 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 ))}
                             </ul>
                         </div>
+
                         <Pagination meta={pagination} />
                     </>
                 )}
             </div>
 
-            {/* Create Batch Modal */}
+            {/* ── Create Batch Modal ── */}
+            {/* Single Dialog — adapts: bottom-sheet on mobile, centered on desktop */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
-                    <DialogHeader>
-                        <DialogTitle className="font-cartoon text-lg font-bold text-zinc-900">
+                <DialogContent className="gap-0 p-0 sm:gap-4 sm:max-w-2xl sm:rounded-lg sm:p-6 max-h-[92dvh] sm:max-h-[85vh] overflow-y-auto rounded-t-2xl border-0 sm:border data-[state=open]:slide-in-from-bottom sm:data-[state=open]:slide-in-from-none sm:data-[state=open]:zoom-in-95">
+                    {/* Mobile drag handle */}
+                    <div className="flex justify-center pt-3 pb-1 sm:hidden">
+                        <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+                    </div>
+
+                    <DialogHeader className="px-5 pt-3 pb-4 sm:px-0 sm:pt-0 sm:pb-0">
+                        <DialogTitle className="flex items-center gap-2.5 font-cartoon text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400">
+                                <Egg className="size-4 stroke-[2.5] text-zinc-900" />
+                            </span>
                             Record a Batch
                         </DialogTitle>
                     </DialogHeader>
-                    <BatchForm
-                        onSuccess={() => {
-                            setShowCreateModal(false);
-                            router.reload({ only: ['batches', 'pagination'] });
-                        }}
-                    />
+
+                    <div className="px-5 pb-8 sm:px-0 sm:pb-0">
+                        <BatchForm
+                            onSuccess={() => {
+                                setShowCreateModal(false);
+                                router.reload({
+                                    only: ['batches', 'pagination'],
+                                });
+                            }}
+                        />
+                    </div>
                 </DialogContent>
             </Dialog>
         </>
