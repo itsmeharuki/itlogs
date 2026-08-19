@@ -32,7 +32,7 @@ export function Pagination({ meta }: { meta: PaginationMeta }) {
                         'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-zinc-900 px-3 font-cartoon text-sm font-bold uppercase tracking-wide shadow-cartoon-sm transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-100/25',
                         link.active
                             ? 'bg-orange-500 text-zinc-900'
-                            : 'bg-white text-zinc-900 hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15',
+                            : 'bg-brand-white text-zinc-900 hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15',
                         !link.url && 'pointer-events-none opacity-40 shadow-none',
                     );
 

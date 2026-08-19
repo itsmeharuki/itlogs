@@ -56,7 +56,7 @@ const STATUS_OPTIONS = Object.entries(BATCH_STATUS_LABELS) as [
 ][];
 
 const INPUT_CLASS =
-    'rounded-xl border border-zinc-200 bg-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
+    'rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
 
 export default function FarmBatches({ batches, pagination, filters }: Props) {
     const pathname = usePage().url.split('?')[0];
@@ -141,7 +141,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="w-full rounded-xl border border-zinc-200 bg-white font-sans font-semibold text-sm sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
+                            className="w-full rounded-xl border border-zinc-200 bg-brand-white font-sans font-semibold text-sm sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
                             <SelectValue placeholder="All statuses" />
@@ -186,7 +186,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             {batches.map((batch) => (
                                 <div
                                     key={batch.id}
-                                    className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-100/25"
+                                    className="rounded-xl border border-zinc-200 bg-brand-white p-4 dark:border-zinc-100/25"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </div>
 
                         {/* Desktop: table-like list */}
-                        <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-100/25 md:block">
+                        <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25 md:block">
                             <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
                                 {batches.map((batch) => (
                                     <li

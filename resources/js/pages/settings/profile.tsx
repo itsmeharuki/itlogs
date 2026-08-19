@@ -4,61 +4,22 @@ import {
     MapPin,
     Trash2,
     UserRound,
-    ChevronRight,
-    Settings,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import DeleteUser from '@/components/delete-user';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useInitials } from '@/hooks/use-initials';
 import { edit } from '@/routes/profile';
-import { userAvatarUrl } from '@/lib/utils';
 import type { Auth } from '@/types';
 
 type PageProps = {
     auth: Auth;
 };
-
-type Tab = 'personal' | 'business' | 'password' | 'delete';
-
-const TABS: {
-    key: Tab;
-    label: string;
-    icon: typeof UserRound;
-    description: string;
-}[] = [
-    {
-        key: 'personal',
-        label: 'Personal Info',
-        icon: UserRound,
-        description: 'Your name, email and contact details',
-    },
-    {
-        key: 'business',
-        label: 'Business & Location',
-        icon: MapPin,
-        description: 'Your farm, business or store details',
-    },
-    {
-        key: 'password',
-        label: 'Change Password',
-        icon: KeyRound,
-        description: 'Use a long, random password to stay secure',
-    },
-    {
-        key: 'delete',
-        label: 'Delete Account',
-        icon: Trash2,
-        description: 'Permanently delete your account',
-    },
-];
 
 /* ------------------------------------------------------------------ */
 /*  Reusable field                                                    */
@@ -82,7 +43,7 @@ function Field({
         <div className="grid gap-1.5">
             <Label
                 htmlFor={id}
-                className="font-sans text-sm font-medium text-zinc-900"
+                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
             >
                 {label}
             </Label>
@@ -93,42 +54,7 @@ function Field({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Section card wrapper                                              */
-/* ------------------------------------------------------------------ */
-
-function Section({
-    icon: Icon,
-    title,
-    description,
-    children,
-}: {
-    icon: typeof UserRound;
-    title: string;
-    description: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <section className="rounded-2xl border-2 border-zinc-900 bg-white p-5 shadow-[5px_5px_0px_0px_#18181B] sm:p-8">
-            <div className="mb-5 flex items-start gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400 border-2 border-zinc-900">
-                    <Icon className="size-4.5 text-zinc-900" strokeWidth={2.5} />
-                </span>
-                <div>
-                    <h2 className="font-cartoon text-base font-bold text-zinc-900">
-                        {title}
-                    </h2>
-                    <p className="mt-0.5 font-sans text-sm text-zinc-900/60">
-                        {description}
-                    </p>
-                </div>
-            </div>
-            {children}
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Personal Info tab                                                 */
+/*  Personal Info                                                     */
 /* ------------------------------------------------------------------ */
 
 function PersonalInfoTab() {
@@ -136,11 +62,21 @@ function PersonalInfoTab() {
     const user = auth.user;
 
     return (
-        <Section
-            icon={UserRound}
-            title="Personal information"
-            description="Your name, email and contact details"
-        >
+        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+            <div className="mb-6 flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                    <UserRound className="size-4 text-zinc-900" />
+                </span>
+                <div>
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        Personal information
+                    </h2>
+                    <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                        Your name, email and contact details
+                    </p>
+                </div>
+            </div>
+
             <Form
                 {...ProfileController.update.form()}
                 options={{ preserveScroll: true }}
@@ -184,6 +120,7 @@ function PersonalInfoTab() {
                             <Button
                                 disabled={processing}
                                 data-test="update-profile-button"
+                                className="rounded-xl font-sans font-semibold"
                             >
                                 Save changes
                             </Button>
@@ -191,12 +128,12 @@ function PersonalInfoTab() {
                     </div>
                 )}
             </Form>
-        </Section>
+        </section>
     );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Business & Location tab                                           */
+/*  Business & Location                                               */
 /* ------------------------------------------------------------------ */
 
 function BusinessLocationTab() {
@@ -204,11 +141,21 @@ function BusinessLocationTab() {
     const user = auth.user;
 
     return (
-        <Section
-            icon={MapPin}
-            title="Business & location"
-            description="Your farm, business or store details"
-        >
+        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+            <div className="mb-6 flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                    <MapPin className="size-4 text-zinc-900" />
+                </span>
+                <div>
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        Business & location
+                    </h2>
+                    <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                        Your farm, business or store details
+                    </p>
+                </div>
+            </div>
+
             <Form
                 {...ProfileController.update.form()}
                 options={{ preserveScroll: true }}
@@ -252,17 +199,22 @@ function BusinessLocationTab() {
                             />
                         </div>
                         <div className="flex justify-end pt-2">
-                            <Button disabled={processing}>Save changes</Button>
+                            <Button
+                                disabled={processing}
+                                className="rounded-xl font-sans font-semibold"
+                            >
+                                Save changes
+                            </Button>
                         </div>
                     </div>
                 )}
             </Form>
-        </Section>
+        </section>
     );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Change Password tab                                               */
+/*  Change Password                                                   */
 /* ------------------------------------------------------------------ */
 
 function ChangePasswordTab() {
@@ -270,11 +222,21 @@ function ChangePasswordTab() {
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <Section
-            icon={KeyRound}
-            title="Change password"
-            description="Use a long, random password to stay secure"
-        >
+        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+            <div className="mb-6 flex items-start gap-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                    <KeyRound className="size-4 text-zinc-900" />
+                </span>
+                <div>
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        Change password
+                    </h2>
+                    <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                        Use a long, random password to stay secure
+                    </p>
+                </div>
+            </div>
+
             <Form
                 {...SecurityController.update.form()}
                 options={{ preserveScroll: true }}
@@ -296,7 +258,7 @@ function ChangePasswordTab() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="current_password"
-                                className="font-sans text-sm font-medium text-zinc-900"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 Current password
                             </Label>
@@ -313,7 +275,7 @@ function ChangePasswordTab() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="password"
-                                className="font-sans text-sm font-medium text-zinc-900"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 New password
                             </Label>
@@ -330,7 +292,7 @@ function ChangePasswordTab() {
                         <div className="grid gap-1.5">
                             <Label
                                 htmlFor="password_confirmation"
-                                className="font-sans text-sm font-medium text-zinc-900"
+                                className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
                             >
                                 Confirm password
                             </Label>
@@ -347,6 +309,7 @@ function ChangePasswordTab() {
                             <Button
                                 disabled={processing}
                                 data-test="update-password-button"
+                                className="rounded-xl font-sans font-semibold"
                             >
                                 Save changes
                             </Button>
@@ -354,29 +317,28 @@ function ChangePasswordTab() {
                     </>
                 )}
             </Form>
-        </Section>
+        </section>
     );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Delete Account tab                                                */
+/*  Delete Account                                                    */
 /* ------------------------------------------------------------------ */
 
 function DeleteAccountTab() {
     return (
-        <section className="rounded-2xl border-2 border-zinc-900 bg-orange-500/10 p-5 shadow-[5px_5px_0px_0px_#18181B] sm:p-8">
+        <section className="rounded-2xl border border-red-200 bg-red-50/50 p-6 dark:border-red-500/20 dark:bg-red-500/5">
             <div className="mb-5 flex items-start gap-3">
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-orange-500 border-2 border-zinc-900">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-100 dark:bg-red-500/20">
                     <Trash2
-                        className="size-4 text-zinc-900"
-                        strokeWidth={2.5}
+                        className="size-4 text-red-600 dark:text-red-400"
                     />
                 </span>
                 <div>
-                    <h2 className="font-cartoon text-base font-bold text-zinc-900">
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                         Danger zone
                     </h2>
-                    <p className="mt-0.5 font-sans text-sm text-zinc-900/60">
+                    <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
                         Permanently delete your account and all of its
                         resources. This action cannot be undone.
                     </p>
@@ -388,170 +350,47 @@ function DeleteAccountTab() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Profile page                                                      */
+/*  Profile page — tab determined by URL ?tab= param                  */
 /* ------------------------------------------------------------------ */
 
+const TAB_MAP: Record<string, React.FC> = {
+    personal: PersonalInfoTab,
+    business: BusinessLocationTab,
+    password: ChangePasswordTab,
+    delete: DeleteAccountTab,
+};
+
+const TAB_TITLES: Record<string, string> = {
+    personal: 'Personal Info',
+    business: 'Business',
+    password: 'Password',
+    delete: 'Delete Account',
+};
+
 export default function Profile() {
-    const { auth } = usePage<PageProps>().props;
-    const user = auth.user;
-    const [activeTab, setActiveTab] = useState<Tab>('personal');
-    const getInitials = useInitials();
+    const { url } = usePage();
+    const searchParams = new URLSearchParams(url.split('?')[1] ?? '');
+    const tab = searchParams.get('tab') ?? 'personal';
+    const ActiveTab = TAB_MAP[tab] ?? PersonalInfoTab;
+    const title = TAB_TITLES[tab] ?? 'Personal Info';
 
     return (
         <>
-            <Head title="Settings" />
+            <Head title={`Settings — ${title}`} />
 
-            <h1 className="sr-only">Settings</h1>
-
-            <div className="mx-auto w-full max-w-3xl">
-                {/* ── Mobile: user card + native tab selector ── */}
-                <div className="mb-5 md:hidden">
-                    {/* User card */}
-                    <div className="mb-4 flex items-center gap-4 rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[3px_3px_0px_0px_#18181B]">
-                        <Avatar className="size-14 shrink-0 overflow-hidden rounded-xl border-2 border-zinc-900">
-                            <AvatarImage
-                                src={userAvatarUrl(user.avatar)}
-                                alt={user.name ?? undefined}
-                            />
-                            <AvatarFallback className="rounded-xl bg-yellow-400 font-cartoon text-lg font-bold text-zinc-900">
-                                {getInitials(user.name ?? '')}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0 flex-1">
-                            <p className="font-cartoon text-base font-bold text-zinc-900 truncate">
-                                {user.name}
-                            </p>
-                            <p className="mt-0.5 font-sans text-sm text-zinc-900/60 truncate">
-                                {user.email}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Tab selector */}
-                    <div className="flex flex-col gap-1.5">
-                        {TABS.map((tab) => {
-                            const Icon = tab.icon;
-                            const isActive = activeTab === tab.key;
-                            return (
-                                <button
-                                    key={tab.key}
-                                    type="button"
-                                    onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center gap-3 rounded-xl border-2 border-zinc-900 px-4 py-3 text-left transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${
-                                        isActive
-                                            ? 'bg-orange-500 shadow-none'
-                                            : 'bg-white shadow-[3px_3px_0px_0px_#18181B] hover:bg-yellow-100'
-                                    }`}
-                                >
-                                    <span
-                                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg border-2 border-zinc-900 ${
-                                            isActive
-                                                ? 'bg-yellow-400'
-                                                : 'bg-yellow-400/70'
-                                        }`}
-                                    >
-                                        <Icon
-                                            className="size-4.5 text-zinc-900"
-                                            strokeWidth={2.5}
-                                        />
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="font-cartoon text-sm font-bold text-zinc-900">
-                                            {tab.label}
-                                        </p>
-                                    </div>
-                                    <ChevronRight
-                                        className={`size-4 shrink-0 transition-transform ${
-                                            isActive
-                                                ? 'rotate-90 text-zinc-900'
-                                                : 'text-zinc-400'
-                                        }`}
-                                    />
-                                </button>
-                            );
-                        })}
-                    </div>
+            <div className="flex flex-col gap-8 pb-24 md:pb-0 lg:gap-10">
+                {/* ── Page header (left-aligned, like My Batches) ── */}
+                <div>
+                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                        {title}
+                    </h1>
+                    <p className="mt-1.5 text-sm text-zinc-900/60 dark:text-zinc-100/60">
+                        Manage your account settings.
+                    </p>
                 </div>
 
-                {/* ── Desktop: header with avatar + tab bar ── */}
-                <div className="mb-8 hidden md:block">
-                    {/* User header card */}
-                    <div className="mb-6 flex items-center gap-5 rounded-2xl border-2 border-zinc-900 bg-white p-6 shadow-[5px_5px_0px_0px_#18181B]">
-                        <Avatar className="size-20 shrink-0 overflow-hidden rounded-2xl border-2 border-zinc-900">
-                            <AvatarImage
-                                src={userAvatarUrl(user.avatar)}
-                                alt={user.name ?? undefined}
-                            />
-                            <AvatarFallback className="rounded-2xl bg-yellow-400 font-cartoon text-2xl font-bold text-zinc-900">
-                                {getInitials(user.name ?? '')}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0 flex-1">
-                            <p className="font-cartoon text-xl font-bold text-zinc-900">
-                                {user.name}
-                            </p>
-                            <p className="mt-1 font-sans text-sm text-zinc-900/60">
-                                {user.email}
-                            </p>
-                            {user.role && (
-                                <span className="mt-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-2.5 py-0.5 font-pixel text-xs tracking-wide text-zinc-900">
-                                    {user.role}
-                                </span>
-                            )}
-                        </div>
-                        <Settings className="size-8 text-zinc-900/20" />
-                    </div>
-
-                    {/* Tab bar */}
-                    <div className="grid grid-cols-4 gap-1 rounded-xl border-2 border-zinc-900 bg-yellow-400/30 p-1 shadow-[3px_3px_0px_0px_#18181B]">
-                        {TABS.map((tab) => {
-                            const Icon = tab.icon;
-                            const isActive = activeTab === tab.key;
-                            return (
-                                <button
-                                    key={tab.key}
-                                    type="button"
-                                    onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 font-cartoon text-sm font-bold transition-all active:translate-x-[2px] active:translate-y-[2px] ${
-                                        isActive
-                                            ? 'bg-orange-500 text-zinc-900 shadow-none'
-                                            : 'bg-white text-zinc-900 shadow-[2px_2px_0px_0px_#18181B] hover:bg-yellow-100'
-                                    }`}
-                                >
-                                    <Icon className="size-4 shrink-0" strokeWidth={2.5} />
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                {/* ── Tab content ── */}
-                <div className="pb-24 md:pb-0">
-                    {activeTab === 'personal' && <PersonalInfoTab />}
-                    {activeTab === 'business' && <BusinessLocationTab />}
-                    {activeTab === 'password' && <ChangePasswordTab />}
-                    {activeTab === 'delete' && <DeleteAccountTab />}
-                </div>
-            </div>
-
-            {/* ── Mobile: sticky save button bar ── */}
-            <div className="fixed bottom-0 left-0 right-0 z-50 border-t-2 border-zinc-900 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] md:hidden">
-                <Button
-                    type="submit"
-                    form={
-                        activeTab === 'personal'
-                            ? undefined
-                            : activeTab === 'business'
-                              ? undefined
-                              : activeTab === 'password'
-                                ? undefined
-                                : undefined
-                    }
-                    className="w-full rounded-xl font-cartoon text-sm font-bold"
-                >
-                    Save changes
-                </Button>
+                {/* ── Content ── */}
+                <ActiveTab />
             </div>
         </>
     );

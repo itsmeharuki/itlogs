@@ -10,7 +10,7 @@ export function QrCode({
     fgColor?: string;
 }) {
     return (
-        <div className="inline-block rounded-xl border-2 border-zinc-900 bg-white p-3 shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
+        <div className="inline-block rounded-xl border-2 border-zinc-900 bg-brand-white p-3 shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
             <QRCodeSVG
                 value={value}
                 size={size}

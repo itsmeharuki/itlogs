@@ -84,7 +84,7 @@ export default function MarketingLayout({
     const authLabel = auth.user ? 'Dashboard' : 'Log in';
 
     return (
-        <div className="relative isolate flex min-h-screen w-full flex-col bg-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="relative isolate flex min-h-screen w-full flex-col bg-brand-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             {/* Decorative background: subtle grid pattern */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute inset-0 bg-grid-paper" />
@@ -167,7 +167,7 @@ export default function MarketingLayout({
             </header>
 
             {/* Native mobile bottom tab bar */}
-            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#fde047]">
+            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-brand-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#fde047]">
                 <div className="flex items-stretch justify-around px-2 pt-1.5">
                     {' '}
                     {NAV_ITEMS.map((item) => {
@@ -226,7 +226,7 @@ export default function MarketingLayout({
                 {children}
             </main>
 
-            <footer className="mt-32 border-t-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
+            <footer className="mt-32 border-t-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
                 <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
                     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-1">

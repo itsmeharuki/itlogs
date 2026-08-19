@@ -113,7 +113,7 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                     </Select>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                <div className="overflow-x-auto rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                     <table className="w-full min-w-[760px] text-left">
                         <thead>
                             <tr className="border-b-2 border-zinc-900 bg-yellow-400 font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900 dark:border-zinc-100/25">

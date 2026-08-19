@@ -10,9 +10,9 @@ export default function AuthSplitLayout({
     const { name } = usePage().props;
 
     return (
-        <div className="relative grid min-h-svh flex-col items-center justify-center bg-white bg-grid-paper px-8 py-10 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="relative grid min-h-svh flex-col items-center justify-center bg-brand-white bg-grid-paper px-8 py-10 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             <div className="relative hidden h-full flex-col justify-center border-r-2 border-zinc-900 p-10 lg:flex dark:border-zinc-100/25">
-                <div className="absolute inset-0 bg-white bg-grid-paper dark:bg-zinc-900/80" />
+                <div className="absolute inset-0 bg-brand-white bg-grid-paper dark:bg-zinc-900/80" />
                 <div className="relative z-10 mx-auto flex max-w-md flex-col gap-6">
                     <Link href={home()} className="flex items-center gap-3">
                         <img

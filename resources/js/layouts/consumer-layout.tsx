@@ -20,7 +20,7 @@ export default function ConsumerLayout({
     }, []);
 
     return (
-        <div className="flex min-h-screen w-full flex-col bg-white bg-grid-paper font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="flex min-h-screen w-full flex-col bg-brand-white bg-grid-paper font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             <header
                 className={cn(
                     'sticky top-0 z-40 transition-all duration-300',
@@ -54,7 +54,7 @@ export default function ConsumerLayout({
                 {children}
             </main>
 
-            <footer className="border-t-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
+            <footer className="border-t-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
                 <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                     <p className="font-sans text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                         © 2026 ItLogs · Egg Traceability

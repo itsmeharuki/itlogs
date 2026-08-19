@@ -48,7 +48,7 @@ export default function ConsumerLookup() {
 
                 <Suspense
                     fallback={
-                        <div className="flex h-64 w-full items-center justify-center rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+                        <div className="flex h-64 w-full items-center justify-center rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                             <p className="animate-pulse font-pixel text-lg tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                 LOADING SCANNER...
                             </p>

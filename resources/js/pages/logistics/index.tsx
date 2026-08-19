@@ -58,13 +58,13 @@ export default function LogisticsIndex({
 
     return (
         <>
-            <Head title="Logistics" />
+            <Head title="Distributor" />
 
             <div className="flex flex-col gap-8 lg:gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                            Logistics
+                            Distributor
                         </h1>
                         <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
                             Scan a farm tray label to take custody of the batch.
@@ -73,7 +73,7 @@ export default function LogisticsIndex({
                 </div>
 
                 {/* ===== Scanner ===== */}
-                <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
+                <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
                     <div className="mb-6 flex items-center gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-zinc-900">
                             <ScanLine className="size-5 stroke-[2.5]" />
@@ -156,7 +156,7 @@ export default function LogisticsIndex({
                     {myCustody.length === 0 ? (
                         <EmptyState message="Nothing assigned yet. Scan a farm label to take your first batch." />
                     ) : (
-                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
                             <ul className="divide-y divide-zinc-100 dark:divide-white/5">
                                 {myCustody.map((batch) => (
                                     <li
@@ -205,7 +205,7 @@ export default function LogisticsIndex({
                         <EmptyState message="No batches waiting at farms right now. New labels appear here as farms record them." />
                     ) : (
                         <>
-                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
                                 <ul className="divide-y divide-zinc-100 dark:divide-white/5">
                                     {available.map((batch) => (
                                         <li
@@ -274,7 +274,7 @@ function EmptyState({ message }: { message: string }) {
 LogisticsIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Logistics',
+            title: 'Distributor',
             href: '/logistics',
         },
     ],

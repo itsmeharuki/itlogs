@@ -8,7 +8,7 @@ const CONFIG: Record<BatchStatus, { label: string; icon: LucideIcon; className: 
     DISPATCHED: { label: 'Dispatched', icon: PackageCheck, className: 'bg-yellow-400 text-zinc-900' },
     IN_TRANSIT: { label: 'In Transit', icon: Truck, className: 'bg-orange-500 text-zinc-900' },
     ON_SHELF: { label: 'On Shelf', icon: ShoppingBasket, className: 'bg-yellow-400 text-zinc-900' },
-    REJECTED: { label: 'Rejected', icon: AlertTriangle, className: 'bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100' },
+    REJECTED: { label: 'Rejected', icon: AlertTriangle, className: 'bg-brand-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100' },
     RECALLED: { label: 'Recalled', icon: RotateCcw, className: 'bg-orange-500 text-zinc-900 animate-pulse' },
 };
 

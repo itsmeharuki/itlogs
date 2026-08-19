@@ -10,7 +10,7 @@ export default function AuthSimpleLayout({
     wide = false,
 }: AuthLayoutProps) {
     return (
-        <div className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 bg-white p-6 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 md:p-10 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
+        <div className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 bg-brand-white p-6 font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 md:p-10 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             {/* Decorative background: subtle grid pattern + pixel art */}
             <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute inset-0 bg-grid-paper" />

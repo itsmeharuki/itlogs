@@ -11,18 +11,30 @@ import {
     Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { CompleteProfileModal } from '@/components/complete-profile-modal';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { index as recallsIndex } from '@/routes/admin/recalls';
 import { index as batchesIndex } from '@/routes/farm/batches';
-import { complete as completeProfile } from '@/routes/profile';
 import type { EggBatch, UserRole } from '@/types';
 
 type Props = {
     stats: Record<string, number>;
     recentBatches: EggBatch[];
+    profileIncomplete: boolean;
+    roles: Record<string, string>;
+    profileUser: {
+        name: string | null;
+        role: string | null;
+        city: string | null;
+        province: string | null;
+        barangay: string | null;
+        mobile: string | null;
+        business_name: string | null;
+        business_email: string | null;
+    };
 };
 
 type StatDef = { label: string; key: string; icon: LucideIcon };
@@ -54,50 +66,21 @@ const ROLE_STATS: Record<UserRole, StatDef[]> = {
 
 const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
     FARM: { label: 'New Batch', href: '/farm/batches' },
-    LOGISTICS: { label: 'Open Logistics', href: '/logistics' },
+    LOGISTICS: { label: 'Open Distributor', href: '/logistics' },
     RETAIL: { label: 'Open Inventory', href: '/retail' },
     AUDITOR: { label: 'Recall Dashboard', href: '/admin/recalls' },
 };
 
-export default function Dashboard({ stats, recentBatches }: Props) {
+export default function Dashboard({ stats, recentBatches, profileIncomplete, roles, profileUser }: Props) {
     const { auth } = usePage().props;
     const role = auth.user?.role as UserRole | undefined;
 
-    // Account registered but profile not completed yet.
-    if (!role) {
+    // Show modal if profile is incomplete
+    if (profileIncomplete) {
         return (
             <>
                 <Head title="Dashboard" />
-
-                <div className="flex flex-col gap-8">
-                    <div>
-                        <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                            Welcome,{' '}
-                            {auth.user?.name?.split(' ')[0] ?? 'to itLogs'}
-                        </h1>
-                        <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            One last step: tell us your role and details so we
-                            can set up your workspace.
-                        </p>
-                    </div>
-
-                    <div className="flex flex-col items-start gap-4 rounded-2xl border border-zinc-200 bg-white p-8 dark:border-zinc-100/25">
-                        <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            Your account is ready. Complete your profile to
-                            start using the supply chain modules.
-                        </p>
-                        <Button
-                            asChild
-                            className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                        >
-                            <Link href={completeProfile()}>
-                                <ClipboardList className="size-5" />
-                                Complete your profile
-                                <ArrowRight className="size-4" />
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
+                <CompleteProfileModal roles={roles} user={profileUser} />
             </>
         );
     }
@@ -134,7 +117,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                     {statDefs.map((stat) => (
                         <div
                             key={stat.key}
-                            className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-100/25"
+                            className="rounded-2xl border border-zinc-200 bg-brand-white p-5 dark:border-zinc-100/25"
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-sm font-bold font-cartoon uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
@@ -163,7 +146,7 @@ export default function Dashboard({ stats, recentBatches }: Props) {
                             </p>
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-100/25">
+                        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
                             <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
                                 {recentBatches.map((batch) => (
                                     <li

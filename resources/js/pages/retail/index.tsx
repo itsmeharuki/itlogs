@@ -98,7 +98,7 @@ export default function RetailIndex({
                 </div>
 
                 {/* ===== Scanner ===== */}
-                <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
+                <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
                     <div className="mb-6 flex items-center gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-zinc-900">
                             <ScanLine className="size-5 stroke-[2.5]" />
@@ -182,7 +182,7 @@ export default function RetailIndex({
                         <EmptyState message="No deliveries on the way. Scan a delivery label to receive it instantly." />
                     ) : (
                         <>
-                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
                                 <ul className="divide-y divide-zinc-100 dark:divide-white/5">
                                     {incoming.map((batch) => (
                                         <li
@@ -255,7 +255,7 @@ export default function RetailIndex({
                                         (filters.shelf_status ?? 'ALL') ===
                                         tab.value
                                             ? 'bg-orange-500 text-zinc-900'
-                                            : 'border border-zinc-200 bg-white text-zinc-900/60 hover:bg-yellow-100/70 dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-100/60 dark:hover:bg-yellow-400/10'
+                                            : 'border border-zinc-200 bg-brand-white text-zinc-900/60 hover:bg-yellow-100/70 dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-100/60 dark:hover:bg-yellow-400/10'
                                     }`}
                                 >
                                     {tab.label}
@@ -268,7 +268,7 @@ export default function RetailIndex({
                         <EmptyState message="Your shelf is empty. Scan a delivery to add batches here." />
                     ) : (
                         <>
-                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
                                 <ul className="divide-y divide-zinc-100 dark:divide-white/5">
                                     {inventory.map((batch) => (
                                         <li

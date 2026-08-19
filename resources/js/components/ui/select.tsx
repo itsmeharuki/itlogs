@@ -35,7 +35,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "data-[placeholder]:text-zinc-900/50 [&_svg:not([class*='text-'])]:text-zinc-900 focus-visible:ring-2 focus-visible:ring-orange-500 flex w-full items-center justify-between gap-2 rounded-xl border-2 border-zinc-900 bg-white px-4 py-2.5 text-base font-sans font-semibold text-zinc-900 whitespace-nowrap shadow-cartoon-sm transition-[color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 dark:data-[placeholder]:text-zinc-100/50 dark:[&_svg:not([class*='text-'])]:text-zinc-100 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100",
+        "data-[placeholder]:text-zinc-900/50 [&_svg:not([class*='text-'])]:text-zinc-900 focus-visible:ring-2 focus-visible:ring-orange-500 flex w-full items-center justify-between gap-2 rounded-xl border-2 border-zinc-900 bg-brand-white px-4 py-2.5 text-base font-sans font-semibold text-zinc-900 whitespace-nowrap shadow-cartoon-sm transition-[color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 dark:data-[placeholder]:text-zinc-100/50 dark:[&_svg:not([class*='text-'])]:text-zinc-100 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100",
         className
       )}
       {...props}

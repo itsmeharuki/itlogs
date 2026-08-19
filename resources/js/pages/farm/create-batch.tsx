@@ -105,7 +105,7 @@ export default function CreateBatch({ createdBatch }: Props) {
             <div className="flex flex-col gap-8">
                 <form
                     onSubmit={submit}
-                    className="w-full rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50 print:hidden"
+                    className="w-full rounded-2xl border border-zinc-200 bg-brand-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50 print:hidden"
                 >
                     <div className="mb-8 flex items-center gap-3 border-b border-zinc-100 pb-6 dark:border-white/5">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
@@ -367,7 +367,7 @@ export default function CreateBatch({ createdBatch }: Props) {
                 </form>
 
                 {createdBatch && (
-                    <div className="mx-auto w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
+                    <div className="mx-auto w-full max-w-2xl rounded-2xl border border-zinc-200 bg-brand-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-zinc-800/50">
                         <div className="mb-6 flex items-center justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/5">
                             <div className="flex items-center gap-3">
                                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
@@ -413,7 +413,7 @@ export default function CreateBatch({ createdBatch }: Props) {
                                     {copied ? 'Copied' : 'Copy Link'}
                                 </Button>
                             </div>
-                            <div className="w-full rounded-xl border border-zinc-200 bg-white dark:border-white/10 dark:bg-zinc-800">
+                            <div className="w-full rounded-xl border border-zinc-200 bg-brand-white dark:border-white/10 dark:bg-zinc-800">
                                 <BatchDetail batch={createdBatch} />
                             </div>
                         </div>

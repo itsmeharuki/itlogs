@@ -350,7 +350,7 @@ export default function Welcome() {
                     {JOURNEY.map((step, index) => (
                         <Fragment key={step.title}>
                             <Reveal delay={index * 100} className="flex-1">
-                                <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <div className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-brand-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <div className="flex items-center justify-between">
                                         <span className="flex size-10 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner transition-colors duration-300 group-hover:bg-orange-500 dark:border-zinc-100/25">
                                             <step.icon className="size-5 stroke-[2.5] text-zinc-900" />
@@ -385,9 +385,9 @@ export default function Welcome() {
             <section className="mt-32">
                 <Reveal>
                     <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-yellow-400/40 dark:bg-zinc-800/60 dark:backdrop-blur-md">
-                        <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
+                        <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-brand-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
                         <span className="pointer-events-none absolute -bottom-8 -left-8 size-28 -rotate-6 border-2 border-zinc-900 bg-orange-500 opacity-80 dark:border-zinc-100/25" />
-                        <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                        <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-brand-white px-4 py-1.5 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                             <ShieldCheck className="size-4 stroke-[2.5]" />
                             TRUSTED, FARM TO SHELF
                         </span>
@@ -402,7 +402,7 @@ export default function Welcome() {
                             <Button
                                 asChild
                                 size="lg"
-                                className="w-full border-zinc-900 bg-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
+                                className="w-full border-zinc-900 bg-brand-white text-zinc-900 shadow-cartoon-md hover:bg-yellow-100 sm:w-auto dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
                             >
                                 <Link href={auth.user ? dashboard() : login()}>
                                     {auth.user ? 'Open Dashboard' : 'Log in'}

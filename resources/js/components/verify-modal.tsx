@@ -89,7 +89,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="!flex max-h-[88vh] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white p-0 shadow-cartoon-xl sm:max-w-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+            <DialogContent className="!flex max-h-[88vh] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border-2 border-zinc-900 bg-brand-white p-0 shadow-cartoon-xl sm:max-w-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Neubrutalist accent strip */}
                 <span aria-hidden className="h-1.5 shrink-0 bg-orange-500 dark:bg-yellow-400" />
 
@@ -184,7 +184,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         {result.custodyLogs.length} EVENTS
                                     </span>
                                 </div>
-                                <div className="max-h-64 overflow-y-auto rounded-xl border-2 border-zinc-900 bg-white p-4 dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <div className="max-h-64 overflow-y-auto rounded-xl border-2 border-zinc-900 bg-brand-white p-4 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <CustodyTimeline logs={result.custodyLogs} />
                                 </div>
                             </section>
@@ -193,7 +193,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 </div>
 
                 {state === 'result' && (
-                    <div className="border-t-2 border-zinc-900 bg-white px-6 py-4 dark:border-zinc-100/25 dark:bg-zinc-800">
+                    <div className="border-t-2 border-zinc-900 bg-brand-white px-6 py-4 dark:border-zinc-100/25 dark:bg-zinc-800">
                         <div className="flex flex-col gap-2 sm:flex-row">
                             <Button size="lg" variant="secondary" onClick={scanAnother} className="flex-1">
                                 <QrCode className="size-5 stroke-[2.5]" />

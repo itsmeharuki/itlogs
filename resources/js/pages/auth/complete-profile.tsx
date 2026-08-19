@@ -72,7 +72,7 @@ export default function CompleteProfile({ roles, user }: Props) {
                                         aria-pressed={role === value}
                                         data-test={`role-${value.toLowerCase()}`}
                                         className={cn(
-                                            'flex flex-col items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white p-4 text-center shadow-cartoon-sm transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:bg-zinc-800',
+                                            'flex flex-col items-center gap-2 rounded-xl border-2 border-zinc-900 bg-brand-white p-4 text-center shadow-cartoon-sm transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:bg-zinc-800',
                                             role === value &&
                                                 'bg-yellow-400 shadow-cartoon-md dark:bg-yellow-400/90',
                                         )}

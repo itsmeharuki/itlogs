@@ -28,7 +28,7 @@ export function MobileNav() {
     return (
         <nav
             aria-label="Main navigation"
-            className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-white/95 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-white/10 dark:bg-zinc-900/95"
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-brand-white/95 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-white/10 dark:bg-zinc-900/95"
         >
             <div className="flex items-stretch justify-around px-2 pt-1.5">
                 {items.map((item, index) => {

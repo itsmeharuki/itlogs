@@ -12,7 +12,7 @@ export function StatCard({
     hint?: string;
 }) {
     return (
-        <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
+        <div className="overflow-hidden rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800">
             <div className="flex items-center justify-between gap-2 border-b-2 border-zinc-900 bg-yellow-400 px-4 py-2.5 dark:border-zinc-100/25">
                 <span className="font-cartoon text-xs font-bold uppercase tracking-wider text-zinc-900">
                     {label}

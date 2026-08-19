@@ -119,7 +119,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
 
             {/* Screen-only: card with details */}
             <div className="mx-auto max-w-md print:hidden">
-                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
                     <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-4 sm:px-6 sm:py-5 dark:border-white/5">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-5 text-orange-500" />

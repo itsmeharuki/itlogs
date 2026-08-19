@@ -12,7 +12,7 @@ const badgeVariants = cva(
         default: "bg-orange-500 text-zinc-900",
         secondary: "bg-yellow-400 text-zinc-900",
         destructive: "bg-orange-500 text-zinc-900",
-        outline: "bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100",
+        outline: "bg-brand-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100",
       },
     },
     defaultVariants: {

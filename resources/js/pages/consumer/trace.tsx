@@ -38,7 +38,7 @@ export default function ConsumerTrace({
                 </div>
 
                 {isRecalled && (
-                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-white p-5 font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                    <div className="flex animate-pulse items-center justify-center gap-3 rounded-2xl border-2 border-zinc-900 bg-brand-white p-5 font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                         <AlertTriangle className="size-8 stroke-[2.5] text-orange-500" />
                         Recalled Batch - Do Not Consume
                     </div>
@@ -63,7 +63,7 @@ export default function ConsumerTrace({
                     </CardHeader>
                     <CardContent>
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div className="rounded-xl border-2 border-zinc-900 bg-white dark:border-zinc-100/25 dark:bg-zinc-800">
+                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800">
                                 <BatchDetail batch={batch} />
                             </div>
 
@@ -80,7 +80,7 @@ export default function ConsumerTrace({
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <Fingerprint className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                     <div className="min-w-0">
                                         <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
@@ -93,7 +93,7 @@ export default function ConsumerTrace({
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <CalendarDays className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
                                     <div>
                                         <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
@@ -108,7 +108,7 @@ export default function ConsumerTrace({
                                     </div>
                                 </div>
 
-                                <div className="rounded-xl border-2 border-zinc-900 bg-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
+                                <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                         How It's Checked
                                     </p>

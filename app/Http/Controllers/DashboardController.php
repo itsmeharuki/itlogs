@@ -84,6 +84,18 @@ class DashboardController extends Controller
         return Inertia::render('dashboard', [
             'stats' => $this->statsFor($request),
             'recentBatches' => $recent->map(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->values()->all(),
+            'profileIncomplete' => ! $user->hasCompletedProfile(),
+            'roles' => User::SELF_SELECTABLE_ROLES,
+            'profileUser' => [
+                'name' => $user->name,
+                'role' => $user->role,
+                'city' => $user->city,
+                'province' => $user->province,
+                'barangay' => $user->barangay,
+                'mobile' => $user->mobile,
+                'business_name' => $user->business_name,
+                'business_email' => $user->business_email,
+            ],
         ]);
     }
 }

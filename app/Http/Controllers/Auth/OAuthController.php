@@ -80,9 +80,7 @@ class OAuthController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('You are signed in.')]);
 
-        return $user->hasCompletedProfile()
-            ? redirect()->route('dashboard')
-            : redirect()->route('profile.complete');
+        return redirect()->route('dashboard');
     }
 
     /**

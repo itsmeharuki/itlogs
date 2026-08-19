@@ -53,7 +53,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                                 log.action === 'RECALLED'
                                     ? 'bg-orange-500 text-zinc-900'
                                     : log.action === 'REJECTED'
-                                      ? 'bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+                                      ? 'bg-brand-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
                                       : log.action === 'ACCEPTED'
                                         ? 'bg-orange-500 text-zinc-900'
                                         : 'bg-yellow-400 text-zinc-900',
@@ -86,7 +86,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
 
                             {log.action === 'REJECTED' &&
                                 log.rejection_reason && (
-                                    <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-white p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                                    <p className="mt-1 rounded-lg border-2 border-zinc-900 bg-brand-white p-2 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                                         REASON:{' '}
                                         {log.rejection_reason.toUpperCase()}
                                     </p>
@@ -114,7 +114,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                                         </span>
                                     )}
                                     {log.vehicle_plate_no && (
-                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-white px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                                        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-brand-white px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
                                             <Truck className="size-3.5 stroke-[2.5]" />
                                             {log.vehicle_plate_no}
                                         </span>

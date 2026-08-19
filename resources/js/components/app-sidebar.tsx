@@ -1,16 +1,26 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
+    ChevronLeft,
     Egg,
+    KeyRound,
     LayoutGrid,
+    MapPin,
     ScanSearch,
     Settings,
     ShoppingBasket,
+    Trash2,
     Truck,
     UserRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     Sidebar,
     SidebarContent,
@@ -21,11 +31,22 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
+import { UserMenuContent } from '@/components/user-menu-content';
+import { useInitials } from '@/hooks/use-initials';
 import { useVerify } from '@/contexts/verify-context';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
+import { userAvatarUrl } from '@/lib/utils';
 import type { NavItem, UserRole } from '@/types';
+
+const SETTINGS_CHILDREN: NavItem[] = [
+    { title: 'Personal Info', href: '/settings/profile', icon: UserRound },
+    { title: 'Business', href: '/settings/profile?tab=business', icon: MapPin },
+    { title: 'Password', href: '/settings/profile?tab=password', icon: KeyRound },
+    { title: 'Delete', href: '/settings/profile?tab=delete', icon: Trash2 },
+];
 
 export function navForRole(role: UserRole | undefined): NavItem[] {
     // Role users land directly on their workspace - no extra dashboard hop.
@@ -34,6 +55,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
             title: 'Settings',
             href: editProfile(),
             icon: Settings,
+            children: SETTINGS_CHILDREN,
         },
     ];
 
@@ -50,7 +72,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
         case 'LOGISTICS':
             return [
                 {
-                    title: 'Logistics',
+                    title: 'Distributor',
                     href: '/logistics',
                     icon: Truck,
                 },
@@ -95,6 +117,8 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
 export function AppSidebar() {
     const { auth } = usePage().props;
     const { openVerify } = useVerify();
+    const { state, toggleSidebar } = useSidebar();
+    const getInitials = useInitials();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
 
     return (
@@ -105,39 +129,55 @@ export function AppSidebar() {
                 <SidebarHeader>
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton
-                                size="lg"
-                                asChild
-                                className="h-14 hover:bg-transparent data-[active=true]:bg-transparent cursor-default"
-                            >
-                                <Link href={dashboard()} prefetch>
-                                    <AppLogo
-                                        showName={false}
-                                        className="size-14 group-data-[collapsible=icon]:size-10"
-                                    />
-                                    {/* Wordmark sits on the same line as the mascot logo */}
-                                    <span className="grid flex-1 gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-                                        <span className="truncate font-cartoon text-2xl font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
-                                            It
-                                            <span className="text-orange-600">
-                                                Logs
+                            {state === 'expanded' ? (
+                                <div className="flex items-center gap-1">
+                                    <Link
+                                        href={dashboard()}
+                                        prefetch
+                                        className="flex flex-1 items-center gap-2.5 overflow-hidden rounded-lg px-2 py-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                                    >
+                                        <AppLogo
+                                            showName={false}
+                                            className="size-11 shrink-0"
+                                        />
+                                        <span className="grid flex-1 gap-0.5 leading-none">
+                                            <span className="truncate font-cartoon text-xl font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
+                                                It
+                                                <span className="text-orange-600">Logs</span>
+                                            </span>
+                                            <span className="text-[10px] font-semibold leading-normal tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                                                Egg History Tracker
                                             </span>
                                         </span>
-                                        <span className="text-[10px] font-semibold leading-normal tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
-                                            Egg History Tracker
-                                        </span>
-                                    </span>
-                                </Link>
-                            </SidebarMenuButton>
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={toggleSidebar}
+                                        aria-label="Collapse sidebar"
+                                        className="shrink-0 rounded-lg p-2 text-zinc-900/50 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-100/50 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                    >
+                                        <ChevronLeft className="size-5 stroke-[2.5]" />
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={toggleSidebar}
+                                    aria-label="Expand sidebar"
+                                    className="flex w-full items-center justify-center rounded-xl py-2.5 text-zinc-900/60 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-100/60 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                >
+                                    <ChevronLeft className="size-5 stroke-[2.5]" />
+                                </button>
+                            )}
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarHeader>
                 <SidebarContent>
                     <NavMain items={mainNavItems} />
                 </SidebarContent>{' '}
-                {/* The farm is the origin source - there is nothing to verify */}
-                {auth.user?.role !== 'FARM' && (
-                    <SidebarFooter>
+                <SidebarFooter>
+                    {/* The farm is the origin source - there is nothing to verify */}
+                    {auth.user?.role !== 'FARM' && (
                         <SidebarGroup className="mt-auto px-2 py-0">
                             <SidebarGroupContent>
                                 <SidebarMenu>
@@ -158,8 +198,54 @@ export function AppSidebar() {
                                 </SidebarMenu>
                             </SidebarGroupContent>
                         </SidebarGroup>
-                    </SidebarFooter>
-                )}
+                    )}
+
+                    {/* User profile - always visible */}
+                    <SidebarGroup className="px-2 py-2">
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
+                                    {auth.user && (
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <SidebarMenuButton
+                                                    size="lg"
+                                                    className="cursor-pointer data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                                                >
+                                                    <Avatar className="size-9 shrink-0 overflow-hidden rounded-full border-2 border-zinc-200 dark:border-white/10">
+                                                        <AvatarImage
+                                                            src={userAvatarUrl(auth.user.avatar)}
+                                                            alt={auth.user.name ?? undefined}
+                                                        />
+                                                        <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
+                                                            {getInitials(auth.user.name ?? '')}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <div className="grid min-w-0 flex-1 overflow-hidden text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                                                        <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+                                                            {auth.user.name}
+                                                        </span>
+                                                        <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                                                            {auth.user.email}
+                                                        </span>
+                                                    </div>
+                                                </SidebarMenuButton>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent
+                                                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                                                side="top"
+                                                align="start"
+                                                sideOffset={4}
+                                            >
+                                                <UserMenuContent user={auth.user} />
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    )}
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                </SidebarFooter>
             </div>
         </Sidebar>
     );

@@ -26,10 +26,19 @@ export default function Security(props: Props) {
         <>
             <Head title="Security settings" />
 
-            <h1 className="sr-only">Security settings</h1>
-
             <div className="mx-auto w-full max-w-2xl flex flex-col gap-8">
-                <section className="group rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 transition-colors hover:border-zinc-300 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+                {/* ── Page header ── */}
+                <div>
+                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                        Security
+                    </h1>
+                    <p className="mt-1.5 text-sm text-zinc-900/60 dark:text-zinc-100/60">
+                        Manage your password and account security.
+                    </p>
+                </div>
+
+                {/* ── Change password card ── */}
+                <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
                     <div className="mb-5 flex items-start gap-3">
                         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
                             <Shield className="size-4 text-zinc-900" />
@@ -79,7 +88,6 @@ export default function Security(props: Props) {
                                         id="current_password"
                                         ref={currentPasswordInput}
                                         name="current_password"
-                                        className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                         autoComplete="current-password"
                                         placeholder="Current password"
                                     />
@@ -99,7 +107,6 @@ export default function Security(props: Props) {
                                         id="password"
                                         ref={passwordInput}
                                         name="password"
-                                        className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                         autoComplete="new-password"
                                         placeholder="New password"
                                         passwordrules={props.passwordRules}
@@ -117,7 +124,6 @@ export default function Security(props: Props) {
                                     <PasswordInput
                                         id="password_confirmation"
                                         name="password_confirmation"
-                                        className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-base sm:text-sm font-sans font-semibold text-zinc-900 placeholder:text-zinc-900/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                         autoComplete="new-password"
                                         placeholder="Confirm password"
                                         passwordrules={props.passwordRules}
@@ -131,6 +137,7 @@ export default function Security(props: Props) {
                                     <Button
                                         disabled={processing}
                                         data-test="update-password-button"
+                                        className="rounded-xl font-sans font-semibold"
                                     >
                                         Save changes
                                     </Button>

@@ -83,9 +83,7 @@ class OtpVerificationController extends Controller
      */
     private function postVerificationRedirect(User $user): RedirectResponse
     {
-        return $user->hasCompletedProfile()
-            ? redirect()->route('dashboard')
-            : redirect()->route('profile.complete');
+        return redirect()->route('dashboard');
     }
 
     /**
