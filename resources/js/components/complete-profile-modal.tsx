@@ -47,7 +47,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
     const businessLabel = role ? BUSINESS_LABELS[role] : 'Business name';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md">
             <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-zinc-900 bg-brand-white p-6 shadow-cartoon-xl sm:p-8 dark:border-zinc-100/25 dark:bg-zinc-800">
                 <div className="mb-6">
                     <h2 className="font-cartoon text-2xl font-bold text-zinc-900 dark:text-zinc-100">
