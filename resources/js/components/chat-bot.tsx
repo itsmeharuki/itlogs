@@ -3,7 +3,6 @@ import { Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 
@@ -38,7 +37,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 export function ChatBot({ open, onOpenChange }: Props) {
     const pageProps = usePage().props as Record<string, unknown>;
-    const auth = pageProps.auth as { user?: { role?: string } } | undefined;
+    const auth = pageProps.auth as { user?: { name?: string; role?: string } } | undefined;
     const role: UserRole = (auth?.user?.role as UserRole) || 'AUDITOR';
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
@@ -68,7 +67,7 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 {
                     id: 'welcome',
                     role: 'bot',
-                    content: `Hello! 👋 I'm **ItLogs**, your egg tracking assistant.\n\nYou're logged in as **${roleLabel}**. I can help you check batches, inventory, and more — or answer any question about egg tracking.\n\nTry a quick action below, or just type anything!`,
+                    content: `Hello ${auth?.user?.name ?? 'there'}! 👋 I'm **ItLogs Assistant**.\n\nYou're logged in as **${roleLabel}**. I have access to your real-time egg tracking data, so you can ask me anything — about your batches, egg grades, freshness tips, or even just say hi!\n\nI understand Tagalog, English, or Taglish. 🇵🇭`,
                     type: 'greeting',
                     timestamp: new Date(),
                 },
@@ -91,7 +90,19 @@ export function ChatBot({ open, onOpenChange }: Props) {
         setState('loading');
 
         try {
-            const response = await fetch('/api/chat', {
+            // Build conversation history for multi-turn context (last 20 messages, skip welcome)
+            const history = messages
+                .filter((m) => m.id !== 'welcome')
+                .slice(-20)
+                .map((m) => ({
+                    role: m.role === 'bot' ? 'assistant' : 'user',
+                    content: m.content,
+                }));
+
+            const botMsgId = `bot-${Date.now()}`;
+
+            // Start streaming — text appears word by word
+            const response = await fetch('/api/chat/stream', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -104,30 +115,88 @@ export function ChatBot({ open, onOpenChange }: Props) {
                     ),
                 },
                 credentials: 'same-origin',
-                body: JSON.stringify({ message: text.trim() }),
+                body: JSON.stringify({ message: text.trim(), history }),
             });
 
-            if (!response.ok) throw new Error('Failed');
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-            const data = await response.json();
+            const reader = response.body?.getReader();
+            if (!reader) throw new Error('No stream reader');
 
-            setMessages((prev) => [
-                ...prev,
-                {
-                    id: `bot-${Date.now()}`,
-                    role: 'bot',
-                    content: data.reply,
-                    type: data.type,
-                    timestamp: new Date(),
-                },
-            ]);
-        } catch {
+            const decoder = new TextDecoder();
+            let fullReply = '';
+            let buffer = '';
+            let bubbleAdded = false;
+
+            const addOrUpdateBubble = (text: string) => {
+                // Skip empty/whitespace-only content — no bubble yet
+                if (!text.trim()) return;
+
+                setMessages((prev) => {
+                    const idx = prev.findIndex((m) => m.id === botMsgId);
+                    if (idx !== -1) {
+                        const updated = [...prev];
+                        updated[idx] = { ...updated[idx], content: text };
+                        return updated;
+                    }
+                    return [
+                        ...prev,
+                        {
+                            id: botMsgId,
+                            role: 'bot',
+                            content: text,
+                            type: 'ai',
+                            timestamp: new Date(),
+                        },
+                    ];
+                });
+                bubbleAdded = true;
+            };
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop() ?? '';
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    const payload = line.slice(6).trim();
+                    if (payload === '[DONE]') break;
+
+                    try {
+                        const parsed = JSON.parse(payload);
+
+                        if (parsed.type === 'nlp') {
+                            fullReply = parsed.reply.trim();
+                        } else if (parsed.type === 'chunk') {
+                            // Trim leading whitespace only if we haven't started yet
+                            const chunk = fullReply ? parsed.content : parsed.content.replace(/^\s+/, '');
+                            fullReply += chunk;
+                        }
+
+                        addOrUpdateBubble(fullReply);
+                    } catch {
+                        // Skip malformed JSON lines
+                    }
+                }
+            }
+
+            // If stream ended with no content, add a fallback message
+            if (!bubbleAdded) {
+                addOrUpdateBubble('Naku, walang response. 😅 Subukan mo ulit!');
+            }
+        } catch (err) {
+            const errorMsg = err instanceof Error ? err.message : 'Unknown error';
+            console.error('Chat error:', errorMsg);
             setMessages((prev) => [
                 ...prev,
                 {
                     id: `error-${Date.now()}`,
                     role: 'bot',
-                    content: "Sorry, I couldn't process that right now. Please try again later. 😅",
+                    content: `Sorry, something went wrong. Please try again. 😅\n(${errorMsg})`,
                     type: 'error',
                     timestamp: new Date(),
                 },
@@ -166,7 +235,6 @@ export function ChatBot({ open, onOpenChange }: Props) {
                                 Ask me anything about egg tracking
                             </DialogDescription>
                         </div>
-
                     </div>
                 </DialogHeader>
 
@@ -177,13 +245,10 @@ export function ChatBot({ open, onOpenChange }: Props) {
                             <ChatBubble key={msg.id} message={msg} />
                         ))}
                         {state === 'loading' && (
-                            <div className="flex items-start gap-2">
-                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-yellow-400 dark:border-zinc-100/25">
-                                    <img src="/images/Itlogs.png" alt="" className="size-5" />
-                                </span>
-                                <div className="rounded-xl rounded-tl-none border border-zinc-200 bg-brand-white px-4 py-3 dark:border-zinc-100/25 dark:bg-zinc-700">
-                                    <Spinner className="size-4" />
-                                </div>
+                            <div className="flex items-center gap-1.5 pl-9">
+                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_infinite] dark:bg-zinc-500" />
+                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_0.15s_infinite] dark:bg-zinc-500" />
+                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_0.3s_infinite] dark:bg-zinc-500" />
                             </div>
                         )}
                         <div ref={messagesEndRef} />
@@ -251,7 +316,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
     };
 
     return (
-        <div className={cn('flex items-start gap-2', isUser && 'flex-row-reverse')}>
+        <div className={cn('flex items-start gap-2 animate-chat-slide-in', isUser && 'flex-row-reverse')}>
             {!isUser && (
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-yellow-400 dark:border-zinc-100/25">
                     <img src="/images/Itlogs.png" alt="" className="size-5" />
@@ -266,7 +331,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
                 )}
             >
                 <div className="whitespace-pre-wrap break-words font-sans font-medium">
-                    {renderContent(message.content)}
+                    {renderContent(message.content.trim())}
                 </div>
             </div>
         </div>

@@ -11,13 +11,13 @@ class OpenRouterService
     protected string $baseUrl = 'https://openrouter.ai/api/v1';
 
     /**
-     * Free models available on OpenRouter.
-     * These rotate availability but google/gemma and meta-llama are generally stable.
+     * Free models — ordered fastest→slowest, most reliable first.
      */
     protected array $freeModels = [
-        'google/gemma-2-9b-it:free',
-        'meta-llama/llama-3.1-8b-instruct:free',
-        'qwen/qwen-2-7b-instruct:free',
+        'nvidia/nemotron-nano-9b-v2:free',
+        'google/gemma-4-26b-a4b-it:free',
+        'google/gemma-4-31b-it:free',
+        'nvidia/nemotron-3-super-120b-a12b:free',
     ];
 
     public function __construct()
@@ -26,7 +26,7 @@ class OpenRouterService
     }
 
     /**
-     * Send a chat completion request to OpenRouter using a free model.
+     * Non-streaming chat — tries models in order until one succeeds.
      */
     public function chat(array $messages, ?string $model = null): ?string
     {
@@ -43,38 +43,139 @@ class OpenRouterService
                     'X-Title' => config('app.name', 'ItLogs'),
                     'Content-Type' => 'application/json',
                 ])
-                ->timeout(15)
+                ->timeout(30)
                 ->post("{$this->baseUrl}/chat/completions", [
                     'model' => $model,
                     'messages' => $messages,
-                    'max_tokens' => 512,
+                    'max_tokens' => 1024,
                     'temperature' => 0.7,
                 ]);
 
             if ($response->successful()) {
                 $body = $response->json();
 
-                return $body['choices'][0]['message']['content'] ?? null;
+                if (isset($body['choices'][0]['message']['content'])) {
+                    return $body['choices'][0]['message']['content'];
+                }
+
+                return null;
             }
 
-            // If the first model fails, try the next free model
-            if ($model === $this->freeModels[0] && count($this->freeModels) > 1) {
-                return $this->chat($messages, $this->freeModels[1]);
+            // Rate limited — try next model
+            $currentIndex = array_search($model, $this->freeModels);
+            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : -1;
+
+            if ($nextIndex < count($this->freeModels)) {
+                return $this->chat($messages, $this->freeModels[$nextIndex]);
             }
 
-            Log::warning('OpenRouter API error', [
+            Log::warning('OpenRouter all models failed', [
+                'last_model' => $model,
                 'status' => $response->status(),
-                'body' => $response->body(),
             ]);
 
             return null;
         } catch (\Exception $e) {
-            Log::error('OpenRouter request failed', [
-                'message' => $e->getMessage(),
-            ]);
+            Log::error('OpenRouter request failed', ['message' => $e->getMessage()]);
 
             return null;
         }
+    }
+
+    /**
+     * Streaming chat — writes SSE chunks directly to PHP output via curl WRITEFUNCTION.
+     * Each chunk is sent as: data: {"type":"chunk","content":"..."}\n\n
+     * Ends with: data: [DONE]\n\n
+     */
+    public function streamToOutput(array $messages, ?string $model = null): void
+    {
+        if (empty($this->apiKey)) {
+            echo "data: " . json_encode(['type' => 'chunk', 'content' => 'AI model not configured.']) . "\n\n";
+            echo "data: [DONE]\n\n";
+            return;
+        }
+
+        $model = $model ?? $this->freeModels[0];
+        $url = "{$this->baseUrl}/chat/completions";
+
+        $ch = \curl_init($url);
+        $buffer = '';
+        $self = $this;
+        $currentModel = $model;
+
+        \curl_setopt_array($ch, [
+            \CURLOPT_POST => true,
+            \CURLOPT_RETURNTRANSFER => true,
+            \CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $this->apiKey,
+                'HTTP-Referer: ' . config('app.url', 'http://localhost'),
+                'X-Title: ' . config('app.name', 'ItLogs'),
+                'Content-Type: application/json',
+            ],
+            \CURLOPT_POSTFIELDS => json_encode([
+                'model' => $currentModel,
+                'messages' => $messages,
+                'max_tokens' => 1024,
+                'temperature' => 0.7,
+                'stream' => true,
+            ]),
+            \CURLOPT_TIMEOUT => 30,
+            \CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$buffer) {
+                $buffer .= $chunk;
+
+                // Process complete SSE lines
+                while (($pos = strpos($buffer, "\n")) !== false) {
+                    $line = substr($buffer, 0, $pos);
+                    $buffer = substr($buffer, $pos + 1);
+                    $line = trim($line);
+
+                    if (!str_starts_with($line, 'data: ')) {
+                        continue;
+                    }
+
+                    $data = substr($line, 6);
+
+                    if ($data === '[DONE]') {
+                        break;
+                    }
+
+                    $json = json_decode($data, true);
+
+                    if (isset($json['choices'][0]['delta']['content'])) {
+                        $content = $json['choices'][0]['delta']['content'];
+                        echo "data: " . json_encode(['type' => 'chunk', 'content' => $content]) . "\n\n";
+                        if (ob_get_level()) {
+                            ob_flush();
+                        }
+                        flush();
+                    }
+                }
+
+                return strlen($chunk);
+            },
+        ]);
+
+        \curl_exec($ch);
+        $httpCode = \curl_getinfo($ch, \CURLINFO_HTTP_CODE);
+        \curl_close($ch);
+
+        // If rate limited, try next model
+        if ($httpCode === 429 || $httpCode >= 500) {
+            $currentIndex = array_search($currentModel, $this->freeModels);
+            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : -1;
+
+            if ($nextIndex < count($this->freeModels)) {
+                $this->streamToOutput($messages, $this->freeModels[$nextIndex]);
+                return;
+            }
+        }
+
+        // Signal done
+        echo "data: [DONE]\n\n";
+        if (ob_get_level()) {
+            ob_flush();
+        }
+        flush();
     }
 
     /**

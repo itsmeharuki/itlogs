@@ -56,6 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ItLogs Chatbot API
     Route::post('/api/chat', [ChatController::class, 'handle'])
         ->middleware('throttle:30,1');
+    Route::post('/api/chat/stream', [ChatController::class, 'stream'])
+        ->middleware('throttle:30,1');
 
     // TASK 3 - Farm origin: harvest & minting
     Route::middleware('role:FARM')->prefix('farm')->name('farm.')->group(function () {
