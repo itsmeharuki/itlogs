@@ -12,11 +12,13 @@ use App\Http\Controllers\RecallController;
 use App\Http\Controllers\RetailController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
-Route::inertia('/about', 'about')->name('about');
-Route::inertia('/contact', 'contact')->name('contact');
-Route::inertia('/privacy', 'privacy')->name('privacy');
-Route::inertia('/terms', 'terms')->name('terms');
+Route::middleware('guest')->group(function () {
+    Route::inertia('/', 'welcome')->name('home');
+    Route::inertia('/about', 'about')->name('about');
+    Route::inertia('/contact', 'contact')->name('contact');
+    Route::inertia('/privacy', 'privacy')->name('privacy');
+    Route::inertia('/terms', 'terms')->name('terms');
+});
 
 // Email OTP verification (manual signup) - rate limited per security rules
 Route::middleware('auth')->group(function () {
@@ -36,19 +38,23 @@ Route::middleware('auth')->group(function () {
 });
 
 // Social sign-in (Google) - Authorization Code flow
-Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
-Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
+    Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+});
 
 // Public consumer verification (zero login) - rate limited
-Route::get('/trace', [ConsumerController::class, 'lookup'])
-    ->middleware('throttle:60,1')
-    ->name('trace.lookup');
-Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
-    ->middleware('throttle:60,1')
-    ->name('trace.inspect');
-Route::get('/trace/{batch}', [ConsumerController::class, 'show'])
-    ->middleware('throttle:60,1')
-    ->name('trace.show');
+Route::middleware('guest')->group(function () {
+    Route::get('/trace', [ConsumerController::class, 'lookup'])
+        ->middleware('throttle:60,1')
+        ->name('trace.lookup');
+    Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
+        ->middleware('throttle:60,1')
+        ->name('trace.inspect');
+    Route::get('/trace/{batch}', [ConsumerController::class, 'show'])
+        ->middleware('throttle:60,1')
+        ->name('trace.show');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
