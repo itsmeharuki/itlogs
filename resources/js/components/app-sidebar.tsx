@@ -140,12 +140,12 @@ export function AppSidebar() {
                                             showName={false}
                                             className="size-14 shrink-0"
                                         />
-                                        <span className="grid flex-1 gap-0 leading-none">
+                                        <span className="grid flex-1 gap-1 leading-none">
                                             <span className="truncate font-cartoon text-2xl font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100 leading-tight">
                                                 It
                                                 <span className="text-orange-600">Logs</span>
                                             </span>
-                                            <span className="text-base font-bold -mt-1 tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
+                                            <span className="text-sm font-bold tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
                                                 Egg History Tracker
                                             </span>
                                         </span>

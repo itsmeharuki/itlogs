@@ -35,13 +35,6 @@ const ROLE_LABELS: Record<string, string> = {
     AUDITOR: 'Auditor',
 };
 
-function getGreeting(): string {
-    const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return 'Good morning';
-    if (hour >= 12 && hour < 18) return 'Good afternoon';
-    return 'Good evening';
-}
-
 export function ChatBot({ open, onOpenChange }: Props) {
     const pageProps = usePage().props as Record<string, unknown>;
     const auth = pageProps.auth as { user?: { name?: string; role?: string } } | undefined;
@@ -231,12 +224,12 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 {/* Header */}
                 <DialogHeader className="border-b-2 border-zinc-900 px-5 py-3.5 text-left dark:border-zinc-100/25">
                     <div className="flex items-center gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
-                            <img src="/images/Itlogs.png" alt="ItLogs" className="size-6" />
+                        <span className="flex size-14 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
+                            <img src="/images/Itlogs.png" alt="ItLogs" className="size-10" />
                         </span>
                         <div className="min-w-0 flex-1">
                             <DialogTitle className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                {getGreeting()}! I'm <span className="uppercase">ItLogs</span>
+                                Talk with <span className="uppercase">ItLogs</span>
                             </DialogTitle>
                             <DialogDescription className="font-sans text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                 Your personal assistant
