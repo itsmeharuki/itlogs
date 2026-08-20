@@ -35,6 +35,13 @@ const ROLE_LABELS: Record<string, string> = {
     AUDITOR: 'Auditor',
 };
 
+function getGreeting(): string {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 18) return 'Good afternoon';
+    return 'Good evening';
+}
+
 export function ChatBot({ open, onOpenChange }: Props) {
     const pageProps = usePage().props as Record<string, unknown>;
     const auth = pageProps.auth as { user?: { name?: string; role?: string } } | undefined;
@@ -67,7 +74,7 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 {
                     id: 'welcome',
                     role: 'bot',
-                    content: `Hello ${auth?.user?.name ?? 'there'}! 👋 I'm **ItLogs Assistant**.\n\nYou're logged in as **${roleLabel}**. I have access to your real-time egg tracking data, so you can ask me anything — about your batches, egg grades, freshness tips, or even just say hi!\n\nI understand Tagalog, English, or Taglish. 🇵🇭`,
+                    content: `Hi there! 👋 I'm **ItLogs Assistant**, your personal egg tracking chatbot! 🥚\n\nYou're logged in as **${roleLabel}**. I have access to your real-time egg tracking data, so you can ask me anything — about your batches, egg grades, freshness tips, or even just say hi!\n\nI understand Tagalog, English, or Taglish. 🇵🇭`,
                     type: 'greeting',
                     timestamp: new Date(),
                 },
@@ -228,11 +235,11 @@ export function ChatBot({ open, onOpenChange }: Props) {
                             <img src="/images/Itlogs.png" alt="ItLogs" className="size-6" />
                         </span>
                         <div className="min-w-0 flex-1">
-                            <DialogTitle className="font-cartoon text-lg font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
-                                ItLogs
+                            <DialogTitle className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
+                                {getGreeting()}! I'm <span className="uppercase">ItLogs</span>
                             </DialogTitle>
-                            <DialogDescription className="font-sans text-[11px] font-medium text-zinc-900/50 dark:text-zinc-100/50">
-                                Ask me anything about egg tracking
+                            <DialogDescription className="font-sans text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
+                                Your personal assistant
                             </DialogDescription>
                         </div>
                     </div>
