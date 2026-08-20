@@ -40,5 +40,5 @@ export function FreshnessBadge({
             <Skull className="size-3.5 stroke-[2.5]" />
             {FRESHNESS_LABELS.expired} · Pull from shelf
         </Badge>
-    );
+    );0
 }

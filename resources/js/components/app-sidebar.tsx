@@ -12,6 +12,7 @@ import {
     Trash2,
     Truck,
     UserRound,
+    MessageSquare,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -36,6 +37,7 @@ import {
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
 import { useVerify } from '@/contexts/verify-context';
+import { useChat } from '@/contexts/chat-context';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import { userAvatarUrl } from '@/lib/utils';
@@ -49,7 +51,6 @@ const SETTINGS_CHILDREN: NavItem[] = [
 ];
 
 export function navForRole(role: UserRole | undefined): NavItem[] {
-    // Role users land directly on their workspace - no extra dashboard hop.
     const common: NavItem[] = [
         {
             title: 'Settings',
@@ -120,11 +121,10 @@ export function AppSidebar() {
     const { state, toggleSidebar } = useSidebar();
     const getInitials = useInitials();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
+    const { openChat } = useChat();
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            {/* Dot pattern layer - sits behind the content, keeping the
-                sidebar from feeling like a flat white slab. */}
             <div className="flex h-full min-h-0 w-full flex-col bg-dot-grid">
                 <SidebarHeader>
                     <SidebarMenu>
@@ -172,13 +172,37 @@ export function AppSidebar() {
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarHeader>
+
                 <SidebarContent>
                     <NavMain items={mainNavItems} />
-                </SidebarContent>{' '}
+                </SidebarContent>
+
                 <SidebarFooter>
-                    {/* The farm is the origin source - there is nothing to verify */}
+                    {/* ItLogs Chatbot */}
+                    <SidebarGroup className="px-2 py-0">
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                <SidebarMenuItem>
+                                    <SidebarMenuButton
+                                        asChild
+                                        className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-6"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={openChat}
+                                        >
+                                            <MessageSquare />
+                                            <span>ItLogs Assistant</span>
+                                        </button>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+
+                    {/* Verify a batch - non-farm only */}
                     {auth.user?.role !== 'FARM' && (
-                        <SidebarGroup className="mt-auto px-2 py-0">
+                        <SidebarGroup className="px-2 py-0">
                             <SidebarGroupContent>
                                 <SidebarMenu>
                                     <SidebarMenuItem>
