@@ -30,7 +30,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                 {/* ── In my custody ── */}
                 <section>
                     <div className="mb-5 flex items-center gap-2">
-                        <Truck className="size-4 stroke-[2.5] text-orange-500" />
+                        <Truck className="size-5 stroke-[2.5] text-orange-500" />
                         <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                             In your custody
                         </h2>
