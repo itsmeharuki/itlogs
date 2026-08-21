@@ -95,6 +95,7 @@ class DashboardController extends Controller
                 'mobile' => $user->mobile,
                 'business_name' => $user->business_name,
                 'business_email' => $user->business_email,
+                'email' => $user->email,
             ],
         ]);
     }

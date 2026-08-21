@@ -34,6 +34,7 @@ type Props = {
         mobile: string | null;
         business_name: string | null;
         business_email: string | null;
+        email?: string | null;
     };
 };
 

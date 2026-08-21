@@ -20,6 +20,7 @@ type Props = {
         mobile: string | null;
         business_name: string | null;
         business_email: string | null;
+        email?: string | null;
     };
 };
 
@@ -107,13 +108,18 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
     );
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function CompleteProfileModal({ roles, user }: Props) {
     const [role, setRole] = useState<string>(user.role ?? '');
     const businessLabel = role ? BUSINESS_LABELS[role] : 'Business name';
     const currentStep = role ? 1 : 0;
 
+    // If name looks like an email (e.g. from OAuth fallback), don't show it
+    const displayName = user.name && !EMAIL_RE.test(user.name) ? user.name : '';
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
             <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
                 <span aria-hidden className="block h-1.5 shrink-0 rounded-t-2xl bg-orange-500 dark:bg-yellow-400" />
@@ -217,7 +223,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         id="modal-name"
                                         label="Full name"
                                         name="name"
-                                        defaultValue={user.name ?? ''}
+                                        defaultValue={displayName}
                                         required
                                         autoComplete="name"
                                         placeholder="Full name"
@@ -256,7 +262,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         label="Business email"
                                         name="business_email"
                                         type="email"
-                                        defaultValue={user.business_email ?? ''}
+                                        defaultValue={user.business_email ?? user.email ?? ''}
                                         autoComplete="email"
                                         placeholder="business@example.com"
                                         optional
