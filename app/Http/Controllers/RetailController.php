@@ -17,20 +17,13 @@ class RetailController extends Controller
     public function __construct(private readonly TransferCustodyAction $transfer) {}
 
     /**
-     * Receiving bay (incoming IN_TRANSIT deliveries) + shelf inventory.
+     * Shelf inventory.
      */
     public function index(Request $request): Response
     {
         $validated = $request->validate([
             'shelf_status' => ['nullable', Rule::in(['ALL', 'FRESH', 'NEAR_EXPIRY', 'EXPIRED'])],
         ]);
-
-        $incoming = EggBatch::query()
-            ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('status', EggBatch::STATUS_IN_CUSTODY)
-            ->latest('created_at')
-            ->paginate(5, ['*'], 'incoming_page')
-            ->withQueryString();
 
         $inventoryQuery = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
@@ -52,11 +45,27 @@ class RetailController extends Controller
             ->withQueryString();
 
         return Inertia::render('retail/index', [
-            'incoming' => $incoming->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
-            'incomingPagination' => PaginationMeta::from($incoming),
             'inventory' => $inventory->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'inventoryPagination' => PaginationMeta::from($inventory),
             'filters' => ['shelf_status' => $validated['shelf_status'] ?? 'ALL'],
+        ]);
+    }
+
+    /**
+     * Incoming deliveries from distributors.
+     */
+    public function incoming(): Response
+    {
+        $incoming = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
+            ->latest('created_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('retail/incoming', [
+            'incoming' => $incoming->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
+            'pagination' => PaginationMeta::from($incoming),
         ]);
     }
 

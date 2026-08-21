@@ -92,6 +92,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/retail',
                     icon: ShoppingBasket,
                 },
+                {
+                    title: 'Incoming',
+                    href: '/retail/incoming',
+                    icon: PackageCheck,
+                },
                 ...common,
             ];
         default:

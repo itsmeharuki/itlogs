@@ -96,6 +96,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // TASK 5 - Retail: scan-to-receive & shelf management
     Route::middleware('role:RETAIL')->prefix('retail')->name('retail.')->group(function () {
         Route::get('/', [RetailController::class, 'index'])->name('index');
+        Route::get('/incoming', [RetailController::class, 'incoming'])->name('incoming');
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
             ->middleware('throttle:30,1')
             ->name('batches.receive');
