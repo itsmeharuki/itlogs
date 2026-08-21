@@ -262,9 +262,9 @@ export function AppSidebar() {
                                                 </SidebarMenuButton>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent
-                                                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                                                className="w-72 rounded-lg"
                                                 side="top"
-                                                align="start"
+                                                align="center"
                                                 sideOffset={4}
                                             >
                                                 <UserMenuContent user={auth.user} />
