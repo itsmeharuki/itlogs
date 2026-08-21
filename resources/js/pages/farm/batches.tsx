@@ -4,6 +4,7 @@ import {
     Egg,
     EllipsisVertical,
     Link2,
+    Package,
     PlusCircle,
     Search,
     Tag,
@@ -191,9 +192,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                    {batch.reference_code}
-                                                </p>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                                                        <Package className="size-3.5 text-zinc-900" />
+                                                    </span>
+                                                    <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                        {batch.reference_code}
+                                                    </p>
+                                                </div>
                                                 <BatchStatusBadge
                                                     status={batch.status}
                                                 />
@@ -265,6 +271,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     >
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2.5">
+                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                                                    <Package className="size-3.5 text-zinc-900" />
+                                                </span>
                                                 <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                                     {batch.reference_code}
                                                 </p>
