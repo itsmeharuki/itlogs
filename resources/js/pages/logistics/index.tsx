@@ -1,11 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { ClipboardCheck, PackageCheck, ScanLine, Truck } from 'lucide-react';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
 import { pickup } from '@/routes/logistics/batches';
 import type { EggBatch, PaginationMeta } from '@/types';
@@ -31,8 +30,6 @@ export default function LogisticsIndex({
     pagination,
     myCustody,
 }: Props) {
-    const [manualCode, setManualCode] = useState('');
-    const [manualError, setManualError] = useState<string | null>(null);
     const autoStartedRef = useRef(false);
 
     const takeBatch = (raw: string): boolean => {
@@ -46,14 +43,6 @@ export default function LogisticsIndex({
         router.post(pickup(id).url, {}, { preserveScroll: true });
 
         return true;
-    };
-
-    const submitManual = (event: React.FormEvent) => {
-        event.preventDefault();
-
-        if (!takeBatch(manualCode)) {
-            setManualError('That does not look like a batch label link.');
-        }
     };
 
     return (
@@ -112,33 +101,7 @@ export default function LogisticsIndex({
                         />
                     </Suspense>
 
-                    <form
-                        onSubmit={submitManual}
-                        className="mx-auto mt-5 flex w-full max-w-sm flex-col gap-2"
-                    >
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                            <Input
-                                value={manualCode}
-                                onChange={(event) => {
-                                    setManualCode(event.target.value);
-                                    setManualError(null);
-                                }}
-                                placeholder="Or paste the label link here"
-                                className="rounded-xl border-zinc-200 font-sans shadow-none dark:border-white/10"
-                            />
-                            <Button
-                                type="submit"
-                                className="shrink-0 rounded-xl font-sans font-semibold tracking-normal sm:w-auto"
-                            >
-                                Assign to me
-                            </Button>
-                        </div>
-                        {manualError && (
-                            <p className="text-sm font-medium text-orange-600">
-                                {manualError}
-                            </p>
-                        )}
-                    </form>
+
                 </section>
 
                 {/* ===== In my custody ===== */}
