@@ -347,24 +347,25 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
             </div>
 
             {/* ── Create Batch Modal ── */}
-            {/* Single Dialog — adapts: bottom-sheet on mobile, centered on desktop */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="gap-0 p-0 sm:gap-4 sm:max-w-2xl sm:rounded-lg sm:p-6 max-h-[92dvh] sm:max-h-[85vh] overflow-y-auto rounded-t-2xl border-0 sm:border data-[state=open]:slide-in-from-bottom sm:data-[state=open]:slide-in-from-none sm:data-[state=open]:zoom-in-95">
-                    {/* Mobile drag handle */}
-                    <div className="flex justify-center pt-3 pb-1 sm:hidden">
-                        <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                    </div>
-
-                    <DialogHeader className="px-5 pt-3 pb-4 sm:px-0 sm:pt-0 sm:pb-0">
-                        <DialogTitle className="flex items-center gap-2.5 font-cartoon text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400">
-                                <Egg className="size-4 stroke-[2.5] text-zinc-900" />
-                            </span>
-                            Record a Batch
-                        </DialogTitle>
+                <DialogContent className="!flex max-h-[88vh] sm:max-w-[53rem] flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none dark:border-zinc-100/30 dark:bg-zinc-800">
+                    {/* Header */}
+                    <DialogHeader className="px-6 py-5 text-left">
+                        <div className="flex items-center gap-3">
+                            <img src="/images/Itlogs.png" alt="ItLogs" className="size-9 shrink-0" />
+                            <div className="min-w-0 flex-1">
+                                <DialogTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                    Record a Batch
+                                </DialogTitle>
+                                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                    Create a new egg batch and generate a tracking QR label.
+                                </p>
+                            </div>
+                        </div>
                     </DialogHeader>
 
-                    <div className="px-5 pb-8 sm:px-0 sm:pb-0">
+                    {/* Content */}
+                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 px-6 py-5 bg-dot-subtle dark:border-zinc-100/15">
                         <BatchForm
                             onSuccess={() => {
                                 setShowCreateModal(false);
