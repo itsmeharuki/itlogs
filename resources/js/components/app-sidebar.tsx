@@ -251,11 +251,11 @@ export function AppSidebar() {
                                                             {getInitials(auth.user.name ?? '')}
                                                         </AvatarFallback>
                                                     </Avatar>
-                                                    <div className="grid min-w-0 flex-1 overflow-hidden text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                                                        <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    <div className="min-w-0 flex-1 overflow-hidden text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                                                        <span className="block max-w-[120px] truncate font-semibold text-zinc-900 dark:text-zinc-100">
                                                             {auth.user.name}
                                                         </span>
-                                                        <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                                                        <span className="block max-w-[120px] truncate text-xs text-zinc-500 dark:text-zinc-400">
                                                             {auth.user.email}
                                                         </span>
                                                     </div>
