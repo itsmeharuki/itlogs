@@ -210,6 +210,15 @@
     background-size: 20px 20px;
 }
 
+@utility bg-dot-subtle {
+    /* Very subtle grey dot pattern for modals - adds texture without distraction */
+    background-image: radial-gradient(
+        rgba(24, 24, 27, 0.06) 1px,
+        transparent 1px
+    );
+    background-size: 16px 16px;
+}
+
 /* ==========================================================================
  * PIXEL EFFECTS - all inside the 3-color map.
  * ========================================================================== */

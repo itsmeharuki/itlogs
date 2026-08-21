@@ -321,7 +321,7 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                                 ? 'Use front camera'
                                 : 'Use back camera'
                         }
-                        className="absolute top-2 right-2 z-10 flex size-11 cursor-pointer items-center justify-center rounded-xl border-2 border-zinc-900 bg-brand-white text-zinc-900 shadow-cartoon-sm transition-all hover:bg-yellow-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
+                        className="absolute top-2 right-2 z-10 flex size-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-900 transition-all hover:bg-yellow-100 disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/25"
                     >
                         <FlipHorizontal2 className="size-5 stroke-[2.5]" />
                     </button>
