@@ -21,6 +21,9 @@ import type { NavItem } from '@/types';
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { currentUrl, isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
+    // Full URL including query params — needed for tab-based nav (e.g. /settings/profile?tab=business)
+    const fullUrl = typeof window !== 'undefined' ? window.location.pathname + window.location.search : currentUrl;
+
     return (
         <SidebarGroup className="px-2 pt-4 pb-0">
             {/* Dashed divider keeps the nav visually separated from the
@@ -36,6 +39,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                             key={item.title}
                             item={item}
                             currentUrl={currentUrl}
+                            fullUrl={fullUrl}
                             isCurrentUrl={isCurrentUrl}
                             isCurrentOrParentUrl={isCurrentOrParentUrl}
                         />
@@ -63,23 +67,28 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 function CollapsibleItem({
     item,
     currentUrl,
+    fullUrl,
     isCurrentUrl,
     isCurrentOrParentUrl,
 }: {
     item: NavItem;
     currentUrl: string;
+    fullUrl: string;
     isCurrentUrl: ReturnType<typeof useCurrentUrl>['isCurrentUrl'];
     isCurrentOrParentUrl: ReturnType<typeof useCurrentUrl>['isCurrentOrParentUrl'];
 }) {
-    // Compare just the pathname — child hrefs like /settings/profile?tab=delete
-    // won't match /settings/profile when doing exact string comparison.
+    // Compare full URL including query params — e.g. /settings/profile?tab=business
+    // so only the active tab shows as active, not all of them.
     const isChildActive = (childHref: NonNullable<import('@inertiajs/react').InertiaLinkProps['href']>): boolean => {
         const href = typeof childHref === 'string' ? childHref : String(childHref);
         try {
-            const childPath = href.startsWith('http')
-                ? new URL(href).pathname
-                : href.split('?')[0];
-            return currentUrl === childPath;
+            const childFull = href.startsWith('http')
+                ? new URL(href).pathname + new URL(href).search
+                : href;
+            // Normalize: remove leading/trailing slashes and decode for comparison
+            const current = fullUrl.split('?')[0].replace(/\/$/, '') + (fullUrl.includes('?') ? '?' + fullUrl.split('?')[1] : '');
+            const child = childFull.split('?')[0].replace(/\/$/, '') + (childFull.includes('?') ? '?' + childFull.split('?')[1] : '');
+            return current === child;
         } catch {
             return isCurrentUrl(childHref);
         }
