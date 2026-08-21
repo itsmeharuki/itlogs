@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 
 # ---- 1. Install PHP dependencies ----
 echo "📦 Installing composer dependencies..."
-composer update --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1
+composer install --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1
 
 # ---- 2. Install Node dependencies & build frontend ----
 echo "📦 Installing npm dependencies..."
