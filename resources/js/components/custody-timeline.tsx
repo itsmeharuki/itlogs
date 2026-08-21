@@ -2,7 +2,6 @@ import {
     AlertTriangle,
     CheckCircle2,
     Factory,
-    PackagePlus,
     RotateCcw,
     ThermometerSun,
     Truck,
@@ -14,7 +13,6 @@ import type { CustodyAction, CustodyLog } from '@/types';
 const ACTION_META: Record<CustodyAction, { title: string; icon: LucideIcon }> =
     {
         MINTED: { title: 'Farm Origin', icon: Factory },
-        DISPATCHED: { title: 'Dispatched', icon: PackagePlus },
         ACCEPTED: { title: 'Accepted', icon: CheckCircle2 },
         REJECTED: { title: 'Rejected', icon: AlertTriangle },
         RECALLED: { title: 'Recalled', icon: RotateCcw },

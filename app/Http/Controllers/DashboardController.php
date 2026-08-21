@@ -24,33 +24,33 @@ class DashboardController extends Controller
         return match ($user->role) {
             User::ROLE_FARM => [
                 'total' => EggBatch::where('farm_id', $user->id)->count(),
-                'in_transit' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_IN_TRANSIT)->count(),
-                'on_shelf' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count(),
+                'in_custody' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_IN_CUSTODY)->count(),
+                'delivered' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count(),
                 'rejected' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_REJECTED)->count(),
                 'recalled' => EggBatch::where('farm_id', $user->id)->where('status', EggBatch::STATUS_RECALLED)->count(),
             ],
             User::ROLE_LOGISTICS => [
                 'available' => EggBatch::where('status', EggBatch::STATUS_CREATED)->count(),
-                'in_custody' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_TRANSIT)->count(),
-                'delivered' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count(),
+                'in_custody' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_CUSTODY)->count(),
+                'delivered' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count(),
             ],
             User::ROLE_RETAIL => [
-                'on_shelf' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count(),
+                'on_shelf' => EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count(),
                 'near_expiry' => EggBatch::where('current_owner_id', $user->id)
-                    ->where('status', EggBatch::STATUS_ON_SHELF)
+                    ->where('status', EggBatch::STATUS_DELIVERED)
                     ->where('expiry_date', '>=', now()->toDateString())
                     ->where('expiry_date', '<', now()->addDays(3)->toDateString())
                     ->count(),
                 'expired' => EggBatch::where('current_owner_id', $user->id)
-                    ->where('status', EggBatch::STATUS_ON_SHELF)
+                    ->where('status', EggBatch::STATUS_DELIVERED)
                     ->where('expiry_date', '<', now()->toDateString())
                     ->count(),
             ],
             default => [
                 'total' => EggBatch::count(),
                 'recalled' => EggBatch::where('status', EggBatch::STATUS_RECALLED)->count(),
-                'in_transit' => EggBatch::where('status', EggBatch::STATUS_IN_TRANSIT)->count(),
-                'on_shelf' => EggBatch::where('status', EggBatch::STATUS_ON_SHELF)->count(),
+                'in_custody' => EggBatch::where('status', EggBatch::STATUS_IN_CUSTODY)->count(),
+                'delivered' => EggBatch::where('status', EggBatch::STATUS_DELIVERED)->count(),
             ],
         };
     }

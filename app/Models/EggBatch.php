@@ -62,11 +62,9 @@ class EggBatch extends Model
 
     public const STATUS_CREATED = 'CREATED';
 
-    public const STATUS_DISPATCHED = 'DISPATCHED';
+    public const STATUS_IN_CUSTODY = 'IN_CUSTODY';
 
-    public const STATUS_IN_TRANSIT = 'IN_TRANSIT';
-
-    public const STATUS_ON_SHELF = 'ON_SHELF';
+    public const STATUS_DELIVERED = 'DELIVERED';
 
     public const STATUS_REJECTED = 'REJECTED';
 
@@ -78,9 +76,8 @@ class EggBatch extends Model
 
     public const STATUSES = [
         self::STATUS_CREATED,
-        self::STATUS_DISPATCHED,
-        self::STATUS_IN_TRANSIT,
-        self::STATUS_ON_SHELF,
+        self::STATUS_IN_CUSTODY,
+        self::STATUS_DELIVERED,
         self::STATUS_REJECTED,
         self::STATUS_RECALLED,
     ];

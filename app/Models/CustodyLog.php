@@ -44,8 +44,6 @@ class CustodyLog extends Model
 
     public const ACTION_MINTED = 'MINTED';
 
-    public const ACTION_DISPATCHED = 'DISPATCHED';
-
     public const ACTION_ACCEPTED = 'ACCEPTED';
 
     public const ACTION_REJECTED = 'REJECTED';
@@ -54,7 +52,6 @@ class CustodyLog extends Model
 
     public const ACTIONS = [
         self::ACTION_MINTED,
-        self::ACTION_DISPATCHED,
         self::ACTION_ACCEPTED,
         self::ACTION_REJECTED,
         self::ACTION_RECALLED,

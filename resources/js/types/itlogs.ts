@@ -4,13 +4,12 @@ export type ShellQuality = 'GRADE_A' | 'GRADE_B';
 
 export type BatchStatus =
     | 'CREATED'
-    | 'DISPATCHED'
-    | 'IN_TRANSIT'
-    | 'ON_SHELF'
+    | 'IN_CUSTODY'
+    | 'DELIVERED'
     | 'REJECTED'
     | 'RECALLED';
 
-export type CustodyAction = 'MINTED' | 'DISPATCHED' | 'ACCEPTED' | 'REJECTED' | 'RECALLED';
+export type CustodyAction = 'MINTED' | 'ACCEPTED' | 'REJECTED' | 'RECALLED';
 
 export type Freshness = 'fresh' | 'near_expiry' | 'expired' | null;
 
@@ -89,9 +88,8 @@ export type BatchFilters = {
 
 export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {
     CREATED: 'Created',
-    DISPATCHED: 'Dispatched',
-    IN_TRANSIT: 'In Transit',
-    ON_SHELF: 'On Shelf',
+    IN_CUSTODY: 'In Custody',
+    DELIVERED: 'Delivered',
     REJECTED: 'Rejected',
     RECALLED: 'Recalled',
 };

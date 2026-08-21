@@ -84,6 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // TASK 4 - Logistics: scan-to-take-custody dashboard
     Route::middleware('role:LOGISTICS')->prefix('logistics')->name('logistics.')->group(function () {
         Route::get('/', [LogisticsController::class, 'index'])->name('index');
+        Route::get('/available', [LogisticsController::class, 'available'])->name('available');
         Route::post('/batches/{batch}/pickup', [LogisticsController::class, 'pickup'])
             ->middleware('throttle:30,1')
             ->name('batches.pickup');

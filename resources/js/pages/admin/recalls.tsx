@@ -23,8 +23,8 @@ type Props = {
     stats: {
         total: number;
         recalled: number;
-        in_transit: number;
-        on_shelf: number;
+        in_custody: number;
+        delivered: number;
     };
 };
 
@@ -82,8 +82,8 @@ export default function RecallDashboard({ batches, pagination, filters, stats }:
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <StatCard label="Total Batches" value={stats.total} icon={Boxes} />
                     <StatCard label="Recalled" value={stats.recalled} icon={RotateCcw} hint="BLOCKED FROM CONSUMERS" />
-                    <StatCard label="In Transit" value={stats.in_transit} icon={PackageCheck} />
-                    <StatCard label="On Shelf" value={stats.on_shelf} icon={ShoppingBasket} />
+                    <StatCard label="In Custody" value={stats.in_custody} icon={PackageCheck} />
+                    <StatCard label="Delivered" value={stats.delivered} icon={ShoppingBasket} />
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

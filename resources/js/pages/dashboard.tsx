@@ -44,8 +44,8 @@ type StatDef = { label: string; key: string; icon: LucideIcon };
 const ROLE_STATS: Record<UserRole, StatDef[]> = {
     FARM: [
         { label: 'Total Batches', key: 'total', icon: Boxes },
-        { label: 'In Transit', key: 'in_transit', icon: Truck },
-        { label: 'On Shelf', key: 'on_shelf', icon: ShoppingBasket },
+        { label: 'In Custody', key: 'in_custody', icon: Truck },
+        { label: 'Delivered', key: 'delivered', icon: ShoppingBasket },
         { label: 'Rejected', key: 'rejected', icon: AlertTriangle },
     ],
     LOGISTICS: [
@@ -61,8 +61,8 @@ const ROLE_STATS: Record<UserRole, StatDef[]> = {
     AUDITOR: [
         { label: 'Total Batches', key: 'total', icon: Boxes },
         { label: 'Recalled', key: 'recalled', icon: RotateCcw },
-        { label: 'In Transit', key: 'in_transit', icon: Truck },
-        { label: 'On Shelf', key: 'on_shelf', icon: ShoppingBasket },
+        { label: 'In Custody', key: 'in_custody', icon: Truck },
+        { label: 'Delivered', key: 'delivered', icon: ShoppingBasket },
     ],
 };
 

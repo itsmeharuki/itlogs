@@ -17,9 +17,26 @@ class LogisticsController extends Controller
     public function __construct(private readonly TransferCustodyAction $transfer) {}
 
     /**
-     * Driver dashboard: batches available for pickup + batches in his custody.
+     * Distributor dashboard: batches currently in custody.
      */
     public function index(Request $request): Response
+    {
+        $myCustody = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('current_owner_id', $request->user()->id)
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
+            ->latest('created_at')
+            ->get();
+
+        return Inertia::render('logistics/index', [
+            'myCustody' => $myCustody->map(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->values()->all(),
+        ]);
+    }
+
+    /**
+     * Available batches at farms for pickup.
+     */
+    public function available(): Response
     {
         $available = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
@@ -28,18 +45,9 @@ class LogisticsController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $myCustody = EggBatch::query()
-            ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('current_owner_id', $request->user()->id)
-            ->where('status', EggBatch::STATUS_IN_TRANSIT)
-            ->latest('created_at')
-            ->limit(10)
-            ->get();
-
-        return Inertia::render('logistics/index', [
+        return Inertia::render('logistics/available', [
             'available' => $available->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($available),
-            'myCustody' => $myCustody->map(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->values()->all(),
         ]);
     }
 
@@ -56,7 +64,7 @@ class LogisticsController extends Controller
             return back();
         }
 
-        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_TRANSIT, []);
+        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, []);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} is now assigned to you."]);
 
@@ -77,7 +85,7 @@ class LogisticsController extends Controller
 
             Inertia::flash('toast', ['type' => 'warning', 'message' => 'Batch rejected and rejection recorded on the ledger.']);
         } else {
-            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_TRANSIT, $data);
+            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, $data);
 
             Inertia::flash('toast', ['type' => 'success', 'message' => 'Custody accepted. Batch is now IN TRANSIT.']);
         }
@@ -95,10 +103,10 @@ class LogisticsController extends Controller
         abort_if($batch->status === EggBatch::STATUS_REJECTED, 422, 'This batch was already rejected.');
 
         $isPickup = $batch->status === EggBatch::STATUS_CREATED;
-        $isOwnInTransit = $batch->status === EggBatch::STATUS_IN_TRANSIT
+        $isOwnInCustody = $batch->status === EggBatch::STATUS_IN_CUSTODY
             && $batch->current_owner_id === $request->user()->id;
 
-        abort_unless($isPickup || $isOwnInTransit, 403, 'This batch is not available for pickup.');
+        abort_unless($isPickup || $isOwnInCustody, 403, 'This batch is not available for pickup.');
     }
 
     /**

@@ -336,8 +336,8 @@ PROMPT;
                     break;
 
                 case 'LOGISTICS':
-                    $inCustody = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_TRANSIT)->count();
-                    $delivered = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count();
+                    $inCustody = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_CUSTODY)->count();
+                    $delivered = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count();
                     $totalHandled = EggBatch::where('current_owner_id', $user->id)->count();
 
                     $lines[] = "SUMMARY: {$inCustody} in custody, {$delivered} delivered, {$totalHandled} total handled";
@@ -345,7 +345,7 @@ PROMPT;
                     $custody = EggBatch::query()
                         ->with(['farm:id,name'])
                         ->where('current_owner_id', $user->id)
-                        ->where('status', EggBatch::STATUS_IN_TRANSIT)
+                        ->where('status', EggBatch::STATUS_IN_CUSTODY)
                         ->latest('created_at')
                         ->limit(10)
                         ->get(['id', 'farm_id', 'egg_grade', 'quantity_trays', 'total_egg_count', 'laying_date', 'expiry_date']);
@@ -377,14 +377,14 @@ PROMPT;
                     break;
 
                 case 'RETAIL':
-                    $shelfCount = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count();
-                    $totalEggs = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->sum('total_egg_count');
+                    $shelfCount = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count();
+                    $totalEggs = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->sum('total_egg_count');
 
                     $lines[] = "SUMMARY: {$shelfCount} batches on shelf, {$totalEggs} eggs";
 
                     $onShelf = EggBatch::query()
                         ->where('current_owner_id', $user->id)
-                        ->where('status', EggBatch::STATUS_ON_SHELF)
+                        ->where('status', EggBatch::STATUS_DELIVERED)
                         ->latest('created_at')
                         ->limit(15)
                         ->get(['id', 'egg_grade', 'quantity_trays', 'total_egg_count', 'expiry_date']);
@@ -403,7 +403,7 @@ PROMPT;
                         }
                     }
 
-                    $incoming = EggBatch::where('status', EggBatch::STATUS_IN_TRANSIT)
+                    $incoming = EggBatch::where('status', EggBatch::STATUS_IN_CUSTODY)
                         ->latest('created_at')
                         ->limit(5)
                         ->with(['currentOwner:id,name'])
@@ -529,7 +529,7 @@ PROMPT;
         $batches = EggBatch::query()
             ->with(['farm:id,name'])
             ->where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_IN_TRANSIT)
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
             ->latest('created_at')
             ->get();
 
@@ -568,8 +568,8 @@ PROMPT;
 
     private function logisticsStats($user): JsonResponse
     {
-        $custody = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_TRANSIT)->count();
-        $delivered = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count();
+        $custody = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_CUSTODY)->count();
+        $delivered = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count();
         $total = EggBatch::where('current_owner_id', $user->id)->count();
 
         return response()->json([
@@ -582,7 +582,7 @@ PROMPT;
     {
         $batches = EggBatch::query()
             ->where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_ON_SHELF)
+            ->where('status', EggBatch::STATUS_DELIVERED)
             ->latest('created_at')
             ->get();
 
@@ -615,7 +615,7 @@ PROMPT;
     {
         $batches = EggBatch::query()
             ->with(['currentOwner:id,name'])
-            ->where('status', EggBatch::STATUS_IN_TRANSIT)
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
             ->latest('created_at')
             ->limit(10)
             ->get();
@@ -634,13 +634,13 @@ PROMPT;
     private function retailExpiry($user): JsonResponse
     {
         $near = EggBatch::where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_ON_SHELF)
+            ->where('status', EggBatch::STATUS_DELIVERED)
             ->where('expiry_date', '>=', now()->toDateString())
             ->where('expiry_date', '<', now()->addDays(3)->toDateString())
             ->get();
 
         $expired = EggBatch::where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_ON_SHELF)
+            ->where('status', EggBatch::STATUS_DELIVERED)
             ->where('expiry_date', '<', now()->toDateString())
             ->count();
 
@@ -662,8 +662,8 @@ PROMPT;
 
     private function retailStats($user): JsonResponse
     {
-        $onShelf = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->count();
-        $eggs = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_ON_SHELF)->sum('total_egg_count');
+        $onShelf = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count();
+        $eggs = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->sum('total_egg_count');
 
         return response()->json([
             'reply' => "📊 **Retail Statistics**\n\n• On shelf: **{$onShelf}** batches\n• Total eggs: **{$eggs}**",
@@ -674,7 +674,7 @@ PROMPT;
     private function retailGrades($user): JsonResponse
     {
         $grades = EggBatch::where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_ON_SHELF)
+            ->where('status', EggBatch::STATUS_DELIVERED)
             ->selectRaw('egg_grade, count(*) as cnt, sum(total_egg_count) as eggs')
             ->groupBy('egg_grade')
             ->get();

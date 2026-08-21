@@ -6,6 +6,7 @@ import {
     KeyRound,
     LayoutGrid,
     MapPin,
+    PackageCheck,
     ScanSearch,
     Settings,
     ShoppingBasket,
@@ -76,6 +77,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     title: 'Distributor',
                     href: '/logistics',
                     icon: Truck,
+                },
+                {
+                    title: 'Available',
+                    href: '/logistics/available',
+                    icon: PackageCheck,
                 },
                 ...common,
             ];

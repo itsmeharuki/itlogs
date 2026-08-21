@@ -47,8 +47,8 @@ class RecallController extends Controller
             'stats' => [
                 'total' => EggBatch::count(),
                 'recalled' => EggBatch::where('status', EggBatch::STATUS_RECALLED)->count(),
-                'in_transit' => EggBatch::where('status', EggBatch::STATUS_IN_TRANSIT)->count(),
-                'on_shelf' => EggBatch::where('status', EggBatch::STATUS_ON_SHELF)->count(),
+                'in_custody' => EggBatch::where('status', EggBatch::STATUS_IN_CUSTODY)->count(),
+                'delivered' => EggBatch::where('status', EggBatch::STATUS_DELIVERED)->count(),
             ],
         ]);
     }

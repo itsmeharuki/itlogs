@@ -27,7 +27,7 @@ class RetailController extends Controller
 
         $incoming = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('status', EggBatch::STATUS_IN_TRANSIT)
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
             ->latest('created_at')
             ->paginate(5, ['*'], 'incoming_page')
             ->withQueryString();
@@ -35,7 +35,7 @@ class RetailController extends Controller
         $inventoryQuery = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
             ->where('current_owner_id', $request->user()->id)
-            ->where('status', EggBatch::STATUS_ON_SHELF);
+            ->where('status', EggBatch::STATUS_DELIVERED);
 
         $inventoryQuery = match ($validated['shelf_status'] ?? 'ALL') {
             'FRESH' => $inventoryQuery->where('expiry_date', '>=', now()->addDays(10)->toDateString()),
@@ -66,7 +66,7 @@ class RetailController extends Controller
      */
     public function receive(EggBatch $batch, Request $request): RedirectResponse
     {
-        if ($batch->status !== EggBatch::STATUS_IN_TRANSIT) {
+        if ($batch->status !== EggBatch::STATUS_IN_CUSTODY) {
             $message = $batch->status === EggBatch::STATUS_CREATED
                 ? "Batch {$batch->reference_code} is still at the farm."
                 : "Batch {$batch->reference_code} is not an incoming delivery.";
@@ -76,9 +76,9 @@ class RetailController extends Controller
             return back();
         }
 
-        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_ON_SHELF, []);
+        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_DELIVERED, []);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} received and put on the shelf."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} received and delivered."]);
 
         return back();
     }
