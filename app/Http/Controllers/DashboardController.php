@@ -89,6 +89,7 @@ class DashboardController extends Controller
             'profileUser' => [
                 'name' => $user->name,
                 'role' => $user->role,
+                'region' => $user->region,
                 'city' => $user->city,
                 'province' => $user->province,
                 'barangay' => $user->barangay,

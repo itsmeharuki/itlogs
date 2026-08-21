@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $role
+ * @property string|null $region
  * @property string|null $city
  * @property string|null $province
  * @property string|null $barangay
@@ -39,6 +40,7 @@ use Illuminate\Support\Carbon;
     'email',
     'password',
     'role',
+    'region',
     'city',
     'province',
     'barangay',
@@ -102,6 +104,7 @@ class User extends Authenticatable
     {
         return $this->role !== null
             && filled($this->name)
+            && filled($this->region)
             && filled($this->city)
             && filled($this->province)
             && filled($this->barangay)

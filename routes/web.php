@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\Auth\OtpVerificationController;
 use App\Http\Controllers\Auth\ProfileCompletionController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
@@ -58,6 +59,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Philippine Address API (PSGC)
+    Route::get('/api/address/regions', [AddressController::class, 'regions'])->name('address.regions');
+    Route::get('/api/address/{regionCode}/provinces', [AddressController::class, 'provinces'])->name('address.provinces');
+    Route::get('/api/address/{regionCode}/{provinceCode}/cities', [AddressController::class, 'cities'])->name('address.cities');
 
     // ItLogs Chatbot API
     Route::post('/api/chat', [ChatController::class, 'handle'])

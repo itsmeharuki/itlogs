@@ -28,6 +28,7 @@ type Props = {
     profileUser: {
         name: string | null;
         role: string | null;
+        region: string | null;
         city: string | null;
         province: string | null;
         barangay: string | null;

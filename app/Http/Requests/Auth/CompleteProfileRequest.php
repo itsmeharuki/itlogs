@@ -19,6 +19,7 @@ class CompleteProfileRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'role' => ['required', Rule::in(array_keys(User::SELF_SELECTABLE_ROLES))],
+            'region' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'barangay' => ['required', 'string', 'max:100'],
