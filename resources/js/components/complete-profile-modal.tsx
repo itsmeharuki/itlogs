@@ -316,7 +316,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
             <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
                 <span aria-hidden className="block h-1.5 shrink-0 rounded-t-2xl bg-orange-500 dark:bg-yellow-400" />
