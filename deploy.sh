@@ -1,0 +1,69 @@
+#!/bin/bash
+# ============================================================
+# ITLOGS DEPLOY SCRIPT - Hostinger Git Deploy
+# ============================================================
+# This script runs automatically on Hostinger after git pull.
+# It handles: composer install, npm build, caching.
+# ============================================================
+
+set -e
+
+echo "🚀 Starting ItLogs deployment..."
+
+# Navigate to project root (where this script lives)
+cd "$(dirname "$0")"
+
+# ---- 1. Install PHP dependencies ----
+echo "📦 Installing composer dependencies..."
+composer update --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1
+
+# ---- 2. Install Node dependencies & build frontend ----
+echo "📦 Installing npm dependencies..."
+npm ci --no-audit --no-fund 2>&1
+
+echo "🔨 Building frontend assets..."
+npm run build 2>&1
+
+# ---- 3. Environment setup ----
+echo "⚙️ Setting up environment..."
+
+# Copy .env if it doesn't exist (first deploy)
+if [ ! -f .env ]; then
+    cp .env.production .env
+    echo "📋 Created .env from .env.production template"
+    echo "⚠️  IMPORTANT: Edit .env via Hostinger File Manager with your actual DB credentials!"
+fi
+
+# Generate app key if empty
+if grep -q "APP_KEY=$" .env 2>/dev/null || grep -q "APP_KEY=\n" .env 2>/dev/null; then
+    php artisan key:generate --force 2>&1
+    echo "🔑 Generated new APP_KEY"
+fi
+
+# ---- 4. Storage symlink ----
+echo "🔗 Setting up storage symlink..."
+php artisan storage:link --force 2>&1 || true
+
+# ---- 5. Cache everything (performance) ----
+echo "⚡ Caching configuration..."
+php artisan config:cache 2>&1
+php artisan route:cache 2>&1
+php artisan view:cache 2>&1
+php artisan event:cache 2>&1
+
+# ---- 6. Clear old cache ----
+echo "🧹 Cleaning up..."
+php artisan cache:clear 2>&1 || true
+
+# ---- 7. Fix permissions ----
+echo "🔒 Fixing permissions..."
+chmod -R 775 storage bootstrap/cache 2>&1 || true
+chgrp -R www-data storage bootstrap/cache 2>&1 || true
+
+echo ""
+echo "✅ Deployment complete!"
+echo "   Database: Shared (local + production)"
+echo "   URL: $(grep APP_URL .env | cut -d'=' -f2)"
+echo ""
+echo "⚠️  Remember: Run 'php artisan migrate' LOCALLY if you have new migrations."
+echo "   The shared database will update on both local and production."

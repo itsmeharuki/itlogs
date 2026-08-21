@@ -1,0 +1,11 @@
+# ============================================================
+# HOSTINGER ROOT .HTACCESS
+# ============================================================
+# This file routes all requests to Laravel's public/ directory.
+# Upload this to the project ROOT on Hostinger (same level as artisan)
+# ============================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
