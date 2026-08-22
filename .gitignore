@@ -27,3 +27,5 @@ yarn-error.log
 /.zed
 completionProfile.txt
 /public/deploy.php
+DEPLOY.md
+.env.production

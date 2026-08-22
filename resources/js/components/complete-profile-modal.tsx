@@ -278,10 +278,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function CompleteProfileModal({ roles, user }: Props) {
     const [role, setRole] = useState<string>(user.role ?? '');
-    const [selectedRegionCode, setSelectedRegionCode] = useState('');
-    const [selectedProvinceCode, setSelectedProvinceCode] = useState('');
+    const [manualRegionCode, setManualRegionCode] = useState('');
+    const [manualProvinceCode, setManualProvinceCode] = useState('');
     const [selectedCity, setSelectedCity] = useState(user.city ?? '');
-    const [initialized, setInitialized] = useState(false);
     const businessLabel = role ? BUSINESS_LABELS[role] : 'Business name';
     const currentStep = role ? 1 : 0;
 
@@ -291,62 +290,53 @@ export function CompleteProfileModal({ roles, user }: Props) {
     // If name looks like an email (e.g. from OAuth fallback), don't show it
     const displayName = user.name && !EMAIL_RE.test(user.name) ? user.name : '';
 
+    // Derive selected codes: manual override takes priority, otherwise auto-select from user data
+    const autoRegionCode =
+        user.region && regions.length > 0
+            ? regions.find((r) => r.name === user.region)?.code ?? ''
+            : '';
+    const selectedRegionCode = manualRegionCode || autoRegionCode;
+
+    const autoProvinceCode =
+        user.province && provinces.length > 0
+            ? provinces.find((p) => p.name === user.province)?.code ?? ''
+            : '';
+    const selectedProvinceCode = manualProvinceCode || autoProvinceCode;
+
     // Find names for hidden fields
     const selectedRegionName =
         regions.find((r) => r.code === selectedRegionCode)?.name ?? '';
     const selectedProvinceName =
         provinces.find((p) => p.code === selectedProvinceCode)?.name ?? '';
 
-    // Pre-select from existing user data once regions load
+    // Auto-fetch provinces when region is determined and provinces haven't loaded yet
     useEffect(() => {
-        if (initialized || loading.regions || regions.length === 0) {
-            return;
+        if (selectedRegionCode && provinces.length === 0 && !loading.provinces) {
+            fetchProvinces(selectedRegionCode);
         }
+    }, [selectedRegionCode, provinces.length, loading.provinces, fetchProvinces]);
 
-        if (user.region) {
-            const region = regions.find((r) => r.name === user.region);
-
-            if (region) {
-                setSelectedRegionCode(region.code);
-                fetchProvinces(region.code);
-            }
-        }
-
-        setInitialized(true);
-    }, [regions, loading.regions, initialized, user.region, fetchProvinces]);
-
-    // Pre-select province once provinces load
+    // Auto-fetch cities when province is determined and cities haven't loaded yet
     useEffect(() => {
         if (
-            !initialized ||
-            !user.province ||
-            provinces.length === 0 ||
-            selectedProvinceCode
+            selectedRegionCode &&
+            selectedProvinceCode &&
+            cities.length === 0 &&
+            !loading.cities
         ) {
-            return;
-        }
-
-        const province = provinces.find((p) => p.name === user.province);
-
-        if (province) {
-            setSelectedProvinceCode(province.code);
-
-            if (selectedRegionCode) {
-                fetchCities(selectedRegionCode, province.code);
-            }
+            fetchCities(selectedRegionCode, selectedProvinceCode);
         }
     }, [
-        initialized,
-        user.province,
-        provinces,
         selectedRegionCode,
         selectedProvinceCode,
+        cities.length,
+        loading.cities,
         fetchCities,
     ]);
 
     const handleRegionChange = (code: string) => {
-        setSelectedRegionCode(code);
-        setSelectedProvinceCode('');
+        setManualRegionCode(code);
+        setManualProvinceCode('');
         setSelectedCity('');
 
         if (code) {
@@ -355,7 +345,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
     };
 
     const handleProvinceChange = (code: string) => {
-        setSelectedProvinceCode(code);
+        setManualProvinceCode(code);
         setSelectedCity('');
 
         if (code && selectedRegionCode) {

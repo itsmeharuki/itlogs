@@ -48,6 +48,7 @@ export function ChatBot({ open, onOpenChange }: Props) {
     const role: UserRole = (auth?.user?.role as UserRole) || 'AUDITOR';
     const [messages, setMessages] = useState<ChatMessage[]>(() => {
         const roleLabel = ROLE_LABELS[role] || 'User';
+
         return [
             {
                 id: 'welcome',
@@ -130,6 +131,7 @@ export function ChatBot({ open, onOpenChange }: Props) {
             }
 
             const reader = response.body?.getReader();
+
             if (!reader) {
                 throw new Error('No stream reader');
             }
