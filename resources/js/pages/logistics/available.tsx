@@ -25,7 +25,8 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
                             Available at Farms
                         </h1>
                         <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            Batches waiting for pickup. Scan or tap to take custody.
+                            Batches waiting for pickup. Scan or tap to take
+                            custody.
                         </p>
                     </div>
                 </div>
@@ -70,13 +71,18 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
                                                     <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                                         {batch.reference_code}
                                                     </p>
-                                                    <BatchStatusBadge status={batch.status} />
+                                                    <BatchStatusBadge
+                                                        status={batch.status}
+                                                    />
                                                 </div>
                                                 <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
                                                     {batch.farm?.name} ·{' '}
                                                     {batch.egg_grade} ·{' '}
-                                                    {batch.quantity_trays} trays ·{' '}
-                                                    Laid {formatDate(batch.laying_date)}
+                                                    {batch.quantity_trays} trays
+                                                    · Laid{' '}
+                                                    {formatDate(
+                                                        batch.laying_date,
+                                                    )}
                                                 </p>
                                             </div>
                                             <Button
@@ -86,7 +92,9 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
                                                     router.post(
                                                         pickup(batch.id).url,
                                                         {},
-                                                        { preserveScroll: true },
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
                                                     )
                                                 }
                                             >

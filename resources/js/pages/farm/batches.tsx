@@ -115,7 +115,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
                     <Button
                         onClick={() => setShowCreateModal(true)}
-                        className="w-full sm:w-auto rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                        className="w-full rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal sm:w-auto dark:border-zinc-100/25"
                     >
                         <PlusCircle className="size-5" />
                         New Batch
@@ -142,7 +142,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="w-full rounded-xl border border-zinc-200 bg-brand-white font-sans font-semibold text-sm sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
+                            className="w-full rounded-xl border border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
                             <SelectValue placeholder="All statuses" />
@@ -262,7 +262,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </div>
 
                         {/* Desktop: table-like list */}
-                        <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25 md:block">
+                        <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white md:block dark:border-zinc-100/25">
                             <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
                                 {batches.map((batch) => (
                                     <li
@@ -348,24 +348,29 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex max-h-[88vh] sm:max-w-[53rem] flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none dark:border-zinc-100/30 dark:bg-zinc-800">
+                <DialogContent className="!flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none sm:max-w-[53rem] dark:border-zinc-100/30 dark:bg-zinc-800">
                     {/* Header */}
                     <DialogHeader className="px-6 py-5 text-left">
                         <div className="flex items-center gap-3">
-                            <img src="/images/Itlogs.png" alt="ItLogs" className="size-9 shrink-0" />
+                            <img
+                                src="/images/Itlogs.png"
+                                alt="ItLogs"
+                                className="size-9 shrink-0"
+                            />
                             <div className="min-w-0 flex-1">
                                 <DialogTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                     Record a Batch
                                 </DialogTitle>
                                 <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                    Create a new egg batch and generate a tracking QR label.
+                                    Create a new egg batch and generate a
+                                    tracking QR label.
                                 </p>
                             </div>
                         </div>
                     </DialogHeader>
 
                     {/* Content */}
-                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 px-6 py-5 bg-dot-subtle dark:border-zinc-100/15">
+                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-6 py-5 dark:border-zinc-100/15">
                         <BatchForm
                             onSuccess={() => {
                                 setShowCreateModal(false);

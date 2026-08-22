@@ -9,16 +9,27 @@ type PageHeaderProps = {
     className?: string;
 };
 
-export function PageHeader({ eyebrow, title, description, actions, className }: PageHeaderProps) {
+export function PageHeader({
+    eyebrow,
+    title,
+    description,
+    actions,
+    className,
+}: PageHeaderProps) {
     return (
-        <div className={cn('flex flex-wrap items-end justify-between gap-4', className)}>
+        <div
+            className={cn(
+                'flex flex-wrap items-end justify-between gap-4',
+                className,
+            )}
+        >
             <div className="min-w-0">
                 {eyebrow && (
                     <span className="inline-block rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
                         {eyebrow}
                     </span>
                 )}
-                <h1 className="mt-3 font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                <h1 className="mt-3 font-cartoon text-3xl font-bold tracking-wide text-zinc-900 uppercase sm:text-4xl dark:text-zinc-100">
                     {title}
                 </h1>
                 {description && (
@@ -27,7 +38,11 @@ export function PageHeader({ eyebrow, title, description, actions, className }: 
                     </p>
                 )}
             </div>
-            {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+            {actions && (
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }

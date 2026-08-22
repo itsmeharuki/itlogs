@@ -214,9 +214,7 @@ export function BatchForm({ onSuccess }: BatchFormProps) {
                             {errors.flock_id}
                         </p>
                     )}
-                    <FieldHint>
-                        Name or number of this group of hens
-                    </FieldHint>
+                    <FieldHint>Name or number of this group of hens</FieldHint>
                 </div>
 
                 <div className="grid gap-1.5">

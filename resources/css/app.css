@@ -6,7 +6,8 @@
 
 /* Soft pulsing glow for the hero badge - premium, alive accent */
 @keyframes glow-pulse {
-    0%, 100% {
+    0%,
+    100% {
         box-shadow: 0 0 0 0 rgb(253 224 71 / 0.45);
     }
     50% {
@@ -17,7 +18,8 @@
 /* Pixel arrow nudging toward the Scan button - infinite, playful,
  * like a cursor inching closer before the click. */
 @keyframes cursor-nudge {
-    0%, 100% {
+    0%,
+    100% {
         transform: translate(5px, 5px) scale(1);
     }
     50% {
@@ -27,7 +29,8 @@
 
 /* Cartoon sticker badge wobbling gently - like it was just slapped on */
 @keyframes sticker-wobble {
-    0%, 100% {
+    0%,
+    100% {
         transform: rotate(-3deg);
     }
     50% {
@@ -41,7 +44,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @keyframes typing-bounce {
-    0%, 60%, 100% {
+    0%,
+    60%,
+    100% {
         transform: translateY(0);
         opacity: 0.4;
     }
@@ -69,19 +74,28 @@
 
 /* Overlay */
 @keyframes overlayIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes overlayOut {
-    from { opacity: 1; }
-    to   { opacity: 0; }
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
 }
 
 /* Fly IN: modal starts small + offset toward the button, then travels to center */
 @keyframes flyIn {
     0% {
-        transform: translate(var(--fly-tx, 0px), var(--fly-ty, 0px)) scale(var(--fly-scale, 0.3));
+        transform: translate(var(--fly-tx, 0px), var(--fly-ty, 0px))
+            scale(var(--fly-scale, 0.3));
         opacity: 0.5;
     }
     50% {
@@ -100,7 +114,8 @@
         opacity: 1;
     }
     100% {
-        transform: translate(var(--fly-tx, 0px), var(--fly-ty, 0px)) scale(var(--fly-scale, 0.3));
+        transform: translate(var(--fly-tx, 0px), var(--fly-ty, 0px))
+            scale(var(--fly-scale, 0.3));
         opacity: 0;
     }
 }
@@ -170,7 +185,7 @@
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
     --color-sidebar-accent: var(--sidebar-accent);
 
-    --color-brand-white: #F2F2F2;
+    --color-brand-white: #f2f2f2;
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -180,8 +195,6 @@
     --shadow-cartoon-md: 3px 3px 0px 0px #18181b;
     --shadow-cartoon-lg: 5px 5px 0px 0px #18181b;
     --shadow-cartoon-xl: 7px 7px 0px 0px #18181b;
-
-
 }
 
 /*
@@ -195,11 +208,11 @@
     /* Ambient glow - disabled in light mode */
     --ambient-glow: transparent;
 
-    --background: #F2F2F2;
+    --background: #f2f2f2;
     --foreground: #18181b;
-    --card: #F2F2F2;
+    --card: #f2f2f2;
     --card-foreground: #18181b;
-    --popover: #F2F2F2;
+    --popover: #f2f2f2;
     --popover-foreground: #18181b;
     --primary: #f97316;
     --primary-foreground: #18181b;
@@ -220,7 +233,7 @@
     --chart-4: #a16207;
     --chart-5: #fb923c;
     --radius: 0.75rem;
-    --sidebar: #F2F2F2;
+    --sidebar: #f2f2f2;
     --sidebar-foreground: #18181b;
     --sidebar-primary: #f97316;
     --sidebar-primary-foreground: #18181b;
@@ -306,8 +319,6 @@
  * MODAL ANIMATION UTILITIES
  * ========================================================================== */
 
-
-
 @layer base {
     * {
         @apply border-border;
@@ -349,7 +360,8 @@
         size: auto;
     }
 
-    html, body {
+    html,
+    body {
         margin: 0;
         padding: 0;
     }

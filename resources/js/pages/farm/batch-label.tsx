@@ -29,7 +29,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
             <Head title={`Label ${batch.reference_code}`} />
 
             {/* Top bar */}
-            <div className="flex items-center justify-between mb-6 print:hidden">
+            <div className="mb-6 flex items-center justify-between print:hidden">
                 <Button
                     variant="outline"
                     size="icon"
@@ -39,7 +39,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                     <ArrowLeft className="size-5" />
                 </Button>
 
-                <div className="hidden sm:flex gap-2">
+                <div className="hidden gap-2 sm:flex">
                     <Button
                         variant="secondary"
                         onClick={() => window.print()}
@@ -68,7 +68,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                 <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
                     Batch {batch.reference_code}
                 </h1>
-                <p className="mt-1.5 max-w-xs text-sm text-zinc-900/60 sm:max-w-2xl sm:mt-2 dark:text-zinc-100/60">
+                <p className="mt-1.5 max-w-xs text-sm text-zinc-900/60 sm:mt-2 sm:max-w-2xl dark:text-zinc-100/60">
                     Print this label and attach it to the tray. Distributors and
                     retailers scan the QR to take custody; customers scan it to
                     see the full history.
@@ -94,7 +94,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
             </div>
 
             {/* Mobile bottom actions */}
-            <div className="flex gap-3 mb-6 print:hidden sm:hidden">
+            <div className="mb-6 flex gap-3 sm:hidden print:hidden">
                 <Button
                     variant="secondary"
                     onClick={() => window.print()}
@@ -123,7 +123,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                     <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-4 sm:px-6 sm:py-5 dark:border-white/5">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-5 text-orange-500" />
-                            <h2 className="font-cartoon text-sm font-semibold sm:text-base text-zinc-900 dark:text-zinc-100">
+                            <h2 className="font-cartoon text-sm font-semibold text-zinc-900 sm:text-base dark:text-zinc-100">
                                 itLogs Tray Label
                             </h2>
                         </div>
@@ -134,10 +134,10 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                         <QrCode value={batch.trace_url} size={192} />
 
                         <div className="w-full border-y border-dashed border-zinc-200 py-3 text-center dark:border-white/10">
-                            <p className="font-mono text-xl font-semibold tracking-tight sm:text-2xl text-zinc-900 dark:text-zinc-100">
+                            <p className="font-mono text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
                                 {batch.reference_code}
                             </p>
-                            <p className="mt-1 text-xs sm:mt-1.5 sm:text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                            <p className="mt-1 text-xs font-medium text-zinc-900/60 sm:mt-1.5 sm:text-sm dark:text-zinc-100/60">
                                 {batch.egg_grade} ·{' '}
                                 {batch.shell_quality.replace(
                                     'GRADE_',

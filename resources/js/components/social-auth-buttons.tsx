@@ -34,9 +34,13 @@ type SocialAuthButtonsProps = {
  * Divider + Google button used on both the login and register pages.
  * The label says exactly what will happen so nobody is confused.
  */
-export function SocialAuthButtons({ mode, tabIndex = 0 }: SocialAuthButtonsProps) {
+export function SocialAuthButtons({
+    mode,
+    tabIndex = 0,
+}: SocialAuthButtonsProps) {
     const action = mode === 'signin' ? 'Sign in' : 'Sign up';
-    const dividerLabel = mode === 'signin' ? 'OR SIGN IN WITH' : 'OR SIGN UP WITH';
+    const dividerLabel =
+        mode === 'signin' ? 'OR SIGN IN WITH' : 'OR SIGN UP WITH';
 
     return (
         <>
@@ -49,8 +53,16 @@ export function SocialAuthButtons({ mode, tabIndex = 0 }: SocialAuthButtonsProps
             </div>
 
             <div className="grid gap-3">
-                <Button asChild variant="outline" className="w-full" tabIndex={tabIndex}>
-                    <a href={oauthRedirect('google').url} data-test="google-social-button">
+                <Button
+                    asChild
+                    variant="outline"
+                    className="w-full"
+                    tabIndex={tabIndex}
+                >
+                    <a
+                        href={oauthRedirect('google').url}
+                        data-test="google-social-button"
+                    >
                         <GoogleIcon />
                         {action} with Google
                     </a>

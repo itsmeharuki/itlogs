@@ -40,14 +40,16 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     const pageProps = usePage().props;
-    const breadcrumbs = (pageProps.breadcrumbs as BreadcrumbItemType[] | undefined) ?? layoutBreadcrumbs;
+    const breadcrumbs =
+        (pageProps.breadcrumbs as BreadcrumbItemType[] | undefined) ??
+        layoutBreadcrumbs;
     const getInitials = useInitials();
     const user = pageProps.auth.user;
 
     return (
         <header className="sticky top-0 z-40 shrink-0 border-b border-sidebar-border/50 bg-background/90 backdrop-blur-md">
             {/* ── Desktop: single row ── */}
-            <div className="hidden h-16 items-center gap-2 px-6 lg:px-8 md:flex">
+            <div className="hidden h-16 items-center gap-2 px-6 md:flex lg:px-8">
                 <div className="flex items-center gap-2.5">
                     <SidebarToggle />
                     {breadcrumbs.length > 0 && (
@@ -120,7 +122,7 @@ export function AppSidebarHeader({
                 </div>
 
                 {breadcrumbs.length > 0 && (
-                    <div className="leading-none pl-[42px] -mt-2.5">
+                    <div className="-mt-2.5 pl-[42px] leading-none">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
                     </div>
                 )}

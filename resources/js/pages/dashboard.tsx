@@ -72,7 +72,13 @@ const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
     AUDITOR: { label: 'Recall Dashboard', href: '/admin/recalls' },
 };
 
-export default function Dashboard({ stats, recentBatches, profileIncomplete, roles, profileUser }: Props) {
+export default function Dashboard({
+    stats,
+    recentBatches,
+    profileIncomplete,
+    roles,
+    profileUser,
+}: Props) {
     const { auth } = usePage().props;
     const role = auth.user?.role as UserRole | undefined;
 
@@ -121,7 +127,7 @@ export default function Dashboard({ stats, recentBatches, profileIncomplete, rol
                             className="rounded-2xl border border-zinc-200 bg-brand-white p-5 dark:border-zinc-100/25"
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-bold font-cartoon uppercase tracking-wider text-zinc-900/60 dark:text-zinc-100/60">
+                                <span className="font-cartoon text-sm font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                     {stat.label}
                                 </span>
                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400 dark:bg-yellow-400/20">

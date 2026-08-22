@@ -47,7 +47,11 @@ import type { NavItem, UserRole } from '@/types';
 const SETTINGS_CHILDREN: NavItem[] = [
     { title: 'Personal Info', href: '/settings/profile', icon: UserRound },
     { title: 'Business', href: '/settings/profile?tab=business', icon: MapPin },
-    { title: 'Password', href: '/settings/profile?tab=password', icon: KeyRound },
+    {
+        title: 'Password',
+        href: '/settings/profile?tab=password',
+        icon: KeyRound,
+    },
     { title: 'Delete', href: '/settings/profile?tab=delete', icon: Trash2 },
 ];
 
@@ -152,9 +156,11 @@ export function AppSidebar() {
                                             className="size-14 shrink-0"
                                         />
                                         <span className="grid flex-1 gap-1 leading-none">
-                                            <span className="truncate font-cartoon text-2xl font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100 leading-tight">
+                                            <span className="truncate font-cartoon text-2xl leading-tight font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
                                                 It
-                                                <span className="text-orange-600">Logs</span>
+                                                <span className="text-orange-600">
+                                                    Logs
+                                                </span>
                                             </span>
                                             <span className="text-sm font-bold tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
                                                 Egg History Tracker
@@ -249,11 +255,21 @@ export function AppSidebar() {
                                                 >
                                                     <Avatar className="size-9 shrink-0 overflow-hidden rounded-full border-2 border-zinc-200 dark:border-white/10">
                                                         <AvatarImage
-                                                            src={userAvatarUrl(auth.user.avatar)}
-                                                            alt={auth.user.name ?? undefined}
+                                                            src={userAvatarUrl(
+                                                                auth.user
+                                                                    .avatar,
+                                                            )}
+                                                            alt={
+                                                                auth.user
+                                                                    .name ??
+                                                                undefined
+                                                            }
                                                         />
                                                         <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
-                                                            {getInitials(auth.user.name ?? '')}
+                                                            {getInitials(
+                                                                auth.user
+                                                                    .name ?? '',
+                                                            )}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                     <div className="min-w-0 flex-1 overflow-hidden text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
@@ -272,7 +288,9 @@ export function AppSidebar() {
                                                 align="center"
                                                 sideOffset={4}
                                             >
-                                                <UserMenuContent user={auth.user} />
+                                                <UserMenuContent
+                                                    user={auth.user}
+                                                />
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     )}

@@ -34,7 +34,9 @@ export function ProfileBanner({ user }: { user: User }) {
     const getInitials = useInitials();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const { data, setData, post, processing } = useForm<{ avatar: File | null }>({
+    const { data, setData, post, processing } = useForm<{
+        avatar: File | null;
+    }>({
         avatar: null,
     });
     const preview = data.avatar
@@ -74,7 +76,7 @@ export function ProfileBanner({ user }: { user: User }) {
                                 alt={user.name ?? 'Profile picture'}
                                 className="object-cover"
                             />
-                            <AvatarFallback className="rounded-full bg-yellow-400 text-2xl font-bold font-cartoon text-zinc-900">
+                            <AvatarFallback className="rounded-full bg-yellow-400 font-cartoon text-2xl font-bold text-zinc-900">
                                 {getInitials(user.name ?? '')}
                             </AvatarFallback>
                         </Avatar>
@@ -83,7 +85,7 @@ export function ProfileBanner({ user }: { user: User }) {
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={processing}
-                            className="absolute bottom-0 right-0 flex size-8 items-center justify-center rounded-full border-2 border-zinc-900 bg-brand-white shadow-[2px_2px_0px_0px_#18181B] transition-all hover:bg-yellow-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)]"
+                            className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-zinc-900 bg-brand-white shadow-[2px_2px_0px_0px_#18181B] transition-all hover:bg-yellow-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 dark:border-zinc-100 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)]"
                         >
                             {processing ? (
                                 <Spinner className="size-3.5" />
@@ -104,7 +106,7 @@ export function ProfileBanner({ user }: { user: User }) {
             </div>
 
             {/* ── User info card + nav tabs ── */}
-            <div className="-mx-4 sm:-mx-6 lg:-mx-8 rounded-none border-x-2 border-zinc-900 bg-brand-white shadow-[5px_5px_0px_0px_#18181B] overflow-hidden dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
+            <div className="-mx-4 overflow-hidden rounded-none border-x-2 border-zinc-900 bg-brand-white shadow-[5px_5px_0px_0px_#18181B] sm:-mx-6 lg:-mx-8 dark:border-zinc-100 dark:shadow-[5px_5px_0px_0px_#E4E4E7]">
                 {/* User info — centered */}
                 <div className="flex flex-col items-center gap-1.5 pt-14 pb-4 text-center">
                     <h2 className="font-cartoon text-2xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -131,7 +133,7 @@ export function ProfileBanner({ user }: { user: User }) {
                                     key={toUrl(item.href)}
                                     href={item.href!}
                                     className={cn(
-                                        'flex flex-1 items-center justify-center gap-2 border-b-[3px] px-4 py-3 text-sm font-bold font-cartoon uppercase tracking-wider transition-all min-h-[44px]',
+                                        'flex min-h-[44px] flex-1 items-center justify-center gap-2 border-b-[3px] px-4 py-3 font-cartoon text-sm font-bold tracking-wider uppercase transition-all',
                                         active
                                             ? 'border-orange-500 bg-orange-500/10 text-zinc-900'
                                             : 'border-transparent text-zinc-900/60 hover:bg-yellow-100 hover:text-zinc-900 dark:text-zinc-100/60 dark:hover:bg-zinc-800',

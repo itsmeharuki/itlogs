@@ -21,10 +21,7 @@ export default function DeleteUser() {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button
-                    variant="destructive"
-                    data-test="delete-user-button"
-                >
+                <Button variant="destructive" data-test="delete-user-button">
                     Delete account
                 </Button>
             </DialogTrigger>
@@ -50,10 +47,7 @@ export default function DeleteUser() {
                     {({ resetAndClearErrors, processing, errors }) => (
                         <>
                             <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="password"
-                                    className="sr-only"
-                                >
+                                <Label htmlFor="password" className="sr-only">
                                     Password
                                 </Label>
 

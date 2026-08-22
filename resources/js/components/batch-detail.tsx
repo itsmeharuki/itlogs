@@ -27,7 +27,9 @@ export function BatchDetail({ batch }: { batch: EggBatch }) {
                 onClick={() => setExpanded(!expanded)}
                 className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-brand-white px-4 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:bg-yellow-50 dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-100 dark:hover:bg-yellow-400/10"
             >
-                <span className="font-cartoon tracking-wide">Batch Details</span>
+                <span className="font-cartoon tracking-wide">
+                    Batch Details
+                </span>
                 <ChevronDown
                     className={`size-4 shrink-0 text-zinc-900/50 transition-transform duration-200 dark:text-zinc-100/50 ${
                         expanded ? 'rotate-180' : ''
@@ -37,7 +39,9 @@ export function BatchDetail({ batch }: { batch: EggBatch }) {
 
             <div
                 className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    expanded ? 'mt-3 max-h-[800px] opacity-100' : 'max-h-0 opacity-0'
+                    expanded
+                        ? 'mt-3 max-h-[800px] opacity-100'
+                        : 'max-h-0 opacity-0'
                 }`}
             >
                 <dl className="divide-y divide-dashed divide-zinc-900/20 dark:divide-zinc-100/10">
@@ -46,7 +50,9 @@ export function BatchDetail({ batch }: { batch: EggBatch }) {
                     <Row label="Coop / Shed">{batch.coop_number}</Row>
                     <Row label="Hen Age">{batch.hen_age_weeks} weeks</Row>
                     <Row label="Health Cert">{batch.health_cert_no}</Row>
-                    <Row label="Laying Date">{formatDate(batch.laying_date)}</Row>
+                    <Row label="Laying Date">
+                        {formatDate(batch.laying_date)}
+                    </Row>
                     <Row label="Harvest Time">{batch.laying_time_batch}</Row>
                     <Row label="Egg Grade">{batch.egg_grade}</Row>
                     <Row label="Shell Quality">

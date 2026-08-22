@@ -74,7 +74,7 @@ export default function VerifyOtp({ email, expiresInMinutes }: Props) {
                             <Button
                                 type="submit"
                                 variant="link"
-                                className="h-auto p-0 font-cartoon text-sm font-bold uppercase tracking-wider"
+                                className="h-auto p-0 font-cartoon text-sm font-bold tracking-wider uppercase"
                                 disabled={processing}
                                 data-test="resend-otp-button"
                             >

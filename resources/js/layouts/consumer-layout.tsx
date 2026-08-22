@@ -45,7 +45,6 @@ export default function ConsumerLayout({
                         <span className="hidden rounded-lg border-2 border-transparent bg-yellow-400 px-3 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 sm:inline-block">
                             VERIFIED & FRESH
                         </span>
-
                     </div>
                 </div>
             </header>

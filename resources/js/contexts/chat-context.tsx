@@ -13,7 +13,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
 
     return (
-        <ChatContext.Provider value={{ open, openChat: () => setOpen(true), setOpen }}>
+        <ChatContext.Provider
+            value={{ open, openChat: () => setOpen(true), setOpen }}
+        >
             {children}
         </ChatContext.Provider>
     );

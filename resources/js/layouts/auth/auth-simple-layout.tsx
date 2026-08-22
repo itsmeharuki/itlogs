@@ -16,11 +16,7 @@ export default function AuthSimpleLayout({
                 <div className="absolute inset-0 bg-grid-paper" />
             </div>
             {/* Desktop only: zoom out the auth card 6% so it doesn't feel blown up. */}
-            <div
-                className={cn(
-                    wide ? 'w-full max-w-xl' : 'w-full max-w-sm',
-                )}
-            >
+            <div className={cn(wide ? 'w-full max-w-xl' : 'w-full max-w-sm')}>
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">
                         <Link

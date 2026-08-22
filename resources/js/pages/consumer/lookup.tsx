@@ -5,10 +5,13 @@ import { show } from '@/routes/trace';
 
 // html5-qrcode ships a large decoder - load it only when this page needs it.
 const CameraQrScanner = lazy(() =>
-    import('@/components/camera-qr-scanner').then((module) => ({ default: module.CameraQrScanner })),
+    import('@/components/camera-qr-scanner').then((module) => ({
+        default: module.CameraQrScanner,
+    })),
 );
 
-const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const UUID_PATTERN =
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export default function ConsumerLookup() {
     const handleScan = (raw: string): boolean => {
@@ -37,12 +40,12 @@ export default function ConsumerLookup() {
                     <span className="inline-block rounded-lg border-2 border-zinc-900 bg-yellow-400 px-3 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
                         QUICK EGG CHECK
                     </span>
-                    <h1 className="mt-4 font-cartoon text-3xl font-bold uppercase tracking-wide text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                    <h1 className="mt-4 font-cartoon text-3xl font-bold tracking-wide text-zinc-900 uppercase sm:text-4xl dark:text-zinc-100">
                         Check Your Eggs
                     </h1>
                     <p className="mx-auto mt-3 max-w-md font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                        Point your camera at the QR code on your tray label to see
-                        where your eggs came from and confirm they're safe.
+                        Point your camera at the QR code on your tray label to
+                        see where your eggs came from and confirm they're safe.
                     </p>
                 </div>
 

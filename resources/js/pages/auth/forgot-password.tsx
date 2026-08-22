@@ -15,7 +15,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title="Forgot password" />
 
             {status && (
-                <div className="mb-4 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-4 py-3 text-center font-cartoon text-sm font-bold uppercase tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">
+                <div className="mb-4 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-4 py-3 text-center font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase shadow-cartoon-sm dark:border-zinc-100/25">
                     {status}
                 </div>
             )}

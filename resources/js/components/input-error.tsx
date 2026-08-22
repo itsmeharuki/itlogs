@@ -9,7 +9,10 @@ export default function InputError({
     return message ? (
         <p
             {...props}
-            className={cn('flex items-center gap-1.5 text-sm font-semibold text-orange-600', className)}
+            className={cn(
+                'flex items-center gap-1.5 text-sm font-semibold text-orange-600',
+                className,
+            )}
         >
             {message}
         </p>
