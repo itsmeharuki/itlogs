@@ -2,9 +2,9 @@ import { Head, router } from '@inertiajs/react';
 import { Package, PackageCheck, Search } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Pagination } from '@/components/pagination';
 import { formatDate } from '@/lib/utils';
 import { receive } from '@/routes/retail/batches';
 import type { EggBatch, PaginationMeta } from '@/types';
@@ -18,8 +18,12 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
     const [search, setSearch] = useState('');
 
     const filtered = incoming.filter((batch) => {
-        if (!search.trim()) return true;
+        if (!search.trim()) {
+            return true;
+        }
+
         const q = search.toLowerCase();
+
         return (
             batch.reference_code.toLowerCase().includes(q) ||
             batch.current_owner?.name?.toLowerCase().includes(q) ||

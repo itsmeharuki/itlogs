@@ -247,9 +247,13 @@ function ChangePasswordTab() {
                 ]}
                 resetOnSuccess
                 onError={(errors) => {
-                    if (errors.password) passwordInput.current?.focus();
-                    if (errors.current_password)
+                    if (errors.password) {
+                        passwordInput.current?.focus();
+                    }
+
+                    if (errors.current_password) {
                         currentPasswordInput.current?.focus();
+                    }
                 }}
                 className="flex flex-col gap-5"
             >

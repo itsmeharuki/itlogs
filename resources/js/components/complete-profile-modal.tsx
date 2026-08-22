@@ -6,9 +6,9 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { usePhilippineAddress } from '@/hooks/use-philippine-address';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/profile/complete';
-import { usePhilippineAddress } from '@/hooks/use-philippine-address';
 
 type Props = {
     roles: Record<string, string>;
@@ -120,7 +120,10 @@ function ScrollDropdown({
 
     // Close on outside click
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            return;
+        }
+
         const handler = (e: MouseEvent) => {
             if (
                 containerRef.current &&
@@ -129,17 +132,26 @@ function ScrollDropdown({
                 setOpen(false);
             }
         };
+
         document.addEventListener('mousedown', handler);
+
         return () => document.removeEventListener('mousedown', handler);
     }, [open]);
 
     // Close on Escape
     useEffect(() => {
-        if (!open) return;
+        if (!open) {
+            return;
+        }
+
         const handler = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setOpen(false);
+            if (e.key === 'Escape') {
+                setOpen(false);
+            }
         };
+
         document.addEventListener('keydown', handler);
+
         return () => document.removeEventListener('keydown', handler);
     }, [open]);
 
@@ -287,10 +299,13 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     // Pre-select from existing user data once regions load
     useEffect(() => {
-        if (initialized || loading.regions || regions.length === 0) return;
+        if (initialized || loading.regions || regions.length === 0) {
+            return;
+        }
 
         if (user.region) {
             const region = regions.find((r) => r.name === user.region);
+
             if (region) {
                 setSelectedRegionCode(region.code);
                 fetchProvinces(region.code);
@@ -307,12 +322,15 @@ export function CompleteProfileModal({ roles, user }: Props) {
             !user.province ||
             provinces.length === 0 ||
             selectedProvinceCode
-        )
+        ) {
             return;
+        }
 
         const province = provinces.find((p) => p.name === user.province);
+
         if (province) {
             setSelectedProvinceCode(province.code);
+
             if (selectedRegionCode) {
                 fetchCities(selectedRegionCode, province.code);
             }
@@ -330,13 +348,19 @@ export function CompleteProfileModal({ roles, user }: Props) {
         setSelectedRegionCode(code);
         setSelectedProvinceCode('');
         setSelectedCity('');
-        if (code) fetchProvinces(code);
+
+        if (code) {
+            fetchProvinces(code);
+        }
     };
 
     const handleProvinceChange = (code: string) => {
         setSelectedProvinceCode(code);
         setSelectedCity('');
-        if (code && selectedRegionCode) fetchCities(selectedRegionCode, code);
+
+        if (code && selectedRegionCode) {
+            fetchCities(selectedRegionCode, code);
+        }
     };
 
     return (
@@ -404,6 +428,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         ([value, label]) => {
                                             const Icon = ROLE_ICONS[value];
                                             const selected = role === value;
+
                                             return (
                                                 <button
                                                     key={value}

@@ -15,8 +15,12 @@ export default function LogisticsIndex({ myCustody }: Props) {
     const [search, setSearch] = useState('');
 
     const filtered = myCustody.filter((batch) => {
-        if (!search.trim()) return true;
+        if (!search.trim()) {
+            return true;
+        }
+
         const q = search.toLowerCase();
+
         return (
             batch.reference_code.toLowerCase().includes(q) ||
             batch.farm?.name?.toLowerCase().includes(q) ||

@@ -50,6 +50,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
             setState('scan');
             setResult(null);
         }
+
         onOpenChange(nextOpen);
     };
 

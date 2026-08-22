@@ -46,11 +46,23 @@ export function ChatBot({ open, onOpenChange }: Props) {
     const auth = pageProps.auth as
         { user?: { name?: string; role?: string } } | undefined;
     const role: UserRole = (auth?.user?.role as UserRole) || 'AUDITOR';
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [messages, setMessages] = useState<ChatMessage[]>(() => {
+        const roleLabel = ROLE_LABELS[role] || 'User';
+        return [
+            {
+                id: 'welcome',
+                role: 'bot',
+                content: `Hi there! 👋 I'm **ItLogs Assistant**, your personal egg tracking chatbot! 🥚\n\nYou're logged in as **${roleLabel}**. I have access to your real-time egg tracking data, so you can ask me anything — about your batches, egg grades, freshness tips, or even just say hi!\n\nI understand Tagalog, English, or Taglish. 🇵🇭`,
+                type: 'greeting',
+                timestamp: new Date(),
+            },
+        ];
+    });
     const [input, setInput] = useState('');
     const [state, setState] = useState<ChatState>('idle');
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const idCounterRef = useRef(0);
 
     const scrollToBottom = useCallback(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -66,27 +78,15 @@ export function ChatBot({ open, onOpenChange }: Props) {
         }
     }, [open]);
 
-    // Initialize welcome message when opened for the first time
-    useEffect(() => {
-        if (open && messages.length === 0) {
-            const roleLabel = ROLE_LABELS[role] || 'User';
-            setMessages([
-                {
-                    id: 'welcome',
-                    role: 'bot',
-                    content: `Hi there! 👋 I'm **ItLogs Assistant**, your personal egg tracking chatbot! 🥚\n\nYou're logged in as **${roleLabel}**. I have access to your real-time egg tracking data, so you can ask me anything — about your batches, egg grades, freshness tips, or even just say hi!\n\nI understand Tagalog, English, or Taglish. 🇵🇭`,
-                    type: 'greeting',
-                    timestamp: new Date(),
-                },
-            ]);
-        }
-    }, [open, messages.length, role]);
+
 
     const sendMessage = async (text: string) => {
-        if (!text.trim() || state === 'loading') return;
+        if (!text.trim() || state === 'loading') {
+            return;
+        }
 
         const userMessage: ChatMessage = {
-            id: `user-${Date.now()}`,
+            id: `user-${++idCounterRef.current}`,
             role: 'user',
             content: text.trim(),
             timestamp: new Date(),
@@ -106,7 +106,7 @@ export function ChatBot({ open, onOpenChange }: Props) {
                     content: m.content,
                 }));
 
-            const botMsgId = `bot-${Date.now()}`;
+            const botMsgId = `bot-${++idCounterRef.current}`;
 
             // Start streaming — text appears word by word
             const response = await fetch('/api/chat/stream', {
@@ -125,10 +125,14 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 body: JSON.stringify({ message: text.trim(), history }),
             });
 
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
 
             const reader = response.body?.getReader();
-            if (!reader) throw new Error('No stream reader');
+            if (!reader) {
+                throw new Error('No stream reader');
+            }
 
             const decoder = new TextDecoder();
             let fullReply = '';
@@ -137,15 +141,20 @@ export function ChatBot({ open, onOpenChange }: Props) {
 
             const addOrUpdateBubble = (text: string) => {
                 // Skip empty/whitespace-only content — no bubble yet
-                if (!text.trim()) return;
+                if (!text.trim()) {
+                    return;
+                }
 
                 setMessages((prev) => {
                     const idx = prev.findIndex((m) => m.id === botMsgId);
+
                     if (idx !== -1) {
                         const updated = [...prev];
                         updated[idx] = { ...updated[idx], content: text };
+
                         return updated;
                     }
+
                     return [
                         ...prev,
                         {
@@ -162,16 +171,25 @@ export function ChatBot({ open, onOpenChange }: Props) {
 
             while (true) {
                 const { done, value } = await reader.read();
-                if (done) break;
+
+                if (done) {
+                    break;
+                }
 
                 buffer += decoder.decode(value, { stream: true });
                 const lines = buffer.split('\n');
                 buffer = lines.pop() ?? '';
 
                 for (const line of lines) {
-                    if (!line.startsWith('data: ')) continue;
+                    if (!line.startsWith('data: ')) {
+                        continue;
+                    }
+
                     const payload = line.slice(6).trim();
-                    if (payload === '[DONE]') break;
+
+                    if (payload === '[DONE]') {
+                        break;
+                    }
 
                     try {
                         const parsed = JSON.parse(payload);

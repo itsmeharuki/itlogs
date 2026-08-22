@@ -84,6 +84,7 @@ function CollapsibleItem({
     const isChildActive = (childHref: string): boolean => {
         const href =
             typeof childHref === 'string' ? childHref : String(childHref);
+
         try {
             const childFull = href.startsWith('http')
                 ? new URL(href).pathname + new URL(href).search
@@ -96,6 +97,7 @@ function CollapsibleItem({
             const child =
                 childFull.split('?')[0].replace(/\/$/, '') +
                 (childFull.includes('?') ? '?' + childFull.split('?')[1] : '');
+
             return current === child;
         } catch {
             return isCurrentUrl(childHref);

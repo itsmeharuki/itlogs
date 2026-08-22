@@ -29,8 +29,12 @@ export default function RetailIndex({
     const [search, setSearch] = useState('');
 
     const filtered = inventory.filter((batch) => {
-        if (!search.trim()) return true;
+        if (!search.trim()) {
+            return true;
+        }
+
         const q = search.toLowerCase();
+
         return (
             batch.reference_code.toLowerCase().includes(q) ||
             batch.farm?.name?.toLowerCase().includes(q) ||

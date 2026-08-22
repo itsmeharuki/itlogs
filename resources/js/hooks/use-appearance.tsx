@@ -30,8 +30,9 @@ export function useAppearance(): UseAppearanceReturn {
         () => 'light',
     );
 
-    const updateAppearance = (_mode: Appearance): void => {
+    const updateAppearance = (mode: Appearance): void => {
         // Light mode only - no-op kept so existing call sites still compile.
+        void mode;
         currentAppearance = 'light';
     };
 

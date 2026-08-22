@@ -34,7 +34,10 @@ export function usePhilippineAddress() {
 
         fetch(regionsRoute().url, { headers: JSON_HEADERS })
             .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
                 return res.json();
             })
             .then((data: GeoItem[]) => {
@@ -48,6 +51,7 @@ export function usePhilippineAddress() {
             })
             .catch((err) => {
                 console.error('[address] Failed to load regions:', err);
+
                 if (!cancelled) {
                     setState((prev) => ({
                         ...prev,
@@ -71,7 +75,10 @@ export function usePhilippineAddress() {
 
         fetch(provincesRoute(regionCode).url, { headers: JSON_HEADERS })
             .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
                 return res.json();
             })
             .then((data: GeoItem[]) => {
@@ -99,7 +106,10 @@ export function usePhilippineAddress() {
 
         fetch(citiesRoute({ regionCode, provinceCode }).url, { headers: JSON_HEADERS })
             .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
                 return res.json();
             })
             .then((data: GeoItem[]) => {
