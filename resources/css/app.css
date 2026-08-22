@@ -328,7 +328,12 @@
  *  - 640px → 1.0  (sm breakpoint / tablet+)
  */
 @utility page-scale {
-    transform: scale(clamp(0.82, calc(0.18 * (100vw - 320px) / 320 + 0.82), 1));
+    /*  320px → 72%  (very small phones)
+     *  412px → 80%  (Galaxy S8+, standard Android)
+     *  480px → 85%  (large phones)
+     *  640px+ → 100% (tablet / desktop)
+     */
+    transform: scale(clamp(0.72, calc(0.28 * (100vw - 320px) / 320 + 0.72), 1));
     transform-origin: top center;
 }
 
