@@ -23,7 +23,9 @@ Route::middleware('guest')->group(function () {
 
 // Email OTP verification (manual signup) - rate limited per security rules
 Route::middleware('auth')->group(function () {
-    Route::get('/verify', [OtpVerificationController::class, 'show'])->name('verification.otp.show');
+    // The 'verified' middleware looks for 'verification.notice' — point it to OTP.
+    Route::get('/verify', [OtpVerificationController::class, 'show'])->name('verification.notice');
+    Route::get('/verify/otp', [OtpVerificationController::class, 'show'])->name('verification.otp.show');
     Route::post('/verify', [OtpVerificationController::class, 'verify'])
         ->middleware('throttle:5,1')
         ->name('verification.otp.verify');

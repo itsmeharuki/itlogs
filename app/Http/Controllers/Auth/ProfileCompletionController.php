@@ -23,6 +23,11 @@ class ProfileCompletionController extends Controller
             return redirect()->route('dashboard');
         }
 
+        // Must verify email via OTP before completing profile.
+        if ($user->email_verified_at === null) {
+            return redirect()->route('verification.otp.show');
+        }
+
         return Inertia::render('auth/complete-profile', [
             'roles' => User::SELF_SELECTABLE_ROLES,
             'user' => [
