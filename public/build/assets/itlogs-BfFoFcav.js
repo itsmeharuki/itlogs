@@ -1,0 +1,1 @@
+var e={CREATED:`Created`,IN_CUSTODY:`In Custody`,DELIVERED:`Delivered`,REJECTED:`Rejected`,RECALLED:`Recalled`},t=[`PEEWEE`,`SMALL`,`MEDIUM`,`LARGE`,`XL`,`JUMBO`],n=[`GRADE_A`,`GRADE_B`];function r(e){return e===null?null:e<0?`expired`:e<3?`near_expiry`:`fresh`}var i={fresh:`Fresh`,near_expiry:`Near Expiry`,expired:`Expired`};export{r as a,n as i,t as n,i as r,e as t};

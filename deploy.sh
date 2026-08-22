@@ -17,12 +17,9 @@ cd "$(dirname "$0")"
 echo "📦 Installing composer dependencies..."
 composer install --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1
 
-# ---- 2. Install Node dependencies & build frontend ----
-echo "📦 Installing npm dependencies..."
-npm ci --no-audit --no-fund 2>&1
-
-echo "🔨 Building frontend assets..."
-npm run build 2>&1
+# ---- 2. Frontend assets ----
+# Build locally before push. Hostinger has no Node.js.
+echo "⏭️ Skipping npm (build locally before push)"
 
 # ---- 3. Environment setup ----
 echo "⚙️ Setting up environment..."
