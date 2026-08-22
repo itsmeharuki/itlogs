@@ -33,7 +33,6 @@ export default function Register({ passwordRules }: Props) {
                                     id="email"
                                     type="email"
                                     required
-                                    autoFocus
                                     tabIndex={1}
                                     autoComplete="email"
                                     name="email"

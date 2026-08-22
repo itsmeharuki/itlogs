@@ -243,7 +243,7 @@ export default function Welcome() {
             <Head title="itLogs - Egg Traceability" />
 
             {/* Zoomed out ~7% so more of the page fits on screen */}
-            <div className="[zoom:0.97]">
+            <div className="[zoom:0.85] sm:[zoom:0.92] lg:[zoom:1]">
 
             {/* ============ HERO ============ */}
             <section className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center pt-16 pb-14 text-center sm:min-h-0 sm:justify-start sm:pt-[calc(5rem-4vh)] sm:pb-16">
