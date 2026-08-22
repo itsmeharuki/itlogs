@@ -79,8 +79,6 @@ export function ChatBot({ open, onOpenChange }: Props) {
         }
     }, [open]);
 
-
-
     const sendMessage = async (text: string) => {
         if (!text.trim() || state === 'loading') {
             return;

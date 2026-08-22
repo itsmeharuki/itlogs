@@ -91,7 +91,8 @@ export default function RetailIndex({
                                 type="button"
                                 onClick={() => setShelfTab(tab.value)}
                                 className={`min-h-[44px] cursor-pointer rounded-xl px-3 text-sm font-semibold transition-colors ${
-                                    (filters.shelf_status ?? 'ALL') === tab.value
+                                    (filters.shelf_status ?? 'ALL') ===
+                                    tab.value
                                         ? 'bg-orange-500 text-zinc-900'
                                         : 'border border-zinc-200 bg-brand-white text-zinc-900/60 hover:bg-yellow-100/70 dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-100/60 dark:hover:bg-yellow-400/10'
                                 }`}
@@ -150,18 +151,31 @@ export default function RetailIndex({
                                                             <Package className="size-3.5 text-zinc-900" />
                                                         </span>
                                                         <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                            {batch.reference_code}
+                                                            {
+                                                                batch.reference_code
+                                                            }
                                                         </p>
-                                                        <BatchStatusBadge status={batch.status} />
+                                                        <BatchStatusBadge
+                                                            status={
+                                                                batch.status
+                                                            }
+                                                        />
                                                     </div>
                                                     <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
                                                         {batch.farm?.name} ·{' '}
                                                         {batch.egg_grade} ·{' '}
-                                                        {batch.quantity_trays} trays ·{' '}
-                                                        Expires {formatDate(batch.expiry_date)}
+                                                        {batch.quantity_trays}{' '}
+                                                        trays · Expires{' '}
+                                                        {formatDate(
+                                                            batch.expiry_date,
+                                                        )}
                                                     </p>
                                                 </div>
-                                                <FreshnessBadge daysRemaining={batch.days_remaining} />
+                                                <FreshnessBadge
+                                                    daysRemaining={
+                                                        batch.days_remaining
+                                                    }
+                                                />
                                             </li>
                                         ))
                                     )}

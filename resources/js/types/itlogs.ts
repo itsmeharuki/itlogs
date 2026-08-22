@@ -3,11 +3,7 @@ export type EggGrade = 'PEEWEE' | 'SMALL' | 'MEDIUM' | 'LARGE' | 'XL' | 'JUMBO';
 export type ShellQuality = 'GRADE_A' | 'GRADE_B';
 
 export type BatchStatus =
-    | 'CREATED'
-    | 'IN_CUSTODY'
-    | 'DELIVERED'
-    | 'REJECTED'
-    | 'RECALLED';
+    'CREATED' | 'IN_CUSTODY' | 'DELIVERED' | 'REJECTED' | 'RECALLED';
 
 export type CustodyAction = 'MINTED' | 'ACCEPTED' | 'REJECTED' | 'RECALLED';
 
@@ -94,7 +90,14 @@ export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {
     RECALLED: 'Recalled',
 };
 
-export const EGG_GRADES: EggGrade[] = ['PEEWEE', 'SMALL', 'MEDIUM', 'LARGE', 'XL', 'JUMBO'];
+export const EGG_GRADES: EggGrade[] = [
+    'PEEWEE',
+    'SMALL',
+    'MEDIUM',
+    'LARGE',
+    'XL',
+    'JUMBO',
+];
 
 export const SHELL_QUALITIES: ShellQuality[] = ['GRADE_A', 'GRADE_B'];
 

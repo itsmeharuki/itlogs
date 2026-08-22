@@ -20,7 +20,7 @@ export default function Security(props: Props) {
         <>
             <Head title="Security settings" />
 
-            <div className="mx-auto w-full max-w-2xl flex flex-col gap-8">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
                 {/* ── Page header ── */}
                 <div>
                     <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">

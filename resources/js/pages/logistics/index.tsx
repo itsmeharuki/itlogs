@@ -67,11 +67,14 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                     No batches in custody
                                 </p>
                                 <p className="mt-1 text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                    Go to Available to pick up batches from farms.
+                                    Go to Available to pick up batches from
+                                    farms.
                                 </p>
                             </div>
                             <Button
-                                onClick={() => router.get('/logistics/available')}
+                                onClick={() =>
+                                    router.get('/logistics/available')
+                                }
                                 className="mt-1 rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                             >
                                 <Egg className="size-4" />
@@ -87,7 +90,9 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                     <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                                     <Input
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
                                         placeholder="Search reference, farm..."
                                         className="rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                     />
@@ -114,18 +119,29 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                                             <Package className="size-3.5 text-zinc-900" />
                                                         </span>
                                                         <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                            {batch.reference_code}
+                                                            {
+                                                                batch.reference_code
+                                                            }
                                                         </p>
-                                                        <BatchStatusBadge status={batch.status} />
+                                                        <BatchStatusBadge
+                                                            status={
+                                                                batch.status
+                                                            }
+                                                        />
                                                     </div>
                                                     <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
-                                                        From {batch.farm?.name} ·{' '}
-                                                        {batch.egg_grade} ·{' '}
-                                                        {batch.quantity_trays} trays ·{' '}
-                                                        {batch.total_egg_count.toLocaleString()} eggs
+                                                        From {batch.farm?.name}{' '}
+                                                        · {batch.egg_grade} ·{' '}
+                                                        {batch.quantity_trays}{' '}
+                                                        trays ·{' '}
+                                                        {batch.total_egg_count.toLocaleString()}{' '}
+                                                        eggs
                                                     </p>
                                                     <p className="mt-1 text-xs text-zinc-900/40 dark:text-zinc-100/40">
-                                                        Laid {formatDate(batch.laying_date)}
+                                                        Laid{' '}
+                                                        {formatDate(
+                                                            batch.laying_date,
+                                                        )}
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center gap-2">

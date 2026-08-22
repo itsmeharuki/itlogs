@@ -3,7 +3,11 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { regions as regionsRoute, provinces as provincesRoute, cities as citiesRoute } from '@/routes/address';
+import {
+    regions as regionsRoute,
+    provinces as provincesRoute,
+    cities as citiesRoute,
+} from '@/routes/address';
 
 type GeoItem = { code: string; name: string };
 
@@ -97,36 +101,41 @@ export function usePhilippineAddress() {
             });
     }, []);
 
-    const fetchCities = useCallback((regionCode: string, provinceCode: string) => {
-        setState((prev) => ({
-            ...prev,
-            cities: [],
-            loading: { ...prev.loading, cities: true },
-        }));
+    const fetchCities = useCallback(
+        (regionCode: string, provinceCode: string) => {
+            setState((prev) => ({
+                ...prev,
+                cities: [],
+                loading: { ...prev.loading, cities: true },
+            }));
 
-        fetch(citiesRoute({ regionCode, provinceCode }).url, { headers: JSON_HEADERS })
-            .then((res) => {
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
+            fetch(citiesRoute({ regionCode, provinceCode }).url, {
+                headers: JSON_HEADERS,
+            })
+                .then((res) => {
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
 
-                return res.json();
-            })
-            .then((data: GeoItem[]) => {
-                setState((prev) => ({
-                    ...prev,
-                    cities: data,
-                    loading: { ...prev.loading, cities: false },
-                }));
-            })
-            .catch((err) => {
-                console.error('[address] Failed to load cities:', err);
-                setState((prev) => ({
-                    ...prev,
-                    loading: { ...prev.loading, cities: false },
-                }));
-            });
-    }, []);
+                    return res.json();
+                })
+                .then((data: GeoItem[]) => {
+                    setState((prev) => ({
+                        ...prev,
+                        cities: data,
+                        loading: { ...prev.loading, cities: false },
+                    }));
+                })
+                .catch((err) => {
+                    console.error('[address] Failed to load cities:', err);
+                    setState((prev) => ({
+                        ...prev,
+                        loading: { ...prev.loading, cities: false },
+                    }));
+                });
+        },
+        [],
+    );
 
     const reset = useCallback(() => {
         setState((prev) => ({

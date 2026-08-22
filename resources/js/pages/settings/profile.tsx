@@ -1,10 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import {
-    KeyRound,
-    MapPin,
-    Trash2,
-    UserRound,
-} from 'lucide-react';
+import { KeyRound, MapPin, Trash2, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
@@ -306,7 +301,9 @@ function ChangePasswordTab() {
                                 autoComplete="new-password"
                                 placeholder="Confirm password"
                             />
-                            <InputError message={errors.password_confirmation} />
+                            <InputError
+                                message={errors.password_confirmation}
+                            />
                         </div>
 
                         <div className="flex justify-end pt-2">
@@ -334,9 +331,7 @@ function DeleteAccountTab() {
         <section className="rounded-2xl border border-red-200 bg-red-50/50 p-6 dark:border-red-500/20 dark:bg-red-500/5">
             <div className="mb-5 flex items-start gap-3">
                 <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-100 dark:bg-red-500/20">
-                    <Trash2
-                        className="size-4 text-red-600 dark:text-red-400"
-                    />
+                    <Trash2 className="size-4 text-red-600 dark:text-red-400" />
                 </span>
                 <div>
                     <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">

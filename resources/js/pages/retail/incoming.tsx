@@ -70,7 +70,8 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                     No incoming deliveries
                                 </p>
                                 <p className="mt-1 text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                    Deliveries will appear here when distributors send them.
+                                    Deliveries will appear here when
+                                    distributors send them.
                                 </p>
                             </div>
                         </div>
@@ -82,7 +83,9 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                     <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                                     <Input
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
                                         placeholder="Search reference, distributor..."
                                         className="rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                     />
@@ -109,15 +112,28 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                                             <Package className="size-3.5 text-zinc-900" />
                                                         </span>
                                                         <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                            {batch.reference_code}
+                                                            {
+                                                                batch.reference_code
+                                                            }
                                                         </p>
-                                                        <BatchStatusBadge status={batch.status} />
+                                                        <BatchStatusBadge
+                                                            status={
+                                                                batch.status
+                                                            }
+                                                        />
                                                     </div>
                                                     <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
-                                                        From {batch.current_owner?.name} ·{' '}
-                                                        {batch.egg_grade} ·{' '}
-                                                        {batch.quantity_trays} trays ·{' '}
-                                                        Expires {formatDate(batch.expiry_date)}
+                                                        From{' '}
+                                                        {
+                                                            batch.current_owner
+                                                                ?.name
+                                                        }{' '}
+                                                        · {batch.egg_grade} ·{' '}
+                                                        {batch.quantity_trays}{' '}
+                                                        trays · Expires{' '}
+                                                        {formatDate(
+                                                            batch.expiry_date,
+                                                        )}
                                                     </p>
                                                 </div>
                                                 <Button
@@ -125,9 +141,12 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                                     className="min-h-[44px] rounded-xl font-sans font-semibold tracking-normal sm:min-h-[36px]"
                                                     onClick={() =>
                                                         router.post(
-                                                            receive(batch.id).url,
+                                                            receive(batch.id)
+                                                                .url,
                                                             {},
-                                                            { preserveScroll: true },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
                                                         )
                                                     }
                                                 >

@@ -293,13 +293,13 @@ export function CompleteProfileModal({ roles, user }: Props) {
     // Derive selected codes: manual override takes priority, otherwise auto-select from user data
     const autoRegionCode =
         user.region && regions.length > 0
-            ? regions.find((r) => r.name === user.region)?.code ?? ''
+            ? (regions.find((r) => r.name === user.region)?.code ?? '')
             : '';
     const selectedRegionCode = manualRegionCode || autoRegionCode;
 
     const autoProvinceCode =
         user.province && provinces.length > 0
-            ? provinces.find((p) => p.name === user.province)?.code ?? ''
+            ? (provinces.find((p) => p.name === user.province)?.code ?? '')
             : '';
     const selectedProvinceCode = manualProvinceCode || autoProvinceCode;
 
@@ -311,10 +311,19 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     // Auto-fetch provinces when region is determined and provinces haven't loaded yet
     useEffect(() => {
-        if (selectedRegionCode && provinces.length === 0 && !loading.provinces) {
+        if (
+            selectedRegionCode &&
+            provinces.length === 0 &&
+            !loading.provinces
+        ) {
             fetchProvinces(selectedRegionCode);
         }
-    }, [selectedRegionCode, provinces.length, loading.provinces, fetchProvinces]);
+    }, [
+        selectedRegionCode,
+        provinces.length,
+        loading.provinces,
+        fetchProvinces,
+    ]);
 
     // Auto-fetch cities when province is determined and cities haven't loaded yet
     useEffect(() => {
