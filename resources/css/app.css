@@ -318,6 +318,20 @@
     }
 }
 
+/*
+ * FLUID MOBILE SCALE - scales content from 82% to 100% based on
+ * viewport width. Uses scale() + transform-origin so it works
+ * consistently across all mobile browsers and screen sizes.
+ *  - 320px → 0.82 (small mobile)
+ *  - 375px → 0.85 (standard mobile)
+ *  - 480px → 0.91 (large mobile)
+ *  - 640px → 1.0  (sm breakpoint / tablet+)
+ */
+@utility page-scale {
+    transform: scale(clamp(0.82, calc(0.18 * (100vw - 320px) / 320 + 0.82), 1));
+    transform-origin: top center;
+}
+
 /* QR code print-only: hidden on screen */
 .print-only-qr {
     display: none;

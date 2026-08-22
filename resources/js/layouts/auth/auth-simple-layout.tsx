@@ -19,7 +19,6 @@ export default function AuthSimpleLayout({
             <div
                 className={cn(
                     wide ? 'w-full max-w-xl' : 'w-full max-w-sm',
-                    'md:[zoom:0.94]',
                 )}
             >
                 <div className="flex flex-col gap-8">
