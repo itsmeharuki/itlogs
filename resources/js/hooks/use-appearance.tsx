@@ -9,7 +9,6 @@ export type UseAppearanceReturn = {
     readonly updateAppearance: (mode: Appearance) => void;
 };
 
-const listeners = new Set<() => void>();
 let currentAppearance: Appearance = 'light';
 
 export function initializeTheme(): void {

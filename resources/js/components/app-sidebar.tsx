@@ -36,12 +36,12 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { useInitials } from '@/hooks/use-initials';
-import { useVerify } from '@/contexts/verify-context';
 import { useChat } from '@/contexts/chat-context';
+import { useVerify } from '@/contexts/verify-context';
+import { useInitials } from '@/hooks/use-initials';
+import { userAvatarUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
-import { userAvatarUrl } from '@/lib/utils';
 import type { NavItem, UserRole } from '@/types';
 
 const SETTINGS_CHILDREN: NavItem[] = [

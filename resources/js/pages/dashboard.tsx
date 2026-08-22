@@ -3,7 +3,6 @@ import {
     AlertTriangle,
     ArrowRight,
     Boxes,
-    ClipboardList,
     Egg,
     PackageCheck,
     RotateCcw,
@@ -11,8 +10,8 @@ import {
     Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { CompleteProfileModal } from '@/components/complete-profile-modal';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
+import { CompleteProfileModal } from '@/components/complete-profile-modal';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/utils';
 import { dashboard } from '@/routes';

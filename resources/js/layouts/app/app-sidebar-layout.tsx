@@ -8,7 +8,7 @@ import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({
     children,
-    breadcrumbs = [],
+    breadcrumbs: _breadcrumbs = [],
 }: AppLayoutProps) {
     const { open, setOpen } = useChat();
 

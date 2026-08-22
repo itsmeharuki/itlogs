@@ -122,7 +122,10 @@ function ScrollDropdown({
     useEffect(() => {
         if (!open) return;
         const handler = (e: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(e.target as Node)
+            ) {
                 setOpen(false);
             }
         };
@@ -158,18 +161,22 @@ function ScrollDropdown({
                     disabled={disabled || loading}
                     onClick={() => setOpen((o) => !o)}
                     className={cn(
-                        'flex h-9 w-full items-center rounded-xl border px-3 pr-8 text-left text-sm font-medium outline-none transition-colors',
+                        'flex h-9 w-full items-center rounded-xl border px-3 pr-8 text-left text-sm font-medium transition-colors outline-none',
                         'border-zinc-200 bg-brand-white text-zinc-900',
                         'focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20',
-                        'disabled:border-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed',
+                        'disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-400',
                         open && 'border-orange-400 ring-2 ring-orange-500/20',
                         'dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500',
                     )}
                 >
-                    <span className={cn(
-                        'truncate',
-                        !selectedName && !loading && 'text-zinc-900/40 dark:text-zinc-100/40',
-                    )}>
+                    <span
+                        className={cn(
+                            'truncate',
+                            !selectedName &&
+                                !loading &&
+                                'text-zinc-900/40 dark:text-zinc-100/40',
+                        )}
+                    >
                         {loading ? 'Loading...' : selectedName || placeholder}
                     </span>
                 </button>
@@ -177,7 +184,7 @@ function ScrollDropdown({
                 {/* Chevron */}
                 <svg
                     className={cn(
-                        'pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400 transition-transform',
+                        'pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-zinc-400 transition-transform',
                         open && 'rotate-180',
                     )}
                     fill="none"
@@ -185,7 +192,11 @@ function ScrollDropdown({
                     stroke="currentColor"
                     strokeWidth={2}
                 >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 9l-7 7-7-7"
+                    />
                 </svg>
 
                 {/* Dropdown list */}
@@ -193,7 +204,9 @@ function ScrollDropdown({
                     <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-100/25 dark:bg-zinc-800">
                         <div className="max-h-48 overflow-y-auto overscroll-contain">
                             {items.length === 0 ? (
-                                <div className="px-3 py-2 text-sm text-zinc-400">No items</div>
+                                <div className="px-3 py-2 text-sm text-zinc-400">
+                                    No items
+                                </div>
                             ) : (
                                 items.map((item) => (
                                     <button
@@ -210,7 +223,9 @@ function ScrollDropdown({
                                                 : 'text-zinc-900 hover:bg-zinc-50 dark:text-zinc-100 dark:hover:bg-zinc-700/50',
                                         )}
                                     >
-                                        <span className="truncate">{item.name}</span>
+                                        <span className="truncate">
+                                            {item.name}
+                                        </span>
                                     </button>
                                 ))
                             )}
@@ -238,8 +253,8 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
                         i < step
                             ? 'w-6 bg-orange-500'
                             : i === step
-                                ? 'w-4 bg-yellow-400'
-                                : 'w-4 bg-zinc-200 dark:bg-zinc-600',
+                              ? 'w-4 bg-yellow-400'
+                              : 'w-4 bg-zinc-200 dark:bg-zinc-600',
                     )}
                 />
             ))}
@@ -258,21 +273,17 @@ export function CompleteProfileModal({ roles, user }: Props) {
     const businessLabel = role ? BUSINESS_LABELS[role] : 'Business name';
     const currentStep = role ? 1 : 0;
 
-    const {
-        regions,
-        provinces,
-        cities,
-        loading,
-        fetchProvinces,
-        fetchCities,
-    } = usePhilippineAddress();
+    const { regions, provinces, cities, loading, fetchProvinces, fetchCities } =
+        usePhilippineAddress();
 
     // If name looks like an email (e.g. from OAuth fallback), don't show it
     const displayName = user.name && !EMAIL_RE.test(user.name) ? user.name : '';
 
     // Find names for hidden fields
-    const selectedRegionName = regions.find((r) => r.code === selectedRegionCode)?.name ?? '';
-    const selectedProvinceName = provinces.find((p) => p.code === selectedProvinceCode)?.name ?? '';
+    const selectedRegionName =
+        regions.find((r) => r.code === selectedRegionCode)?.name ?? '';
+    const selectedProvinceName =
+        provinces.find((p) => p.code === selectedProvinceCode)?.name ?? '';
 
     // Pre-select from existing user data once regions load
     useEffect(() => {
@@ -291,7 +302,13 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     // Pre-select province once provinces load
     useEffect(() => {
-        if (!initialized || !user.province || provinces.length === 0 || selectedProvinceCode) return;
+        if (
+            !initialized ||
+            !user.province ||
+            provinces.length === 0 ||
+            selectedProvinceCode
+        )
+            return;
 
         const province = provinces.find((p) => p.name === user.province);
         if (province) {
@@ -300,7 +317,14 @@ export function CompleteProfileModal({ roles, user }: Props) {
                 fetchCities(selectedRegionCode, province.code);
             }
         }
-    }, [initialized, user.province, provinces, selectedRegionCode, selectedProvinceCode, fetchCities]);
+    }, [
+        initialized,
+        user.province,
+        provinces,
+        selectedRegionCode,
+        selectedProvinceCode,
+        fetchCities,
+    ]);
 
     const handleRegionChange = (code: string) => {
         setSelectedRegionCode(code);
@@ -319,12 +343,19 @@ export function CompleteProfileModal({ roles, user }: Props) {
         <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
             <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
-                <span aria-hidden className="block h-1.5 shrink-0 rounded-t-2xl bg-orange-500 dark:bg-yellow-400" />
+                <span
+                    aria-hidden
+                    className="block h-1.5 shrink-0 rounded-t-2xl bg-orange-500 dark:bg-yellow-400"
+                />
 
                 {/* Header */}
                 <div className="flex items-start gap-3 px-6 pt-5 pb-4 sm:px-8">
                     <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400/80">
-                        <img src="/images/Itlogs.png" alt="" className="size-7" />
+                        <img
+                            src="/images/Itlogs.png"
+                            alt=""
+                            className="size-7"
+                        />
                     </span>
                     <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-3">
@@ -350,49 +381,71 @@ export function CompleteProfileModal({ roles, user }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <input type="hidden" name="role" value={role} />
-                            <input type="hidden" name="region" value={selectedRegionName} />
-                            <input type="hidden" name="province" value={selectedProvinceName} />
-                            <input type="hidden" name="city" value={selectedCity} />
+                            <input
+                                type="hidden"
+                                name="region"
+                                value={selectedRegionName}
+                            />
+                            <input
+                                type="hidden"
+                                name="province"
+                                value={selectedProvinceName}
+                            />
+                            <input
+                                type="hidden"
+                                name="city"
+                                value={selectedCity}
+                            />
 
                             {/* Role Selection */}
                             <div className="bg-grid-paper px-6 py-5 sm:px-8">
                                 <div className="grid gap-2 sm:grid-cols-3">
-                                    {Object.entries(roles).map(([value, label]) => {
-                                        const Icon = ROLE_ICONS[value];
-                                        const selected = role === value;
-                                        return (
-                                            <button
-                                                key={value}
-                                                type="button"
-                                                onClick={() => setRole(value)}
-                                                aria-pressed={selected}
-                                                data-test={`role-${value.toLowerCase()}`}
-                                                className={cn(
-                                                    'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
-                                                    selected
-                                                        ? 'border-yellow-400 bg-yellow-400/15 shadow-sm'
-                                                        : 'border-zinc-200 bg-brand-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-100/25 dark:bg-zinc-800 dark:hover:border-zinc-100/40',
-                                                )}
-                                            >
-                                                <span
+                                    {Object.entries(roles).map(
+                                        ([value, label]) => {
+                                            const Icon = ROLE_ICONS[value];
+                                            const selected = role === value;
+                                            return (
+                                                <button
+                                                    key={value}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setRole(value)
+                                                    }
+                                                    aria-pressed={selected}
+                                                    data-test={`role-${value.toLowerCase()}`}
                                                     className={cn(
-                                                        'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200',
-                                                        selected ? 'bg-yellow-400' : 'bg-zinc-100 dark:bg-zinc-700',
+                                                        'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none',
+                                                        selected
+                                                            ? 'border-yellow-400 bg-yellow-400/15 shadow-sm'
+                                                            : 'border-zinc-200 bg-brand-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-100/25 dark:bg-zinc-800 dark:hover:border-zinc-100/40',
                                                     )}
                                                 >
-                                                    <Icon className="size-4 text-zinc-900 dark:text-zinc-100" />
-                                                </span>
-                                                <div className="min-w-0">
-                                                    <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                        {label}
+                                                    <span
+                                                        className={cn(
+                                                            'flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200',
+                                                            selected
+                                                                ? 'bg-yellow-400'
+                                                                : 'bg-zinc-100 dark:bg-zinc-700',
+                                                        )}
+                                                    >
+                                                        <Icon className="size-4 text-zinc-900 dark:text-zinc-100" />
                                                     </span>
-                                                    <span className="block text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                                        {ROLE_DESCRIPTIONS[value]}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
+                                                    <div className="min-w-0">
+                                                        <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                            {label}
+                                                        </span>
+                                                        <span className="block text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                                            {
+                                                                ROLE_DESCRIPTIONS[
+                                                                    value
+                                                                ]
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                </button>
+                                            );
+                                        },
+                                    )}
                                 </div>
                                 <InputError message={errors.role} />
                             </div>
@@ -429,7 +482,11 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         name="business_name"
                                         defaultValue={user.business_name ?? ''}
                                         required
-                                        placeholder={role ? `e.g. ${businessLabel.toLowerCase()}` : 'Select a role first'}
+                                        placeholder={
+                                            role
+                                                ? `e.g. ${businessLabel.toLowerCase()}`
+                                                : 'Select a role first'
+                                        }
                                         disabled={!role}
                                         error={errors.business_name}
                                     />
@@ -451,7 +508,11 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         label="Business email"
                                         name="business_email"
                                         type="email"
-                                        defaultValue={user.business_email ?? user.email ?? ''}
+                                        defaultValue={
+                                            user.business_email ??
+                                            user.email ??
+                                            ''
+                                        }
                                         autoComplete="email"
                                         placeholder="business@example.com"
                                         optional
@@ -477,7 +538,11 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         items={provinces}
                                         value={selectedProvinceCode}
                                         onChange={handleProvinceChange}
-                                        placeholder={selectedRegionCode ? 'Select province' : 'Select region first'}
+                                        placeholder={
+                                            selectedRegionCode
+                                                ? 'Select province'
+                                                : 'Select region first'
+                                        }
                                         disabled={!selectedRegionCode}
                                         loading={loading.provinces}
                                         error={errors.province}
@@ -490,7 +555,11 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         items={cities}
                                         value={selectedCity}
                                         onChange={setSelectedCity}
-                                        placeholder={selectedProvinceCode ? 'Select city / municipality' : 'Select province first'}
+                                        placeholder={
+                                            selectedProvinceCode
+                                                ? 'Select city / municipality'
+                                                : 'Select province first'
+                                        }
                                         disabled={!selectedProvinceCode}
                                         loading={loading.cities}
                                         error={errors.city}
@@ -515,7 +584,9 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                     <div className="flex items-center gap-2 text-xs text-zinc-900/40 dark:text-zinc-100/40">
                                         <Egg className="size-3.5" />
                                         <span className="font-medium">
-                                            {role ? '1 step away' : 'Pick a role first'}
+                                            {role
+                                                ? '1 step away'
+                                                : 'Pick a role first'}
                                         </span>
                                     </div>
                                     <Button

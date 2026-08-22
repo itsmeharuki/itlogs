@@ -2,7 +2,13 @@ import { usePage } from '@inertiajs/react';
 import { Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 
@@ -37,7 +43,8 @@ const ROLE_LABELS: Record<string, string> = {
 
 export function ChatBot({ open, onOpenChange }: Props) {
     const pageProps = usePage().props as Record<string, unknown>;
-    const auth = pageProps.auth as { user?: { name?: string; role?: string } } | undefined;
+    const auth = pageProps.auth as
+        { user?: { name?: string; role?: string } } | undefined;
     const role: UserRole = (auth?.user?.role as UserRole) || 'AUDITOR';
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
@@ -173,7 +180,9 @@ export function ChatBot({ open, onOpenChange }: Props) {
                             fullReply = parsed.reply.trim();
                         } else if (parsed.type === 'chunk') {
                             // Trim leading whitespace only if we haven't started yet
-                            const chunk = fullReply ? parsed.content : parsed.content.replace(/^\s+/, '');
+                            const chunk = fullReply
+                                ? parsed.content
+                                : parsed.content.replace(/^\s+/, '');
                             fullReply += chunk;
                         }
 
@@ -189,7 +198,8 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 addOrUpdateBubble('Naku, walang response. 😅 Subukan mo ulit!');
             }
         } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : 'Unknown error';
+            const errorMsg =
+                err instanceof Error ? err.message : 'Unknown error';
             console.error('Chat error:', errorMsg);
             setMessages((prev) => [
                 ...prev,
@@ -225,11 +235,16 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 <DialogHeader className="border-b-2 border-zinc-900 px-5 py-3.5 text-left dark:border-zinc-100/25">
                     <div className="flex items-center gap-3">
                         <span className="flex size-14 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
-                            <img src="/images/Itlogs.png" alt="ItLogs" className="size-10" />
+                            <img
+                                src="/images/Itlogs.png"
+                                alt="ItLogs"
+                                className="size-10"
+                            />
                         </span>
                         <div className="min-w-0 flex-1">
                             <DialogTitle className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                Talk with <span className="uppercase">ItLogs</span>
+                                Talk with{' '}
+                                <span className="uppercase">ItLogs</span>
                             </DialogTitle>
                             <DialogDescription className="font-sans text-sm font-semibold text-zinc-900/60 dark:text-zinc-100/60">
                                 Your personal assistant
@@ -239,16 +254,19 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 </DialogHeader>
 
                 {/* Messages */}
-                <div className="min-h-0 flex-1 overflow-y-auto bg-grid-paper px-5 py-4" style={{ minHeight: '280px', maxHeight: '380px' }}>
+                <div
+                    className="min-h-0 flex-1 overflow-y-auto bg-grid-paper px-5 py-4"
+                    style={{ minHeight: '280px', maxHeight: '380px' }}
+                >
                     <div className="flex flex-col gap-3">
                         {messages.map((msg) => (
                             <ChatBubble key={msg.id} message={msg} />
                         ))}
                         {state === 'loading' && (
                             <div className="flex items-center gap-1.5 pl-9">
-                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_infinite] dark:bg-zinc-500" />
-                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_0.15s_infinite] dark:bg-zinc-500" />
-                                <span className="size-1.5 rounded-full bg-zinc-400 animate-[typing-bounce_1.2s_ease-in-out_0.3s_infinite] dark:bg-zinc-500" />
+                                <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
+                                <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_0.15s_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
+                                <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_0.3s_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
                             </div>
                         )}
                         <div ref={messagesEndRef} />
@@ -258,22 +276,27 @@ export function ChatBot({ open, onOpenChange }: Props) {
                 {/* Quick Actions */}
                 <div className="border-t border-zinc-100 bg-brand-white px-5 py-2.5 dark:border-zinc-100/25 dark:bg-zinc-800">
                     <div className="flex flex-wrap gap-1.5">
-                        {(QUICK_ACTIONS[role] || QUICK_ACTIONS['AUDITOR']).map((action) => (
-                            <button
-                                key={action}
-                                type="button"
-                                onClick={() => sendMessage(action)}
-                                disabled={state === 'loading'}
-                                className="rounded-lg border border-zinc-200 bg-brand-white px-2.5 py-1 text-xs font-semibold text-zinc-900/70 transition-colors hover:bg-yellow-100 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100/70 dark:hover:bg-yellow-400/20"
-                            >
-                                {action}
-                            </button>
-                        ))}
+                        {(QUICK_ACTIONS[role] || QUICK_ACTIONS['AUDITOR']).map(
+                            (action) => (
+                                <button
+                                    key={action}
+                                    type="button"
+                                    onClick={() => sendMessage(action)}
+                                    disabled={state === 'loading'}
+                                    className="rounded-lg border border-zinc-200 bg-brand-white px-2.5 py-1 text-xs font-semibold text-zinc-900/70 transition-colors hover:bg-yellow-100 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100/70 dark:hover:bg-yellow-400/20"
+                                >
+                                    {action}
+                                </button>
+                            ),
+                        )}
                     </div>
                 </div>
 
                 {/* Input */}
-                <form onSubmit={handleSubmit} className="border-t-2 border-zinc-900 bg-brand-white px-5 py-3 dark:border-zinc-100/25 dark:bg-zinc-800">
+                <form
+                    onSubmit={handleSubmit}
+                    className="border-t-2 border-zinc-900 bg-brand-white px-5 py-3 dark:border-zinc-100/25 dark:bg-zinc-800"
+                >
                     <div className="flex items-center gap-2">
                         <input
                             ref={inputRef}
@@ -283,9 +306,14 @@ export function ChatBot({ open, onOpenChange }: Props) {
                             onKeyDown={handleKeyDown}
                             placeholder="Ask me anything..."
                             disabled={state === 'loading'}
-                            className="flex-1 rounded-xl border border-zinc-200 bg-brand-white px-4 py-2.5 text-sm font-medium text-zinc-900 placeholder:text-zinc-900/40 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
+                            className="flex-1 rounded-xl border border-zinc-200 bg-brand-white px-4 py-2.5 text-sm font-medium text-zinc-900 placeholder:text-zinc-900/40 focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                         />
-                        <Button type="submit" size="icon" disabled={!input.trim() || state === 'loading'} className="shrink-0 rounded-xl">
+                        <Button
+                            type="submit"
+                            size="icon"
+                            disabled={!input.trim() || state === 'loading'}
+                            className="shrink-0 rounded-xl"
+                        >
                             <Send className="size-4" />
                         </Button>
                     </div>
@@ -316,7 +344,12 @@ function ChatBubble({ message }: { message: ChatMessage }) {
     };
 
     return (
-        <div className={cn('flex items-start gap-2 animate-chat-slide-in', isUser && 'flex-row-reverse')}>
+        <div
+            className={cn(
+                'flex animate-chat-slide-in items-start gap-2',
+                isUser && 'flex-row-reverse',
+            )}
+        >
             {!isUser && (
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-yellow-400 dark:border-zinc-100/25">
                     <img src="/images/Itlogs.png" alt="" className="size-5" />
@@ -330,7 +363,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
                         : 'rounded-tl-none border border-zinc-200 bg-brand-white text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100',
                 )}
             >
-                <div className="whitespace-pre-wrap break-words font-sans font-medium">
+                <div className="font-sans font-medium break-words whitespace-pre-wrap">
                     {renderContent(message.content.trim())}
                 </div>
             </div>

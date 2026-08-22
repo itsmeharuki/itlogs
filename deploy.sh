@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 
 # ---- 1. Install PHP dependencies ----
 echo "📦 Installing composer dependencies..."
-composer install --no-dev --optimize-autoloader --no-interaction --no-progress --ignore-platform-req=php 2>&1
+composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts --ignore-platform-reqs 2>&1
 
 # ---- 2. Frontend assets ----
 # Build locally before push. Hostinger has no Node.js.

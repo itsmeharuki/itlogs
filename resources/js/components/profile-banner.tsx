@@ -1,11 +1,10 @@
-import { Link } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { Camera, ShieldCheck, UserRound } from 'lucide-react';
 import { useRef } from 'react';
-import { useForm } from '@inertiajs/react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
-import { useInitials } from '@/hooks/use-initials';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useInitials } from '@/hooks/use-initials';
 import { cn, toUrl, userAvatarUrl } from '@/lib/utils';
 import { edit, update } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -44,7 +43,10 @@ export function ProfileBanner({ user }: { user: User }) {
     const role = user.role ? (ROLE_LABELS[user.role] ?? user.role) : null;
 
     const pickAvatar = (file?: File) => {
-        if (!file) return;
+        if (!file) {
+            return;
+        }
+
         setData('avatar', file);
         post(update().url, { preserveScroll: true });
     };

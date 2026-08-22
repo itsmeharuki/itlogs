@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
-import { login, register } from '@/routes';
+import { register } from '@/routes';
 
 const STEPS = [
     {

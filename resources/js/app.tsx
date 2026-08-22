@@ -1,8 +1,8 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { VerifyProvider } from '@/contexts/verify-context';
 import { ChatProvider } from '@/contexts/chat-context';
+import { VerifyProvider } from '@/contexts/verify-context';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';

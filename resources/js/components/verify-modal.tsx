@@ -1,17 +1,25 @@
-import { CheckCircle2, History, QrCode, RotateCcw, ScanSearch, ShieldCheck, XCircle } from 'lucide-react';
+import { History, QrCode, RotateCcw, XCircle } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/custody-timeline';
 import { TamperBadge } from '@/components/tamper-badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { show } from '@/routes/trace';
 import type { CustodyLog, EggBatch, Verification } from '@/types';
 
 const CameraQrScanner = lazy(() =>
-    import('@/components/camera-qr-scanner').then((module) => ({ default: module.CameraQrScanner })),
+    import('@/components/camera-qr-scanner').then((module) => ({
+        default: module.CameraQrScanner,
+    })),
 );
 
 type Props = {
@@ -27,7 +35,8 @@ type VerifyResult = {
     verification: Verification;
 };
 
-const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const UUID_PATTERN =
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export function VerifyModal({ open, onOpenChange }: Props) {
     const [state, setState] = useState<VerifyState>('scan');
@@ -87,20 +96,25 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 {/* Header */}
                 <DialogHeader className="px-6 py-5 text-left">
                     <div className="flex items-center gap-3">
-                        <img src="/images/Itlogs.png" alt="ItLogs" className="size-9 shrink-0" />
+                        <img
+                            src="/images/Itlogs.png"
+                            alt="ItLogs"
+                            className="size-9 shrink-0"
+                        />
                         <div className="min-w-0 flex-1">
                             <DialogTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                 Verify a Batch
                             </DialogTitle>
                             <DialogDescription className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                Scan a tray label to check it against the ledger.
+                                Scan a tray label to check it against the
+                                ledger.
                             </DialogDescription>
                         </div>
                     </div>
                 </DialogHeader>
 
                 {/* Content */}
-                <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 px-6 py-5 dark:border-zinc-100/15 bg-dot-subtle">
+                <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-6 py-5 dark:border-zinc-100/15">
                     {state === 'scan' && (
                         <div className="mx-auto w-full max-w-xs">
                             <Suspense
@@ -110,7 +124,12 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     </div>
                                 }
                             >
-                                <CameraQrScanner ref={scannerRef} key={session} flat onScan={handleScan} />
+                                <CameraQrScanner
+                                    ref={scannerRef}
+                                    key={session}
+                                    flat
+                                    onScan={handleScan}
+                                />
                             </Suspense>
                         </div>
                     )}
@@ -137,7 +156,11 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     No matching batch found in the system.
                                 </p>
                             </div>
-                            <Button onClick={scanAnother} size="sm" className="rounded-lg font-semibold">
+                            <Button
+                                onClick={scanAnother}
+                                size="sm"
+                                className="rounded-lg font-semibold"
+                            >
                                 <RotateCcw className="size-3.5" />
                                 Try Again
                             </Button>
@@ -153,10 +176,14 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         {result.batch.reference_code}
                                     </p>
                                     <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                        {result.batch.egg_grade} · {result.batch.quantity_trays} trays · {result.batch.farm?.name}
+                                        {result.batch.egg_grade} ·{' '}
+                                        {result.batch.quantity_trays} trays ·{' '}
+                                        {result.batch.farm?.name}
                                     </p>
                                 </div>
-                                <BatchStatusBadge status={result.batch.status} />
+                                <BatchStatusBadge
+                                    status={result.batch.status}
+                                />
                             </div>
 
                             {/* Tamper check */}
@@ -177,7 +204,9 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     </span>
                                 </div>
                                 <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
-                                    <CustodyTimeline logs={result.custodyLogs} />
+                                    <CustodyTimeline
+                                        logs={result.custodyLogs}
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -188,11 +217,20 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 {state === 'result' && (
                     <div className="border-t border-zinc-200 px-6 py-3.5 dark:border-zinc-100/15">
                         <div className="flex gap-2">
-                            <Button onClick={scanAnother} size="sm" className="flex-1 rounded-lg font-semibold">
+                            <Button
+                                onClick={scanAnother}
+                                size="sm"
+                                className="flex-1 rounded-lg font-semibold"
+                            >
                                 <QrCode className="size-3.5" />
                                 Scan Another
                             </Button>
-                            <Button variant="outline" onClick={() => onOpenChange(false)} size="sm" className="flex-1 rounded-lg font-semibold">
+                            <Button
+                                variant="outline"
+                                onClick={() => onOpenChange(false)}
+                                size="sm"
+                                className="flex-1 rounded-lg font-semibold"
+                            >
                                 Done
                             </Button>
                         </div>
