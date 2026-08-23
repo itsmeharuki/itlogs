@@ -239,24 +239,7 @@ export default function ChatPage() {
         <>
             <Head title="ItLogs Assistant" />
 
-            <div className="flex min-h-dvh flex-col bg-brand-white md:hidden">
-                {/* ── Header ── */}
-                <div className="flex shrink-0 items-center gap-3 border-b-2 border-zinc-900 bg-brand-white px-4 py-3 dark:border-zinc-100/25 dark:bg-zinc-800">
-                    <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
-                        <img
-                            src="/images/Itlogs.png"
-                            alt="ItLogs"
-                            className="size-7"
-                        />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                        <p className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                            It<span className="text-orange-600">Logs</span>{' '}
-                            Assistant
-                        </p>
-                    </div>
-                </div>
-
+            <div className="flex h-full flex-col bg-brand-white md:hidden">
                 {/* ── Messages ── */}
                 <div className="min-h-0 flex-1 overflow-y-auto bg-grid-paper px-4 py-4">
                     <div className="flex flex-col gap-3">
