@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -61,6 +61,13 @@ export default function ChatPage() {
     useEffect(() => {
         scrollToBottom();
     }, [messages, scrollToBottom]);
+
+    // Block desktop access — redirect to dashboard
+    useEffect(() => {
+        if (window.innerWidth >= 768) {
+            router.visit('/dashboard', { replace: true });
+        }
+    }, []);
 
     useEffect(() => {
         setTimeout(() => inputRef.current?.focus(), 300);
@@ -232,7 +239,7 @@ export default function ChatPage() {
         <>
             <Head title="ItLogs Assistant" />
 
-            <div className="flex h-dvh flex-col bg-brand-white md:hidden">
+            <div className="flex min-h-dvh flex-col bg-brand-white md:hidden">
                 {/* ── Header ── */}
                 <div className="flex shrink-0 items-center gap-3 border-b-2 border-zinc-900 bg-brand-white px-4 py-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                     <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
@@ -246,9 +253,6 @@ export default function ChatPage() {
                         <p className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
                             It<span className="text-orange-600">Logs</span>{' '}
                             Assistant
-                        </p>
-                        <p className="text-[11px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                            Your personal assistant
                         </p>
                     </div>
                 </div>
@@ -317,12 +321,8 @@ export default function ChatPage() {
                 </form>
             </div>
 
-            {/* Desktop: redirect or show minimal message */}
-            <div className="hidden items-center justify-center md:flex">
-                <p className="text-sm text-zinc-900/50">
-                    Open the chat assistant from the sidebar on desktop.
-                </p>
-            </div>
+            {/* Desktop: hidden — user gets redirected above */}
+            <div className="hidden md:block" />
         </>
     );
 }
