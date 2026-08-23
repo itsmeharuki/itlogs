@@ -312,7 +312,7 @@ export default function Welcome() {
                                 <Button
                                     asChild
                                     size="lg"
-                                    className="h-10 min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
+                                    className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
                                 >
                                     <Link
                                         href={
@@ -336,7 +336,7 @@ export default function Welcome() {
                                         size="lg"
                                         variant="outline"
                                         onClick={openVerify}
-                                        className="h-10 min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
+                                        className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
                                     >
                                         <ScanSearch className="size-4 sm:size-5 stroke-[2.5]" />
                                         Scan

@@ -158,7 +158,7 @@ export default function MarketingLayout({
                         <Button
                             asChild
                             size="sm"
-                            className="min-h-[36px] rounded-lg border-transparent px-3.5 shadow-cartoon-sm"
+                            className="min-h-[36px] rounded-lg border-transparent px-5 shadow-cartoon-sm"
                         >
                             <Link href={authHref}>{authLabel}</Link>
                         </Button>
