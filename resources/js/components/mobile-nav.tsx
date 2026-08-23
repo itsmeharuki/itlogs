@@ -105,8 +105,8 @@ export function MobileNav() {
                         onClick={openVerify}
                         className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
                     >
-                        <span className="flex size-8 items-center justify-center rounded-lg">
-                            <ScanSearch className="size-5 stroke-[2.5] text-zinc-900/45 group-hover:text-zinc-900 dark:text-zinc-100/45 dark:group-hover:text-zinc-100" />
+                        <span className="flex size-11 -mt-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
+                            <ScanSearch className="size-6" />
                         </span>
                         <span className="text-[11px] font-semibold">
                             Verify
