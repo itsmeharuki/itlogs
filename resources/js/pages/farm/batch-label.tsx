@@ -28,39 +28,28 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
         <>
             <Head title={`Label ${batch.reference_code}`} />
 
-            {/* Top bar */}
-            <div className="mb-4 flex items-center justify-between print:hidden">
+            {/* Top bar — desktop only */}
+            <div className="mb-4 hidden items-center justify-between print:hidden sm:flex">
+                <Button
+                    variant="secondary"
+                    onClick={() => window.print()}
+                    className="rounded-xl font-sans font-semibold tracking-normal"
+                >
+                    <Printer className="size-4" />
+                    Print
+                </Button>
                 <Button
                     variant="outline"
-                    size="icon"
-                    onClick={() => router.visit(batchesIndex())}
-                    className="rounded-xl border-zinc-200 shadow-none hover:bg-orange-50 dark:border-white/10 dark:hover:bg-orange-500/10"
+                    onClick={copyTraceUrl}
+                    className="rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
                 >
-                    <ArrowLeft className="size-5" />
+                    {copied ? (
+                        <CheckCircle2 className="size-4" />
+                    ) : (
+                        <Copy className="size-4" />
+                    )}
+                    {copied ? 'Copied' : 'Copy Link'}
                 </Button>
-
-                <div className="hidden gap-2 sm:flex">
-                    <Button
-                        variant="secondary"
-                        onClick={() => window.print()}
-                        className="rounded-xl font-sans font-semibold tracking-normal"
-                    >
-                        <Printer className="size-4" />
-                        Print
-                    </Button>
-                    <Button
-                        variant="outline"
-                        onClick={copyTraceUrl}
-                        className="rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
-                    >
-                        {copied ? (
-                            <CheckCircle2 className="size-4" />
-                        ) : (
-                            <Copy className="size-4" />
-                        )}
-                        {copied ? 'Copied' : 'Copy Link'}
-                    </Button>
-                </div>
             </div>
 
             {/* Header */}
@@ -68,7 +57,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                 <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
                     Batch {batch.reference_code}
                 </h1>
-                <p className="mt-1.5 max-w-xs text-sm text-zinc-900/60 sm:mt-2 sm:max-w-2xl dark:text-zinc-100/60">
+                <p className="mt-1.5 hidden max-w-xs text-sm text-zinc-900/60 sm:mt-2 sm:block sm:max-w-2xl dark:text-zinc-100/60">
                     Print this label and attach it to the tray. Distributors and
                     retailers scan the QR to take custody; customers scan it to
                     see the full history.

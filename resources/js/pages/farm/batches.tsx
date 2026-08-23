@@ -362,6 +362,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                             My Batches
                         </h1>
+                        <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
+                            Every batch you record gets a QR label that tracks it from farm to shelf.
+                        </p>
                         <div className="mt-2 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20">
                             <div className="flex items-center gap-3">
                                 <img
