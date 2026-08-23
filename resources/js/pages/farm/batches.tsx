@@ -101,14 +101,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
         <>
             <Head title="My Batches" />
 
-            <div className="flex flex-col gap-6 pb-24 md:pb-0 lg:gap-10">
+            <div className="flex flex-col gap-5 pb-24 md:gap-6 md:pb-0 lg:gap-10">
                 {/* ── Page header ── */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                             My Batches
                         </h1>
-                        <p className="mt-1.5 max-w-xs text-sm text-zinc-900/60 sm:max-w-none dark:text-zinc-100/60">
+                        <p className="mt-1 text-sm text-zinc-900/60 dark:text-zinc-100/60">
                             Every batch you record gets a QR label that tracks
                             it from farm to shelf.
                         </p>
@@ -123,7 +123,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 </div>
 
                 {/* ── Filters ── */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                     <div className="relative w-full sm:max-w-xs">
                         <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                         <Input
@@ -160,9 +160,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                 {/* ── Batch list ── */}
                 {batches.length === 0 ? (
-                    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/30 px-5 py-16 text-center dark:bg-yellow-400/5">
-                        <span className="flex size-14 items-center justify-center rounded-xl bg-yellow-400">
-                            <Egg className="size-7 stroke-[2.5] text-zinc-900" />
+                    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/30 px-5 py-12 text-center dark:bg-yellow-400/5">
+                        <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400">
+                            <Egg className="size-6 stroke-[2.5] text-zinc-900" />
                         </span>
                         <div>
                             <p className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -183,35 +183,33 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 ) : (
                     <>
                         {/* Mobile: stacked cards */}
-                        <div className="flex flex-col gap-3 md:hidden">
+                        <div className="flex flex-col gap-2.5 md:hidden">
                             {batches.map((batch) => (
                                 <div
                                     key={batch.id}
-                                    className="rounded-xl border border-zinc-200 bg-brand-white p-4 dark:border-zinc-100/25"
+                                    className="rounded-xl border border-zinc-200 bg-brand-white p-3.5 dark:border-zinc-100/25"
                                 >
-                                    <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-start justify-between gap-2.5">
                                         <div className="min-w-0 flex-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                                                        <Package className="size-3.5 text-zinc-900" />
-                                                    </span>
-                                                    <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                        {batch.reference_code}
-                                                    </p>
-                                                </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                                                    <Package className="size-3.5 text-zinc-900" />
+                                                </span>
+                                                <p className="font-mono text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {batch.reference_code}
+                                                </p>
                                                 <BatchStatusBadge
                                                     status={batch.status}
                                                 />
                                             </div>
-                                            <p className="mt-2 text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                            <p className="mt-2 pl-9 text-xs leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
                                                 {formatDate(batch.laying_date)}{' '}
                                                 · {batch.egg_grade} ·{' '}
                                                 {batch.quantity_trays} trays ·{' '}
                                                 {batch.total_egg_count.toLocaleString()}{' '}
                                                 eggs
                                             </p>
-                                            <p className="mt-1 text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                            <p className="mt-1 pl-9 text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
                                                 {batch.current_owner?.name ??
                                                     batch.farm?.name}
                                             </p>
@@ -221,7 +219,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 <button
                                                     type="button"
                                                     aria-label={`Actions for ${batch.reference_code}`}
-                                                    className="flex size-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-zinc-100 active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-800"
+                                                    className="flex size-10 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-800"
                                                 >
                                                     <EllipsisVertical className="size-5" />
                                                 </button>

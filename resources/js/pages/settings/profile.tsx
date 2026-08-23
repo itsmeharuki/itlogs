@@ -1,4 +1,4 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { KeyRound, MapPin, Trash2, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
@@ -366,6 +366,13 @@ const TAB_TITLES: Record<string, string> = {
     delete: 'Delete Account',
 };
 
+const TAB_ITEMS: { key: string; label: string; icon: React.FC<{ className?: string }> }[] = [
+    { key: 'personal', label: 'Personal', icon: UserRound },
+    { key: 'business', label: 'Business', icon: MapPin },
+    { key: 'password', label: 'Password', icon: KeyRound },
+    { key: 'delete', label: 'Delete', icon: Trash2 },
+];
+
 export default function Profile() {
     const { url } = usePage();
     const searchParams = new URLSearchParams(url.split('?')[1] ?? '');
@@ -377,15 +384,39 @@ export default function Profile() {
         <>
             <Head title={`Settings — ${title}`} />
 
-            <div className="flex flex-col gap-8 pb-24 md:pb-0 lg:gap-10">
-                {/* ── Page header (left-aligned, like My Batches) ── */}
+            <div className="flex flex-col gap-6 pb-24 md:gap-8 lg:gap-10">
+                {/* ── Page header ── */}
                 <div>
                     <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                        {title}
+                        Settings
                     </h1>
                     <p className="mt-1.5 text-sm text-zinc-900/60 dark:text-zinc-100/60">
                         Manage your account settings.
                     </p>
+                </div>
+
+                {/* ── Mobile tab bar ── */}
+                <div className="md:hidden">
+                    <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-none">
+                        {TAB_ITEMS.map((item) => {
+                            const isActive = tab === item.key;
+                            const Icon = item.icon;
+                            return (
+                                <Link
+                                    key={item.key}
+                                    href={`/settings/profile${item.key === 'personal' ? '' : `?tab=${item.key}`}`}
+                                    className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.97] ${
+                                        isActive
+                                            ? 'border-orange-500 bg-orange-500 text-zinc-900 shadow-sm'
+                                            : 'border-zinc-200 bg-brand-white text-zinc-900/60 hover:bg-zinc-50 dark:border-zinc-100/25 dark:text-zinc-100/60 dark:hover:bg-zinc-800'
+                                    }`}
+                                >
+                                    <Icon className="size-4" />
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
+                    </div>
                 </div>
 
                 {/* ── Content ── */}
