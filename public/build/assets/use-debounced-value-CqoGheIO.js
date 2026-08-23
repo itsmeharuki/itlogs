@@ -1,0 +1,1 @@
+import{i as e,o as t,r as n}from"./createLucideIcon-4RcDJzo1.js";var r=n(),i=t(e(),1);function a(e,t){let n=(0,r.c)(4),a=t===void 0?400:t,[o,s]=(0,i.useState)(e),c,l;return n[0]!==a||n[1]!==e?(c=()=>{let t=window.setTimeout(()=>s(e),a);return()=>window.clearTimeout(t)},l=[e,a],n[0]=a,n[1]=e,n[2]=c,n[3]=l):(c=n[2],l=n[3]),(0,i.useEffect)(c,l),o}export{a as t};
