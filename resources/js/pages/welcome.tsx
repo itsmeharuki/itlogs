@@ -294,7 +294,7 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={200}>
-                            <p className="mt-[1.55rem] max-w-xl px-4 font-sans text-lg leading-relaxed font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:max-w-4xl sm:px-0 sm:text-2xl sm:leading-relaxed dark:text-zinc-100/70">
+                            <p className="mt-[1.55rem] max-w-xl px-4 font-sans text-2xl leading-[1.66] font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:max-w-4xl sm:px-0 sm:text-3xl sm:leading-relaxed dark:text-zinc-100/70">
                                 Scan any egg tray to trace its{' '}
                                 <strong className="font-bold text-orange-600">
                                     full journey
@@ -308,10 +308,11 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={300}>
-                            <div className="mt-[2.32rem] flex items-center justify-center gap-3 sm:mt-9">
+                            <div className="mt-[2.32rem] flex items-center justify-center gap-2.5 sm:mt-9 sm:gap-3">
                                 <Button
                                     asChild
                                     size="lg"
+                                    className="h-10 min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
                                 >
                                     <Link
                                         href={
@@ -321,13 +322,13 @@ export default function Welcome() {
                                         {auth.user
                                             ? 'Open Dashboard'
                                             : 'Get Started'}
-                                        <ArrowRight className="size-5 stroke-[2.5]" />
+                                        <ArrowRight className="size-4 sm:size-5 stroke-[2.5]" />
                                     </Link>
                                 </Button>
-                                <div className="relative w-full sm:w-auto">
+                                <div className="relative sm:w-auto">
                                     {/* Pixel arrow hugging the bottom-right edge, pointing
                                 up-left at the Scan button - like a cursor about to click */}
-                                    <div className="pointer-events-none absolute -right-3 -bottom-3 rotate-[135deg] sm:-right-4 sm:-bottom-4">
+                                    <div className="pointer-events-none absolute -right-3 -bottom-3 rotate-[135deg] sm:-right-4 sm:-bottom-4 hidden sm:block">
                                         <PixelArrow className="size-8 animate-cursor-nudge drop-shadow-[2px_2px_0_rgba(24,24,27,0.9)] sm:size-9 dark:drop-shadow-[2px_2px_0_rgba(231,231,233,0.9)]" />
                                     </div>
                                     <Button
@@ -335,8 +336,9 @@ export default function Welcome() {
                                         size="lg"
                                         variant="outline"
                                         onClick={openVerify}
+                                        className="h-10 min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
                                     >
-                                        <ScanSearch className="size-5 stroke-[2.5]" />
+                                        <ScanSearch className="size-4 sm:size-5 stroke-[2.5]" />
                                         Scan
                                     </Button>
                                 </div>
