@@ -347,7 +347,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 {/* ═══════════════════════════════════════════════════════════
                     MOBILE LAYOUT — 6-Zone Structure (< 768px)
                 ═══════════════════════════════════════════════════════════ */}
-                <div className="flex flex-col gap-4 md:hidden">
+                <div className="flex flex-col gap-3.5 md:hidden">
                     {/* ── Zone 2: Hero Title & Banner Card ── */}
                     <div className="mt-1">
                         <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
@@ -388,12 +388,20 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 New Batch
                             </span>
                         </button>
+                        <div className="flex shrink-0 flex-col items-center gap-1.5">
+                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-zinc-100 bg-white shadow-sm shadow-black/[0.04]">
+                                <Search className="size-5 text-zinc-900/40" />
+                            </span>
+                            <span className="text-[11px] font-semibold text-zinc-900/60">
+                                Search
+                            </span>
+                        </div>
                     </div>
 
                     {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
                     <div className="grid grid-cols-2 gap-3">
                         {/* Batch count */}
-                        <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                             <div className="flex items-center gap-2">
                                 <span className="flex size-8 items-center justify-center rounded-xl bg-yellow-400/70">
                                     <Egg className="size-4 text-zinc-900" />
@@ -410,7 +418,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </div>
 
                         {/* Status filter pills */}
-                        <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                             <p className="mb-2 text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
                                 Status
                             </p>
@@ -495,7 +503,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 status={batch.status}
                                             />
                                         </div>
-                                        <p className="mt-1.5 truncate pl-10 text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                        <p className="mt-1 truncate pl-10 text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
                                             {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
                                         </p>
                                     </div>
