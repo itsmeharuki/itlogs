@@ -294,7 +294,7 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={200}>
-                            <p className="mt-[1.55rem] max-w-4xl font-sans text-2xl leading-[1.66] font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:text-3xl sm:leading-relaxed dark:text-zinc-100/70">
+                            <p className="mt-[1.55rem] max-w-xl px-4 font-sans text-lg leading-relaxed font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:max-w-4xl sm:px-0 sm:text-2xl sm:leading-relaxed dark:text-zinc-100/70">
                                 Scan any egg tray to trace its{' '}
                                 <strong className="font-bold text-orange-600">
                                     full journey
@@ -308,11 +308,10 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={300}>
-                            <div className="mt-[2.32rem] flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row">
+                            <div className="mt-[2.32rem] flex items-center justify-center gap-3 sm:mt-9">
                                 <Button
                                     asChild
                                     size="lg"
-                                    className="w-full sm:w-auto"
                                 >
                                     <Link
                                         href={
@@ -336,7 +335,6 @@ export default function Welcome() {
                                         size="lg"
                                         variant="outline"
                                         onClick={openVerify}
-                                        className="w-full sm:w-auto"
                                     >
                                         <ScanSearch className="size-5 stroke-[2.5]" />
                                         Scan

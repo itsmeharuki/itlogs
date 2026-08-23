@@ -97,7 +97,7 @@ export default function MarketingLayout({
                     'dark:bg-transparent dark:backdrop-blur-lg',
                 )}
             >
-                <div className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4">
+                <div className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 pt-1">
                     <Link
                         href={home()}
                         className="group flex min-w-0 items-center gap-2.5"
