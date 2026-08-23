@@ -343,6 +343,11 @@
 html {
     font-size: clamp(11.52px, calc(7.04px + 1.4vw), 16px);
     overflow-x: clip;
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+    display: none;
 }
 
 body {
