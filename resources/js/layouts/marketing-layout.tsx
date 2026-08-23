@@ -296,7 +296,7 @@ export default function MarketingLayout({
             </footer>
 
             {/* Spacer so the fixed bottom nav never covers content */}
-            <div aria-hidden="true" className="h-24 md:hidden" />
+            <div aria-hidden="true" className="h-[80px] md:hidden" />
         </div>
     );
 }
