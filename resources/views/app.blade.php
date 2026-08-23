@@ -20,6 +20,14 @@
                 height: 0 !important;
             }
         </style>
+        <script>
+            /* Prevent scrollbar flash: lock scroll during initial render,
+               unlock once fonts + layout have settled. */
+            document.documentElement.style.overflow = 'hidden clip';
+            window.addEventListener('load', function() {
+                document.documentElement.style.overflow = '';
+            });
+        </script>
 
         <link rel="icon" href="/images/Itlogs.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/Itlogs.png">
