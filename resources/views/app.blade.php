@@ -9,12 +9,15 @@
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
-            html {
+            html, body {
                 background-color: oklch(1 0 0);
                 overflow-x: clip;
+                scrollbar-width: none;
             }
-            body {
-                overflow-x: clip;
+            html::-webkit-scrollbar, body::-webkit-scrollbar {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
             }
         </style>
 
