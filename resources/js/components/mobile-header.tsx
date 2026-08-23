@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { LogOut, Settings, UserRound } from 'lucide-react';
+import { LogOut, Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -15,8 +15,7 @@ import { logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 
 export function MobileHeader() {
-    const { auth } = usePage().props as { auth: { user?: { name?: string; email?: string; avatar?: string } | null } };
-    const user = auth?.user;
+    const { auth } = usePage().props;
     const getInitials = useInitials();
 
     const handleLogout = () => {
@@ -39,7 +38,7 @@ export function MobileHeader() {
             </div>
 
             {/* Right: Profile Avatar */}
-            {user && (
+            {auth.user && (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button
@@ -48,11 +47,11 @@ export function MobileHeader() {
                         >
                             <Avatar className="size-full overflow-hidden rounded-full border-0">
                                 <AvatarImage
-                                    src={userAvatarUrl(user.avatar)}
-                                    alt={user.name ?? undefined}
+                                    src={userAvatarUrl(auth.user.avatar)}
+                                    alt={auth.user.name ?? undefined}
                                 />
                                 <AvatarFallback className="rounded-full bg-yellow-400 text-[11px] font-bold text-zinc-900">
-                                    {getInitials(user.name ?? '')}
+                                    {getInitials(auth.user.name ?? '')}
                                 </AvatarFallback>
                             </Avatar>
                         </button>
@@ -65,19 +64,19 @@ export function MobileHeader() {
                         <div className="flex items-center gap-2.5 px-2.5 py-2">
                             <Avatar className="size-8 shrink-0 overflow-hidden rounded-full border-2 border-zinc-900 dark:border-zinc-100/25">
                                 <AvatarImage
-                                    src={userAvatarUrl(user.avatar)}
-                                    alt={user.name ?? undefined}
+                                    src={userAvatarUrl(auth.user.avatar)}
+                                    alt={auth.user.name ?? undefined}
                                 />
                                 <AvatarFallback className="rounded-full bg-yellow-400 text-zinc-900">
-                                    {getInitials(user.name ?? '')}
+                                    {getInitials(auth.user.name ?? '')}
                                 </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                    {user.name}
+                                    {auth.user.name}
                                 </p>
                                 <p className="truncate text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                    {user.email}
+                                    {auth.user.email}
                                 </p>
                             </div>
                         </div>

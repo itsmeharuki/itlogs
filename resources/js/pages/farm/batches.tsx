@@ -130,7 +130,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Filters ── */}
                     <div className="flex gap-2 sm:flex-row sm:items-center sm:gap-3">
-                        <div className="relative flex-1 sm:max-w-xs">
+                        <div className="relative min-w-0 flex-[2] sm:max-w-xs">
                             <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                             <Input
                                 value={search}
@@ -148,7 +148,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             }
                         >
                             <SelectTrigger
-                                className="w-full rounded-xl border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
+                                className="w-28 shrink-0 rounded-xl border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
                                 aria-label="Filter by status"
                             >
                                 <SelectValue placeholder="All statuses" />
