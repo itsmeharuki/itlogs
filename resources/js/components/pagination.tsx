@@ -9,18 +9,13 @@ export function Pagination({ meta }: { meta: PaginationMeta }) {
     }
 
     return (
-        <div className="flex flex-col items-center justify-between gap-3 border-t-2 border-zinc-900 px-2 py-4 sm:flex-row dark:border-zinc-100/25">
-            <p className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                Showing{' '}
-                <span className="font-pixel text-base">
-                    {meta.from ?? 0}-{meta.to ?? 0}
-                </span>{' '}
-                of <span className="font-pixel text-base">{meta.total}</span>{' '}
-                results
+        <div className="flex items-center justify-between border-t border-zinc-200 px-1 py-3 sm:border-t-2 sm:border-zinc-900 sm:px-2 sm:py-4 sm:flex-row dark:border-zinc-100/25">
+            <p className="text-xs font-semibold text-zinc-900/60 sm:text-sm sm:font-semibold dark:text-zinc-100/60">
+                {meta.from ?? 0}–{meta.to ?? 0} of {meta.total}
             </p>
 
             <nav
-                className="flex flex-wrap items-center gap-2"
+                className="flex items-center gap-1.5 sm:gap-2"
                 aria-label="Pagination"
             >
                 {meta.links.map((link, index) => {
@@ -33,10 +28,10 @@ export function Pagination({ meta }: { meta: PaginationMeta }) {
                     const isNext = index === meta.links.length - 1;
 
                     const classes = cn(
-                        'flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-zinc-900 px-3 font-cartoon text-sm font-bold tracking-wide uppercase shadow-cartoon-sm transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:border-zinc-100/25',
+                        'flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg px-2.5 text-xs font-bold transition-all active:scale-95 sm:min-h-[44px] sm:min-w-[44px] sm:rounded-xl sm:border-2 sm:border-zinc-900 sm:px-3 sm:text-sm sm:font-cartoon sm:tracking-wide sm:uppercase sm:shadow-cartoon-sm sm:active:translate-x-[2px] sm:active:translate-y-[2px] sm:active:shadow-none sm:dark:border-zinc-100/25',
                         link.active
                             ? 'bg-orange-500 text-zinc-900'
-                            : 'bg-brand-white text-zinc-900 hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-yellow-400/15',
+                            : 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200 sm:bg-brand-white sm:hover:bg-yellow-100 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 sm:dark:hover:bg-yellow-400/15',
                         !link.url &&
                             'pointer-events-none opacity-40 shadow-none',
                     );

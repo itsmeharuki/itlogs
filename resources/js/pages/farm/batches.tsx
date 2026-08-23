@@ -101,36 +101,32 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
         <>
             <Head title="My Batches" />
 
-            <div className="flex flex-col gap-5 pb-24 md:gap-6 md:pb-0 lg:gap-10">
+            <div className="flex flex-col gap-4 pb-24 md:gap-6 md:pb-0 lg:gap-10">
                 {/* ── Page header ── */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                            My Batches
-                        </h1>
-                        <p className="mt-1 text-sm text-zinc-900/60 dark:text-zinc-100/60">
-                            Every batch you record gets a QR label that tracks
-                            it from farm to shelf.
-                        </p>
-                    </div>
+                <div className="flex items-center justify-between">
+                    <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl md:text-4xl dark:text-zinc-100">
+                        My Batches
+                    </h1>
                     <Button
                         onClick={() => setShowCreateModal(true)}
-                        className="w-full rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal sm:w-auto dark:border-zinc-100/25"
+                        size="sm"
+                        className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:rounded-xl sm:px-4 sm:text-sm"
                     >
-                        <PlusCircle className="size-5" />
-                        New Batch
+                        <PlusCircle className="size-4" />
+                        <span className="sm:hidden">New</span>
+                        <span className="hidden sm:inline">New Batch</span>
                     </Button>
                 </div>
 
                 {/* ── Filters ── */}
-                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-                    <div className="relative w-full sm:max-w-xs">
-                        <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
+                <div className="flex gap-2 sm:gap-3">
+                    <div className="relative flex-1 sm:max-w-xs">
+                        <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search flock, coop, health cert..."
-                            className={INPUT_CLASS}
+                            placeholder="Search..."
+                            className="h-9 rounded-lg border-zinc-200 bg-brand-white pl-8 text-xs font-semibold text-zinc-900 placeholder:text-zinc-900/30 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                             aria-label="Search batches"
                         />
                     </div>
@@ -142,10 +138,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="w-full rounded-xl border border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
+                            className="h-9 w-auto shrink-0 rounded-lg border-zinc-200 bg-brand-white px-3 text-xs font-semibold sm:w-44 sm:rounded-xl sm:text-sm dark:border-zinc-100/25 dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
-                            <SelectValue placeholder="All statuses" />
+                            <SelectValue placeholder="Filter" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="">All statuses</SelectItem>
@@ -182,44 +178,38 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
                 ) : (
                     <>
-                        {/* Mobile: stacked cards */}
-                        <div className="flex flex-col gap-2.5 md:hidden">
+                        {/* Mobile: native-style cards */}
+                        <div className="flex flex-col md:hidden">
                             {batches.map((batch) => (
-                                <div
+                                <Link
                                     key={batch.id}
-                                    className="rounded-xl border border-zinc-200 bg-brand-white p-3.5 dark:border-zinc-100/25"
+                                    href={show(batch.id)}
+                                    className="flex items-center gap-3 border-b border-zinc-100 px-1 py-3.5 transition-colors active:bg-zinc-50 dark:border-white/5 dark:active:bg-zinc-800/50"
                                 >
-                                    <div className="flex items-start justify-between gap-2.5">
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2">
-                                                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                                                    <Package className="size-3.5 text-zinc-900" />
-                                                </span>
-                                                <p className="font-mono text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
-                                                    {batch.reference_code}
-                                                </p>
-                                                <BatchStatusBadge
-                                                    status={batch.status}
-                                                />
-                                            </div>
-                                            <p className="mt-2 pl-9 text-xs leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
-                                                {formatDate(batch.laying_date)}{' '}
-                                                · {batch.egg_grade} ·{' '}
-                                                {batch.quantity_trays} trays ·{' '}
-                                                {batch.total_egg_count.toLocaleString()}{' '}
-                                                eggs
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
+                                        <Package className="size-5 stroke-[2] text-zinc-900" />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2">
+                                            <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                {batch.reference_code}
                                             </p>
-                                            <p className="mt-1 pl-9 text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
-                                                {batch.current_owner?.name ??
-                                                    batch.farm?.name}
-                                            </p>
+                                            <BatchStatusBadge
+                                                status={batch.status}
+                                            />
                                         </div>
+                                        <p className="mt-0.5 truncate text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                            {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-1">
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
                                                     aria-label={`Actions for ${batch.reference_code}`}
-                                                    className="flex size-10 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 active:scale-95 dark:text-zinc-500 dark:hover:bg-zinc-800"
+                                                    className="flex size-9 items-center justify-center rounded-lg text-zinc-400 active:scale-95 dark:text-zinc-500"
+                                                    onClick={(e) => e.preventDefault()}
                                                 >
                                                     <EllipsisVertical className="size-5" />
                                                 </button>
@@ -255,7 +245,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </div>
-                                </div>
+                                </Link>
                             ))}
                         </div>
 
@@ -346,29 +336,28 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none sm:max-w-[53rem] dark:border-zinc-100/30 dark:bg-zinc-800">
+                <DialogContent className="!flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-t-2xl border-0 bg-white p-0 shadow-none sm:rounded-2xl sm:border sm:border-zinc-300 sm:max-w-[53rem] dark:border-zinc-100/30 dark:bg-zinc-800">
                     {/* Header */}
-                    <DialogHeader className="px-6 py-5 text-left">
+                    <DialogHeader className="px-4 py-4 text-left sm:px-6 sm:py-5">
                         <div className="flex items-center gap-3">
                             <img
                                 src="/images/Itlogs.png"
                                 alt="ItLogs"
-                                className="size-9 shrink-0"
+                                className="size-8 shrink-0 sm:size-9"
                             />
                             <div className="min-w-0 flex-1">
                                 <DialogTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                     Record a Batch
                                 </DialogTitle>
                                 <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                    Create a new egg batch and generate a
-                                    tracking QR label.
+                                    Create a new egg batch and generate a tracking QR label.
                                 </p>
                             </div>
                         </div>
                     </DialogHeader>
 
                     {/* Content */}
-                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-6 py-5 dark:border-zinc-100/15">
+                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-4 py-4 sm:px-6 sm:py-5 dark:border-zinc-100/15">
                         <BatchForm
                             onSuccess={() => {
                                 setShowCreateModal(false);

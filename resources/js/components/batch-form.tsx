@@ -75,8 +75,8 @@ export function BatchForm({ onSuccess }: BatchFormProps) {
     const trayCount = Number.parseInt(data.quantity_trays, 10) || 0;
 
     return (
-        <form onSubmit={submit} className="flex flex-col gap-5">
-            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <form onSubmit={submit} className="flex flex-col gap-4 sm:gap-5">
+            <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-5">
                 <div className="grid gap-1.5">
                     <Label htmlFor="laying_date">Harvest date</Label>
                     <Input

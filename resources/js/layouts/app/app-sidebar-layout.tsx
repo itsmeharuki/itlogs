@@ -20,7 +20,7 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
             >
                 <MobileHeader />
                 {/* Bottom padding on mobile keeps content clear of the tab bar */}
-                <div className="flex-1 bg-grid-paper px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
+                <div className="flex-1 bg-grid-paper px-4 py-4 pb-24 sm:px-5 sm:py-6 lg:px-8 lg:py-8 lg:pb-8">
                     {children}
                 </div>
             </AppContent>
