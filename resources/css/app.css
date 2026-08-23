@@ -330,22 +330,22 @@
 }
 
 /*
- * FLUID MOBILE SCALE - scales content from 82% to 100% based on
- * viewport width. Uses scale() + transform-origin so it works
- * consistently across all mobile browsers and screen sizes.
- *  - 320px → 0.82 (small mobile)
- *  - 375px → 0.85 (standard mobile)
- *  - 480px → 0.91 (large mobile)
- *  - 640px → 1.0  (sm breakpoint / tablet+)
+ * FLUID MOBILE SCALE - scales content proportionally using root
+ * font-size instead of transform: scale(). This preserves document
+ * flow, scrolling, touch interaction, and accessibility.
+ *
+ * Pixel 7 (412px) = 80% reference (matching previous visual scale).
+ * All rem-based Tailwind values scale automatically.
+ *  - 320px → 72%  (very small phones)
+ *  - 412px → 80%  (Pixel 7, standard Android)
+ *  - 640px+ → 100% (tablet / desktop)
  */
+html {
+    font-size: clamp(11.52px, calc(7.04px + 1.4vw), 16px);
+}
+
 @utility page-scale {
-    /*  320px → 72%  (very small phones)
-     *  412px → 80%  (Galaxy S8+, standard Android)
-     *  480px → 85%  (large phones)
-     *  640px+ → 100% (tablet / desktop)
-     */
-    transform: scale(clamp(0.72, calc(0.28 * (100vw - 320px) / 320 + 0.72), 1));
-    transform-origin: top center;
+    overflow-x: hidden;
 }
 
 /* QR code print-only: hidden on screen */
