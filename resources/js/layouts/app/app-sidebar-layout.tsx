@@ -2,6 +2,7 @@ import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { ChatBot } from '@/components/chat-bot';
+import { MobileHeader } from '@/components/mobile-header';
 import { MobileNav } from '@/components/mobile-nav';
 import { useChat } from '@/contexts/chat-context';
 import type { AppLayoutProps } from '@/types';
@@ -17,6 +18,7 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 className="m-0! overflow-x-clip rounded-none! shadow-none! md:m-0! dark:bg-background/65"
                 style={{ backgroundColor: '#F6F2EA' }}
             >
+                <MobileHeader />
                 {/* Bottom padding on mobile keeps content clear of the tab bar */}
                 <div className="flex-1 bg-grid-paper px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
                     {children}
