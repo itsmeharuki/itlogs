@@ -29,12 +29,12 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
             <Head title={`Label ${batch.reference_code}`} />
 
             {/* Top bar */}
-            <div className="mb-6 flex items-center justify-between print:hidden">
+            <div className="mb-4 flex items-center justify-between print:hidden">
                 <Button
                     variant="outline"
                     size="icon"
                     onClick={() => router.visit(batchesIndex())}
-                    className="rounded-xl border-zinc-200 shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                    className="rounded-xl border-zinc-200 shadow-none hover:bg-orange-50 dark:border-white/10 dark:hover:bg-orange-500/10"
                 >
                     <ArrowLeft className="size-5" />
                 </Button>
@@ -64,7 +64,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
             </div>
 
             {/* Header */}
-            <div className="mb-6 print:hidden">
+            <div className="mb-4 print:hidden">
                 <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
                     Batch {batch.reference_code}
                 </h1>
@@ -73,6 +73,19 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                     retailers scan the QR to take custody; customers scan it to
                     see the full history.
                 </p>
+                <div className="mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20 sm:hidden">
+                    <div className="flex items-center gap-3">
+                        <img
+                            src="/images/mascot.png"
+                            alt="ItLogs Mascot"
+                            className="size-12 shrink-0 rounded-xl object-cover"
+                        />
+                        <div>
+                            <p className="text-sm font-bold">Scan to Track</p>
+                            <p className="mt-0.5 text-xs text-white/70">QR label for this batch</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {/* Print-only: orange QR with mascot logo */}
@@ -98,7 +111,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                 <Button
                     variant="secondary"
                     onClick={() => window.print()}
-                    className="flex-1 justify-center rounded-xl font-sans font-semibold tracking-normal"
+                    className="flex-1 justify-center rounded-xl border border-zinc-200 bg-white font-sans font-semibold tracking-normal shadow-sm dark:border-white/10 dark:bg-zinc-800/50"
                 >
                     <Printer className="size-4" />
                     Print
@@ -106,7 +119,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                 <Button
                     variant="outline"
                     onClick={copyTraceUrl}
-                    className="flex-1 justify-center rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
+                    className="flex-1 justify-center rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-orange-50 dark:border-white/10 dark:hover:bg-orange-500/10"
                 >
                     {copied ? (
                         <CheckCircle2 className="size-4" />
@@ -119,10 +132,12 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
 
             {/* Screen-only: card with details */}
             <div className="mx-auto max-w-md print:hidden">
-                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white shadow-sm dark:border-white/10 dark:bg-zinc-800/50">
+                <div className="overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                     <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-4 sm:px-6 sm:py-5 dark:border-white/5">
                         <div className="flex items-center gap-2">
-                            <ShieldCheck className="size-5 text-orange-500" />
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                <ShieldCheck className="size-[18px] text-orange-500" />
+                            </span>
                             <h2 className="font-cartoon text-sm font-semibold text-zinc-900 sm:text-base dark:text-zinc-100">
                                 itLogs Tray Label
                             </h2>

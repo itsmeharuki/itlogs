@@ -57,10 +57,10 @@ function PersonalInfoTab() {
     const user = auth.user;
 
     return (
-        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+        <section className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm sm:p-8 dark:border-white/[0.06] dark:bg-zinc-800/50">
             <div className="mb-6 flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                    <UserRound className="size-4 text-zinc-900" />
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                    <UserRound className="size-[18px] text-orange-500" />
                 </span>
                 <div>
                     <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -136,10 +136,10 @@ function BusinessLocationTab() {
     const user = auth.user;
 
     return (
-        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+        <section className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm sm:p-8 dark:border-white/[0.06] dark:bg-zinc-800/50">
             <div className="mb-6 flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                    <MapPin className="size-4 text-zinc-900" />
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                    <MapPin className="size-[18px] text-orange-500" />
                 </span>
                 <div>
                     <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -217,10 +217,10 @@ function ChangePasswordTab() {
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+        <section className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm sm:p-8 dark:border-white/[0.06] dark:bg-zinc-800/50">
             <div className="mb-6 flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                    <KeyRound className="size-4 text-zinc-900" />
+                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                    <KeyRound className="size-[18px] text-orange-500" />
                 </span>
                 <div>
                     <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -393,6 +393,19 @@ export default function Profile() {
                     <p className="mt-1.5 text-sm text-zinc-900/60 dark:text-zinc-100/60">
                         Manage your account settings.
                     </p>
+                    <div className="mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20 sm:hidden">
+                        <div className="flex items-center gap-3">
+                            <img
+                                src="/images/mascot.png"
+                                alt="ItLogs Mascot"
+                                className="size-12 shrink-0 rounded-xl object-cover"
+                            />
+                            <div>
+                                <p className="text-sm font-bold">Your Profile</p>
+                                <p className="mt-0.5 text-xs text-white/70">Keep your details up to date</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* ── Mobile tab bar ── */}
