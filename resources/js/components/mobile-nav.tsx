@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { MessageSquare, ScanSearch } from 'lucide-react';
+import { CirclePlus, MessageSquare, ScanSearch } from 'lucide-react';
 import { navForRole } from '@/components/app-sidebar';
 import { useChat } from '@/contexts/chat-context';
 import { useVerify } from '@/contexts/verify-context';
@@ -20,6 +20,7 @@ export function MobileNav() {
     const items = navForRole(role);
     // The farm is the origin source - there is nothing to verify.
     const showVerify = role !== 'FARM';
+    const isFarm = role === 'FARM';
 
     const isActive = (href: NavItem['href'], index: number): boolean => {
         // The first item is the role's home page - it stays highlighted on
@@ -84,6 +85,22 @@ export function MobileNav() {
                         Assistant
                     </span>
                 </button>
+
+                {/* New Batch FAB — farm role only */}
+                {isFarm && (
+                    <button
+                        type="button"
+                        onClick={() => window.location.href = '/farm/batches?create=1'}
+                        className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                    >
+                        <span className="flex size-11 -mt-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
+                            <CirclePlus className="size-6" />
+                        </span>
+                        <span className="text-[11px] font-semibold">
+                            New Batch
+                        </span>
+                    </button>
+                )}
 
                 {showVerify && (
                     <button

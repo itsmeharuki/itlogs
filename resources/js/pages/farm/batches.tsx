@@ -1,11 +1,11 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Check,
+    CirclePlus,
     Egg,
     EllipsisVertical,
     Link2,
     Package,
-    PlusCircle,
     Search,
     Tag,
 } from 'lucide-react';
@@ -97,6 +97,15 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
         );
     }, [debouncedSearch, status, pathname]);
 
+    // Auto-open create modal when navigated from New Batch FAB
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('create') === '1') {
+            setShowCreateModal(true);
+            window.history.replaceState({}, '', pathname);
+        }
+    }, [pathname]);
+
     return (
         <>
             <Head title="My Batches" />
@@ -122,7 +131,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             size="sm"
                             className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:h-auto sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
                         >
-                            <PlusCircle className="size-4" />
+                            <CirclePlus className="size-4" />
                             <span className="sm:hidden">New</span>
                             <span className="hidden sm:inline">New Batch</span>
                         </Button>
@@ -182,7 +191,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 onClick={() => setShowCreateModal(true)}
                                 className="mt-1 rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                             >
-                                <PlusCircle className="size-5" />
+                                <CirclePlus className="size-5" />
                                 Record a Batch
                             </Button>
                         </div>
@@ -357,11 +366,13 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             Every batch you record gets a QR label that tracks
                             it from farm to shelf.
                         </p>
-                        <div className="mt-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 text-white shadow-lg shadow-emerald-500/20">
+                        <div className="mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
-                                    <Egg className="size-5" />
-                                </span>
+                                <img
+                                    src="/images/mascot.png"
+                                    alt="ItLogs Mascot"
+                                    className="size-11 shrink-0 rounded-xl object-cover"
+                                />
                                 <div>
                                     <p className="text-sm font-bold">
                                         Record &amp; Track
@@ -381,21 +392,13 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             onClick={() => setShowCreateModal(true)}
                             className="flex shrink-0 flex-col items-center gap-1.5"
                         >
-                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-zinc-100 bg-white shadow-sm shadow-black/[0.04]">
-                                <PlusCircle className="size-5 text-emerald-600" />
+                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-orange-100 bg-orange-50 shadow-sm shadow-orange-500/[0.06]">
+                                <CirclePlus className="size-5 text-orange-600" />
                             </span>
                             <span className="text-[11px] font-semibold text-zinc-900/60">
                                 New Batch
                             </span>
                         </button>
-                        <div className="flex shrink-0 flex-col items-center gap-1.5">
-                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-zinc-100 bg-white shadow-sm shadow-black/[0.04]">
-                                <Search className="size-5 text-zinc-900/40" />
-                            </span>
-                            <span className="text-[11px] font-semibold text-zinc-900/60">
-                                Search
-                            </span>
-                        </div>
                     </div>
 
                     {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
@@ -403,8 +406,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         {/* Batch count */}
                         <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                             <div className="flex items-center gap-2">
-                                <span className="flex size-8 items-center justify-center rounded-xl bg-yellow-400/70">
-                                    <Egg className="size-4 text-zinc-900" />
+                                <span className="flex size-8 items-center justify-center rounded-xl bg-orange-100">
+                                    <Egg className="size-4 text-orange-600" />
                                 </span>
                                 <div>
                                     <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -428,7 +431,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     onClick={() => setStatus('')}
                                     className={`rounded-lg px-2 py-1 text-[10px] font-bold transition-colors ${
                                         status === ''
-                                            ? 'bg-emerald-500 text-white'
+                                            ? 'bg-orange-500 text-white'
                                             : 'bg-zinc-100 text-zinc-900/60 dark:bg-zinc-700 dark:text-zinc-100/60'
                                     }`}
                                 >
@@ -441,7 +444,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         onClick={() => setStatus(value)}
                                         className={`rounded-lg px-2 py-1 text-[10px] font-bold transition-colors ${
                                             status === value
-                                                ? 'bg-emerald-500 text-white'
+                                                ? 'bg-orange-500 text-white'
                                                 : 'bg-zinc-100 text-zinc-900/60 dark:bg-zinc-700 dark:text-zinc-100/60'
                                         }`}
                                     >
@@ -468,10 +471,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
                     {batches.length === 0 ? (
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
+                        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
-                                    <Egg className="size-5 stroke-[2.5] text-zinc-900" />
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100">
+                                    <Egg className="size-5 stroke-[2.5] text-orange-600" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -493,8 +496,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-yellow-400/70">
-                                                <Package className="size-4 text-zinc-900" />
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-orange-100">
+                                                <Package className="size-4 text-orange-600" />
                                             </span>
                                             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                                 {batch.reference_code}
