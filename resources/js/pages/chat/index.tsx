@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -235,13 +235,6 @@ export default function ChatPage() {
             <div className="flex h-dvh flex-col bg-brand-white md:hidden">
                 {/* ── Header ── */}
                 <div className="flex shrink-0 items-center gap-3 border-b-2 border-zinc-900 bg-brand-white px-4 py-3 dark:border-zinc-100/25 dark:bg-zinc-800">
-                    <button
-                        type="button"
-                        onClick={() => window.history.back()}
-                        className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white transition-colors active:scale-95 dark:border-zinc-100/25 dark:bg-zinc-700"
-                    >
-                        <ArrowLeft className="size-5 text-zinc-900 dark:text-zinc-100" />
-                    </button>
                     <span className="flex size-10 shrink-0 items-center justify-center border-2 border-zinc-900 bg-yellow-400 pixel-corner dark:border-zinc-100/25">
                         <img
                             src="/images/Itlogs.png"
