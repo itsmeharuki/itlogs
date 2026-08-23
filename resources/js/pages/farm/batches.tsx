@@ -367,7 +367,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 <img
                                     src="/images/mascot.png"
                                     alt="ItLogs Mascot"
-                                    className="size-11 shrink-0 rounded-xl object-cover"
+                                    className="size-12 shrink-0 rounded-xl object-cover"
                                 />
                                 <div>
                                     <p className="text-sm font-bold">
@@ -479,21 +479,23 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     href={show(batch.id)}
                                     className="flex items-center justify-between rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm transition-all active:scale-[0.98] dark:border-white/[0.06] dark:bg-zinc-800/50"
                                 >
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
-                                                <Package className="size-[18px] text-orange-500" />
-                                            </span>
-                                            <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                                {batch.reference_code}
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                            <Package className="size-[18px] text-orange-500" />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                    {batch.reference_code}
+                                                </p>
+                                                <BatchStatusBadge
+                                                    status={batch.status}
+                                                />
+                                            </div>
+                                            <p className="mt-0.5 truncate text-[11px] text-zinc-900/50 dark:text-zinc-100/50">
+                                                {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
                                             </p>
-                                            <BatchStatusBadge
-                                                status={batch.status}
-                                            />
                                         </div>
-                                        <p className="mt-1 truncate pl-10 text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
-                                            {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
-                                        </p>
                                     </div>
                                     <div className="flex shrink-0 items-center gap-1">
                                         <DropdownMenu>
