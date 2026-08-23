@@ -326,7 +326,6 @@
 
     body {
         @apply bg-background font-sans text-foreground antialiased;
-        overflow-x: hidden;
     }
 }
 
@@ -343,6 +342,12 @@
  */
 html {
     font-size: clamp(11.52px, calc(7.04px + 1.4vw), 16px);
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+    overscroll-behavior: none;
 }
 
 @utility page-scale {
