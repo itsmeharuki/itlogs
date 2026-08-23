@@ -68,7 +68,18 @@ class SocialAuthService
      */
     public function redirectUri(string $provider): string
     {
-        return route('oauth.callback', ['provider' => $provider]);
+        // Always use the actual request host so the redirect URI matches
+        // what Google Cloud Console has registered, regardless of APP_URL.
+        $callback = route('oauth.callback', ['provider' => $provider]);
+
+        // If APP_URL is a placeholder, rebuild using the current request host.
+        if (str_contains(config('app.url', ''), 'your-domain')) {
+            $scheme = request()->secure() ? 'https' : 'http';
+            $host = request()->getHost();
+            $callback = $scheme.'://'.$host.'/auth/'.$provider.'/callback';
+        }
+
+        return $callback;
     }
 
     /**
