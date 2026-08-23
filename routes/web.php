@@ -62,6 +62,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Full-page chat (mobile)
+    Route::get('/chat', fn () => \Inertia\Inertia::render('chat/index'))->name('chat.index');
+
     // Philippine Address API (PSGC)
     Route::get('/api/address/regions', [AddressController::class, 'regions'])->name('address.regions');
     Route::get('/api/address/{regionCode}/provinces', [AddressController::class, 'provinces'])->name('address.provinces');
