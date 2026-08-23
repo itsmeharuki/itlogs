@@ -103,14 +103,20 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             <div className="flex flex-col gap-4 pb-24 md:gap-6 md:pb-0 lg:gap-10">
                 {/* ── Page header ── */}
-                <div className="flex items-center justify-between">
-                    <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl md:text-4xl dark:text-zinc-100">
-                        My Batches
-                    </h1>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl md:text-4xl dark:text-zinc-100">
+                            My Batches
+                        </h1>
+                        <p className="mt-1 hidden text-sm text-zinc-900/60 sm:block dark:text-zinc-100/60">
+                            Every batch you record gets a QR label that tracks
+                            it from farm to shelf.
+                        </p>
+                    </div>
                     <Button
                         onClick={() => setShowCreateModal(true)}
                         size="sm"
-                        className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:rounded-xl sm:px-4 sm:text-sm"
+                        className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:h-auto sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
                     >
                         <PlusCircle className="size-4" />
                         <span className="sm:hidden">New</span>
@@ -119,14 +125,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 </div>
 
                 {/* ── Filters ── */}
-                <div className="flex gap-2 sm:gap-3">
+                <div className="flex gap-2 sm:flex-row sm:items-center sm:gap-3">
                     <div className="relative flex-1 sm:max-w-xs">
-                        <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                        <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                         <Input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search..."
-                            className="h-9 rounded-lg border-zinc-200 bg-brand-white pl-8 text-xs font-semibold text-zinc-900 placeholder:text-zinc-900/30 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
+                            placeholder="Search flock, coop, health cert..."
+                            className={INPUT_CLASS}
                             aria-label="Search batches"
                         />
                     </div>
@@ -138,10 +144,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         }
                     >
                         <SelectTrigger
-                            className="h-9 w-auto shrink-0 rounded-lg border-zinc-200 bg-brand-white px-3 text-xs font-semibold sm:w-44 sm:rounded-xl sm:text-sm dark:border-zinc-100/25 dark:text-zinc-100"
+                            className="w-full rounded-xl border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
                             aria-label="Filter by status"
                         >
-                            <SelectValue placeholder="Filter" />
+                            <SelectValue placeholder="All statuses" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="">All statuses</SelectItem>
@@ -336,9 +342,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-t-2xl border-0 bg-white p-0 shadow-none sm:rounded-2xl sm:border sm:border-zinc-300 sm:max-w-[53rem] dark:border-zinc-100/30 dark:bg-zinc-800">
+                <DialogContent className="!flex !max-h-[95dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-zinc-300 sm:!max-w-[53rem] dark:sm:!border-zinc-100/30 dark:!bg-zinc-800">
                     {/* Header */}
-                    <DialogHeader className="px-4 py-4 text-left sm:px-6 sm:py-5">
+                    <DialogHeader className="px-4 py-3 text-left sm:px-6 sm:py-5">
                         <div className="flex items-center gap-3">
                             <img
                                 src="/images/Itlogs.png"
