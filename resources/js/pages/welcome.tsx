@@ -259,7 +259,7 @@ export default function Welcome() {
             {/* Zoomed out ~7% so more of the page fits on screen */}
             <div className="page-scale">
                 {/* ============ HERO ============ */}
-                <section className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center pt-16 pb-14 text-center sm:min-h-0 sm:justify-start sm:pt-[calc(5rem-4vh)] sm:pb-16">
+                <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col items-center justify-center pt-20 pb-14 text-center sm:min-h-0 sm:justify-start sm:pt-[calc(5rem-4vh)] sm:pb-16">
                     {/* Mobile only: nudge the centered hero up ~7% of the viewport
                     height so it doesn't sit dead-centre on small screens. */}
                     <div className="flex w-full -translate-y-[7vh] flex-col items-center sm:translate-y-0">
