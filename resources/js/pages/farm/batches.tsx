@@ -362,11 +362,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                             My Batches
                         </h1>
-                        <p className="mt-1 text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                            Every batch you record gets a QR label that tracks
-                            it from farm to shelf.
-                        </p>
-                        <div className="mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20">
+                        <div className="mt-2 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20">
                             <div className="flex items-center gap-3">
                                 <img
                                     src="/images/mascot.png"
@@ -462,8 +458,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     {batches.length === 0 ? (
                         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-100">
-                                    <Egg className="size-5 stroke-[2.5] text-orange-600" />
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                    <Egg className="size-5 text-orange-500" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -485,8 +481,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-orange-100">
-                                                <Package className="size-4 text-orange-600" />
+                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                                <Package className="size-[18px] text-orange-500" />
                                             </span>
                                             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                                 {batch.reference_code}
@@ -553,15 +549,17 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex !max-h-[95dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-zinc-300 sm:!max-w-[53rem] dark:sm:!border-zinc-100/30 dark:!bg-zinc-800">
+                <DialogContent className="!flex !max-h-[95dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-orange-200 sm:!max-w-[53rem] dark:sm:!border-orange-100/30 dark:!bg-zinc-800">
                     {/* Header */}
-                    <DialogHeader className="px-4 py-3 text-left sm:px-6 sm:py-5">
+                    <DialogHeader className="border-b border-orange-100 bg-orange-50/50 px-4 py-3 text-left sm:px-6 sm:py-5 dark:border-orange-100/15 dark:bg-orange-900/10">
                         <div className="flex items-center gap-3">
-                            <img
-                                src="/images/Itlogs.png"
-                                alt="ItLogs"
-                                className="size-8 shrink-0 sm:size-9"
-                            />
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-500">
+                                <img
+                                    src="/images/mascot.png"
+                                    alt="ItLogs"
+                                    className="size-6 object-contain"
+                                />
+                            </span>
                             <div className="min-w-0 flex-1">
                                 <DialogTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                     Record a Batch
@@ -574,7 +572,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </DialogHeader>
 
                     {/* Content */}
-                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-4 py-4 sm:px-6 sm:py-5 dark:border-zinc-100/15">
+                    <div className="min-h-0 flex-1 overflow-y-auto border-t border-orange-100 bg-dot-subtle px-4 py-4 sm:px-6 sm:py-5 dark:border-orange-100/15">
                         <BatchForm
                             onSuccess={() => {
                                 setShowCreateModal(false);
