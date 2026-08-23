@@ -75,7 +75,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="mt-2 w-full h-[46px] min-h-0 sm:h-auto sm:min-h-0"
                                 tabIndex={4}
                                 data-test="register-user-button"
                             >

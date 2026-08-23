@@ -56,7 +56,7 @@ export function SocialAuthButtons({
                 <Button
                     asChild
                     variant="outline"
-                    className="w-full"
+                    className="w-full h-[46px] min-h-0 sm:h-auto sm:min-h-0"
                     tabIndex={tabIndex}
                 >
                     <a

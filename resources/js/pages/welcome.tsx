@@ -308,7 +308,7 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={300}>
-                            <div className="mt-[2.32rem] flex items-center justify-center gap-2.5 sm:mt-9 sm:gap-3">
+                            <div className="mt-[2.32rem] flex items-center justify-center gap-4 sm:mt-9 sm:gap-3">
                                 <Button
                                     asChild
                                     size="lg"
