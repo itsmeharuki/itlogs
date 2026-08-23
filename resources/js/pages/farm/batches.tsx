@@ -385,32 +385,16 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </div>
                     </div>
 
-                    {/* ── Zone 3: Quick Actions Horizontal Scroller ── */}
-                    <div className="flex gap-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
-                        <button
-                            type="button"
-                            onClick={() => setShowCreateModal(true)}
-                            className="flex shrink-0 flex-col items-center gap-1.5"
-                        >
-                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-orange-100 bg-orange-50 shadow-sm shadow-orange-500/[0.06]">
-                                <CirclePlus className="size-5 text-orange-600" />
-                            </span>
-                            <span className="text-[11px] font-semibold text-zinc-900/60">
-                                New Batch
-                            </span>
-                        </button>
-                    </div>
-
                     {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
                     <div className="grid grid-cols-2 gap-3">
                         {/* Batch count */}
                         <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2">
-                                <span className="flex size-8 items-center justify-center rounded-xl bg-orange-100">
-                                    <Egg className="size-4 text-orange-600" />
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
+                                    <Egg className="size-[18px] text-orange-500" />
                                 </span>
                                 <div>
-                                    <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+                                    <p className="text-xl font-extrabold leading-tight text-zinc-900 dark:text-zinc-100">
                                         {pagination.total}
                                     </p>
                                     <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
@@ -422,9 +406,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                         {/* Status filter pills */}
                         <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <p className="mb-2 text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                                Status
-                            </p>
+                            <div className="mb-2 flex items-center gap-1.5">
+                                <span className="flex size-5 items-center justify-center rounded-lg bg-amber-50">
+                                    <Tag className="size-3 text-amber-600" />
+                                </span>
+                                <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
+                                    Status
+                                </p>
+                            </div>
                             <div className="flex flex-wrap gap-1.5">
                                 <button
                                     type="button"

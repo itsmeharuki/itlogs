@@ -26,9 +26,9 @@ export function MobileHeader() {
         <div className="flex items-center justify-between border-b-2 border-zinc-900 bg-brand-white px-4 py-3 md:hidden dark:border-white/10 dark:bg-zinc-900/80 dark:backdrop-blur-lg">
             {/* Left: Logo + Brand */}
             <div className="flex items-center gap-2.5">
-                <AppLogo showName={false} className="size-9 shrink-0" />
+                <AppLogo showName={false} className="size-11 shrink-0" />
                 <div className="min-w-0">
-                    <span className="font-cartoon text-lg font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
+                    <span className="font-cartoon text-xl font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
                         It<span className="text-orange-600">Logs</span>
                     </span>
                     <span className="block text-[10px] font-bold tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
