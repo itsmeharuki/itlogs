@@ -15,7 +15,14 @@ cd "$(dirname "$0")"
 
 # ---- 1. Install PHP dependencies ----
 echo "📦 Installing composer dependencies..."
-composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts --ignore-platform-reqs 2>&1
+composer install --no-dev --optimize-autoloader --no-interaction --no-progress --ignore-platform-reqs 2>&1
+
+# ---- 1b. Clear stale bootstrap caches ----
+# These can reference removed packages (e.g. laravel/boost from require-dev)
+# and cause PHP fatal errors if not regenerated after composer install.
+echo "🧹 Clearing stale bootstrap caches..."
+rm -f bootstrap/cache/services.php bootstrap/cache/packages.php
+php artisan package:discover --ansi 2>&1 || true
 
 # ---- 2. Frontend assets ----
 # Build locally before push. Hostinger has no Node.js.
