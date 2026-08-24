@@ -73,6 +73,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/farm/batches',
                     icon: Egg,
                 },
+                {
+                    title: 'History',
+                    href: '/farm/history',
+                    icon: Truck,
+                },
                 ...common,
             ];
         case 'LOGISTICS':
@@ -87,6 +92,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/logistics/available',
                     icon: PackageCheck,
                 },
+                {
+                    title: 'History',
+                    href: '/logistics/history',
+                    icon: Truck,
+                },
                 ...common,
             ];
         case 'RETAIL':
@@ -100,6 +110,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     title: 'Incoming',
                     href: '/retail/incoming',
                     icon: PackageCheck,
+                },
+                {
+                    title: 'History',
+                    href: '/retail/history',
+                    icon: Truck,
                 },
                 ...common,
             ];

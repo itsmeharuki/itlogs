@@ -14,11 +14,14 @@ export type Handler = {
     name: string;
 };
 
+export type HandlerWithRole = Handler & { role?: string };
+
 export type EggBatch = {
     id: string;
     reference_code: string;
     farm: Handler | null;
     current_owner: Handler | null;
+    custody_logs: CustodyLog[];
     laying_date: string;
     laying_time_batch: string;
     shelf_life_days: number;
@@ -41,8 +44,8 @@ export type EggBatch = {
 export type CustodyLog = {
     id: string;
     action: CustodyAction;
-    from_user: Handler | null;
-    to_user: Handler | null;
+    from_user: HandlerWithRole | null;
+    to_user: HandlerWithRole | null;
     temperature_celsius: number | null;
     humidity_percentage: number | null;
     breakage_count: number;

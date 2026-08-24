@@ -1,5 +1,6 @@
-import { History, QrCode, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, History, QrCode, RotateCcw, Truck, XCircle } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/custody-timeline';
@@ -13,8 +14,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { pickup } from '@/routes/logistics/batches';
+import { receive } from '@/routes/retail/batches';
 import { show } from '@/routes/trace';
-import type { CustodyLog, EggBatch, Verification } from '@/types';
+import type { CustodyLog, EggBatch, UserRole, Verification } from '@/types';
 
 const CameraQrScanner = lazy(() =>
     import('@/components/camera-qr-scanner').then((module) => ({
@@ -27,7 +30,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-type VerifyState = 'scan' | 'loading' | 'result' | 'error';
+type VerifyState = 'scan' | 'loading' | 'transferring' | 'result' | 'error';
 
 type VerifyResult = {
     batch: EggBatch;
@@ -39,8 +42,11 @@ const UUID_PATTERN =
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export function VerifyModal({ open, onOpenChange }: Props) {
+    const { auth } = usePage().props;
+    const role = auth.user?.role as UserRole | undefined;
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
+    const [transferMessage, setTransferMessage] = useState('');
     const [session, setSession] = useState(0);
     const scannerRef = useRef<CameraQrScannerHandle | null>(null);
 
@@ -49,6 +55,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
             scannerRef.current?.stop();
             setState('scan');
             setResult(null);
+            setTransferMessage('');
         }
 
         onOpenChange(nextOpen);
@@ -75,6 +82,62 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
             const data: VerifyResult = await response.json();
             setResult(data);
+
+            // Auto-transfer custody based on role
+            if (role === 'LOGISTICS' && data.batch.status === 'CREATED') {
+                setState('transferring');
+                setTransferMessage('Taking custody...');
+                try {
+                    const transferRes = await fetch(pickup(id).url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-XSRF-TOKEN': decodeURIComponent(
+                                document.cookie
+                                    .split('; ')
+                                    .find((c) => c.startsWith('XSRF-TOKEN='))
+                                    ?.split('=')[1] ?? '',
+                            ),
+                        },
+                    });
+                    if (transferRes.ok) {
+                        setTransferMessage(`✅ Batch ${data.batch.reference_code} is now in your custody!`);
+                        setResult({ ...data, batch: { ...data.batch, status: 'IN_CUSTODY' } });
+                    } else {
+                        setTransferMessage('⚠️ Could not take custody. Batch may already be taken.');
+                    }
+                } catch {
+                    setTransferMessage('⚠️ Network error. Try again.');
+                }
+            } else if (role === 'RETAIL' && data.batch.status === 'IN_CUSTODY') {
+                setState('transferring');
+                setTransferMessage('Receiving delivery...');
+                try {
+                    const transferRes = await fetch(receive(id).url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-XSRF-TOKEN': decodeURIComponent(
+                                document.cookie
+                                    .split('; ')
+                                    .find((c) => c.startsWith('XSRF-TOKEN='))
+                                    ?.split('=')[1] ?? '',
+                            ),
+                        },
+                    });
+                    if (transferRes.ok) {
+                        setTransferMessage(`✅ Batch ${data.batch.reference_code} received and delivered!`);
+                        setResult({ ...data, batch: { ...data.batch, status: 'DELIVERED' } });
+                    } else {
+                        setTransferMessage('⚠️ Could not receive delivery.');
+                    }
+                } catch {
+                    setTransferMessage('⚠️ Network error. Try again.');
+                }
+            }
+
             setState('result');
 
             return true;
@@ -186,6 +249,15 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     status={result.batch.status}
                                 />
                             </div>
+
+                            {/* Transfer message */}
+                            {transferMessage && (
+                                <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 dark:border-orange-800 dark:bg-orange-900/20">
+                                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                                        {transferMessage}
+                                    </p>
+                                </div>
+                            )}
 
                             {/* Tamper check */}
                             <TamperBadge

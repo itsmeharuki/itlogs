@@ -8,6 +8,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmBatchController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\LogisticsController;
 use App\Http\Controllers\RecallController;
 use App\Http\Controllers\RetailController;
@@ -84,6 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:30,1')
             ->name('batches.store');
         Route::get('/batches/{batch}', [FarmBatchController::class, 'show'])->name('batches.show');
+        Route::get('/history', [HistoryController::class, 'farm'])->name('history');
     });
 
     // TASK 4 - Logistics: scan-to-take-custody dashboard
@@ -96,6 +98,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/batches/{batch}/transfer', [LogisticsController::class, 'transfer'])
             ->middleware('throttle:30,1')
             ->name('batches.transfer');
+        Route::get('/history', [HistoryController::class, 'distributor'])->name('history');
     });
 
     // TASK 5 - Retail: scan-to-receive & shelf management
@@ -105,6 +108,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
             ->middleware('throttle:30,1')
             ->name('batches.receive');
+        Route::get('/history', [HistoryController::class, 'retailer'])->name('history');
     });
 
     // TASK 7 - Regulatory emergency recalls
