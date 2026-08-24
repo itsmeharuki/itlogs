@@ -203,15 +203,15 @@ export default function RetailIndex({
                         <p className="mt-1 text-xs text-zinc-900/50 dark:text-zinc-100/50">
                             Batches currently on your shelf.
                         </p>
-                        <div className="mt-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 text-white shadow-lg shadow-emerald-500/20">
+                        <div className="mt-2 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
-                                    <ShoppingBasket className="size-5" />
-                                </span>
+                                <img
+                                    src="/images/mascot.png"
+                                    alt="ItLogs Mascot"
+                                    className="size-12 shrink-0 rounded-xl object-cover"
+                                />
                                 <div>
-                                    <p className="text-sm font-bold">
-                                        On Your Shelf
-                                    </p>
+                                    <p className="text-sm font-bold">On Your Shelf</p>
                                     <p className="mt-0.5 text-xs text-white/70">
                                         {inventoryPagination.total} batch{inventoryPagination.total !== 1 ? 'es' : ''} tracked
                                     </p>
@@ -233,7 +233,7 @@ export default function RetailIndex({
                                     className={`flex size-[52px] items-center justify-center rounded-2xl border shadow-sm shadow-black/[0.04] ${
                                         (filters.shelf_status ?? 'ALL') ===
                                         tab.value
-                                            ? 'border-emerald-500 bg-emerald-500 text-white'
+                                            ? 'border-orange-500 bg-orange-500 text-white'
                                             : 'border-zinc-100 bg-white text-zinc-900/60'
                                     }`}
                                 >
@@ -250,13 +250,13 @@ export default function RetailIndex({
 
                     {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
                     <div className="grid grid-cols-2 gap-3">
-                        <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2">
-                                <span className="flex size-8 items-center justify-center rounded-xl bg-orange-400/70">
-                                    <ShoppingBasket className="size-4 text-zinc-900" />
+                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
+                                    <ShoppingBasket className="size-[18px] text-orange-500" />
                                 </span>
                                 <div>
-                                    <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+                                    <p className="text-xl font-extrabold leading-tight text-zinc-900 dark:text-zinc-100">
                                         {inventoryPagination.total}
                                     </p>
                                     <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
@@ -265,10 +265,10 @@ export default function RetailIndex({
                                 </div>
                             </div>
                         </div>
-                        <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2">
-                                <span className="flex size-8 items-center justify-center rounded-xl bg-yellow-400/70">
-                                    <Package className="size-4 text-zinc-900" />
+                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
+                                    <Package className="size-[18px] text-orange-500" />
                                 </span>
                                 <div>
                                     <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -284,10 +284,10 @@ export default function RetailIndex({
 
                     {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
                     {inventory.length === 0 ? (
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
+                        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
-                                    <ShoppingBasket className="size-5 stroke-[2.5] text-zinc-900" />
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                    <ShoppingBasket className="size-5 text-orange-500" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -329,8 +329,8 @@ export default function RetailIndex({
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-yellow-400/70">
-                                                        <Package className="size-4 text-zinc-900" />
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                                        <Package className="size-[18px] text-orange-500" />
                                                     </span>
                                                     <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                                         {batch.reference_code}
