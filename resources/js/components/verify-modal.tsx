@@ -42,8 +42,8 @@ const UUID_PATTERN =
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export function VerifyModal({ open, onOpenChange }: Props) {
-    const { auth } = usePage().props;
-    const role = auth.user?.role as UserRole | undefined;
+    const { auth } = usePage().props as { auth?: { user?: { role?: string } } };
+    const role = auth?.user?.role as UserRole | undefined;
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
     const [transferMessage, setTransferMessage] = useState('');
