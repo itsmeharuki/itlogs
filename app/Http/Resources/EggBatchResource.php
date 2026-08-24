@@ -22,26 +22,29 @@ class EggBatchResource extends JsonResource
         $farm = $batch->farm;
         $owner = $batch->currentOwner;
 
-        $custodyLogs = $batch->custodyLogs->map(fn ($log) => [
-            'id' => $log->id,
-            'action' => $log->action,
-            'from_user' => $log->fromUser ? [
-                'id' => $log->fromUser->id,
-                'name' => $log->fromUser->name,
-                'role' => $log->fromUser->role,
-            ] : null,
-            'to_user' => [
-                'id' => $log->toUser->id,
-                'name' => $log->toUser->name,
-                'role' => $log->toUser->role,
-            ],
-            'temperature_celsius' => $log->temperature_celsius,
-            'humidity_percentage' => $log->humidity_percentage,
-            'breakage_count' => $log->breakage_count,
-            'vehicle_plate_no' => $log->vehicle_plate_no,
-            'rejection_reason' => $log->rejection_reason,
-            'created_at' => $log->created_at->toIso8601String(),
-        ]);
+        // Only include custody_logs if the relationship was eager-loaded
+        $custodyLogs = $batch->relationLoaded('custodyLogs')
+            ? $batch->custodyLogs->map(fn ($log) => [
+                'id' => $log->id,
+                'action' => $log->action,
+                'from_user' => $log->fromUser ? [
+                    'id' => $log->fromUser->id,
+                    'name' => $log->fromUser->name,
+                    'role' => $log->fromUser->role,
+                ] : null,
+                'to_user' => [
+                    'id' => $log->toUser->id,
+                    'name' => $log->toUser->name,
+                    'role' => $log->toUser->role,
+                ],
+                'temperature_celsius' => $log->temperature_celsius,
+                'humidity_percentage' => $log->humidity_percentage,
+                'breakage_count' => $log->breakage_count,
+                'vehicle_plate_no' => $log->vehicle_plate_no,
+                'rejection_reason' => $log->rejection_reason,
+                'created_at' => $log->created_at->toIso8601String(),
+            ])
+            : [];
 
         return [
             'id' => $batch->id,
