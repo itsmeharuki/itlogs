@@ -86,10 +86,10 @@ export function MobileNav() {
                         onClick={() => window.location.href = '/farm/batches?create=1'}
                         className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
                     >
-                        <span className="flex size-11 -mt-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
-                            <CirclePlus className="size-6" />
+                        <span className="flex size-14 -mt-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                            <CirclePlus className="size-7" />
                         </span>
-                        <span className="text-[11px] font-semibold">
+                        <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400">
                             New Batch
                         </span>
                     </button>
@@ -99,10 +99,10 @@ export function MobileNav() {
                         onClick={openVerify}
                         className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
                     >
-                        <span className="flex size-11 -mt-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
-                            <ScanSearch className="size-6" />
+                        <span className="flex size-14 -mt-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                            <ScanSearch className="size-7" />
                         </span>
-                        <span className="text-[11px] font-semibold">
+                        <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400">
                             Verify
                         </span>
                     </button>
