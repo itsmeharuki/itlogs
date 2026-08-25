@@ -1,6 +1,5 @@
 import { CheckCircle2, History, QrCode, RotateCcw, Truck, XCircle } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
-import { usePage } from '@inertiajs/react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/custody-timeline';
@@ -18,6 +17,16 @@ import { pickup } from '@/routes/logistics/batches';
 import { receive } from '@/routes/retail/batches';
 import { show } from '@/routes/trace';
 import type { CustodyLog, EggBatch, UserRole, Verification } from '@/types';
+
+/** Detect role from URL path — safe outside Inertia context. */
+function detectRoleFromPath(): UserRole | undefined {
+    const path = window.location.pathname;
+    if (path.startsWith('/farm')) return 'FARM';
+    if (path.startsWith('/logistics')) return 'LOGISTICS';
+    if (path.startsWith('/retail')) return 'RETAIL';
+    if (path.startsWith('/consumer')) return 'CUSTOMER';
+    return undefined;
+}
 
 const CameraQrScanner = lazy(() =>
     import('@/components/camera-qr-scanner').then((module) => ({
@@ -42,8 +51,7 @@ const UUID_PATTERN =
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export function VerifyModal({ open, onOpenChange }: Props) {
-    const { auth } = usePage().props as { auth?: { user?: { role?: string } } };
-    const role = auth?.user?.role as UserRole | undefined;
+    const role = detectRoleFromPath();
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
     const [transferMessage, setTransferMessage] = useState('');
