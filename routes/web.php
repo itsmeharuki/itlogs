@@ -60,7 +60,7 @@ Route::middleware('guest')->group(function () {
         ->name('trace.show');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Full-page chat (mobile)
