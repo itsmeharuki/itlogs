@@ -2,6 +2,7 @@ import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { ChatBot } from '@/components/chat-bot';
+import { FloatingChatFAB } from '@/components/floating-chat-fab';
 import { MobileHeader } from '@/components/mobile-header';
 import { MobileNav } from '@/components/mobile-nav';
 import { useChat } from '@/contexts/chat-context';
@@ -25,6 +26,7 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 </div>
             </AppContent>
             <MobileNav />
+            <FloatingChatFAB />
             <ChatBot open={open} onOpenChange={setOpen} />
         </AppShell>
     );

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CirclePlus, MessageSquare, ScanSearch } from 'lucide-react';
+import { CirclePlus, ScanSearch } from 'lucide-react';
 import { navForRole } from '@/components/app-sidebar';
 import { useVerify } from '@/contexts/verify-context';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -110,19 +110,6 @@ export function MobileNav() {
 
                 {/* Right side items */}
                 {rightItems.map((item, i) => renderNavItem(item, i + midIndex))}
-
-                {/* ItLogs Assistant — always last slot */}
-                <Link
-                    href="/chat"
-                    className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
-                >
-                    <span className="flex size-8 items-center justify-center rounded-lg">
-                        <MessageSquare className="size-5 stroke-[2.5] text-zinc-900/45 group-hover:text-zinc-900 dark:text-zinc-100/45 dark:group-hover:text-zinc-100" />
-                    </span>
-                    <span className="text-[11px] font-semibold">
-                        Assistant
-                    </span>
-                </Link>
             </div>
         </nav>
     );
