@@ -14,7 +14,9 @@ type Props = {
 };
 
 function getRemainingSeconds(expiresAt: string): number {
-    const diff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
+    const timestamp = new Date(expiresAt).getTime();
+    if (Number.isNaN(timestamp)) return 0;
+    const diff = Math.floor((timestamp - Date.now()) / 1000);
     return Math.max(0, diff);
 }
 

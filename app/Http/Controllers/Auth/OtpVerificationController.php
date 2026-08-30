@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Services\OtpService;
-use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -35,14 +34,18 @@ class OtpVerificationController extends Controller
             ->select('expires_at')
             ->first();
 
-        $otpExpiresAt = $activeOtp
-            ? $activeOtp->expires_at->toISOString()
-            : Carbon::now()->addSeconds((int) config('otp.expiration_seconds', 60))->toISOString();
+        // No active OTP — auto-send a fresh code so the user can verify.
+        if (! $activeOtp) {
+            $this->otp->send($user);
+            $activeOtp = OtpCode::activeForUser($user->id, OtpCode::PURPOSE_EMAIL_VERIFICATION)
+                ->select('expires_at')
+                ->first();
+        }
 
         return Inertia::render('auth/verify-otp', [
             'email' => $this->maskEmail($user->email),
             'expiresInMinutes' => OtpService::EXPIRES_IN_MINUTES,
-            'otpExpiresAt' => $otpExpiresAt,
+            'otpExpiresAt' => $activeOtp->expires_at->toISOString(),
         ]);
     }
 
