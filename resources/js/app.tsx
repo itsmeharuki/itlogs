@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ChatProvider } from '@/contexts/chat-context';
+import { PageTransition } from '@/components/page-transition';
 import { VerifyProvider } from '@/contexts/verify-context';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
@@ -35,14 +36,16 @@ createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
-                <VerifyProvider>
-                    <ChatProvider>
-                        {app}
-                        <Toaster />
-                    </ChatProvider>
-                </VerifyProvider>
-            </TooltipProvider>
+            <PageTransition>
+                <TooltipProvider delayDuration={0}>
+                    <VerifyProvider>
+                        <ChatProvider>
+                            {app}
+                            <Toaster />
+                        </ChatProvider>
+                    </VerifyProvider>
+                </TooltipProvider>
+            </PageTransition>
         );
     },
     progress: {

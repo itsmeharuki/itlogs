@@ -12,6 +12,10 @@ export default defineConfig({
             usePolling: true,
         },
     },
+    optimizeDeps: {
+        noDiscovery: true,
+        include: [],
+    },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
@@ -22,7 +26,7 @@ export default defineConfig({
                 }),
             ],
         }),
-        inertia(),
+        inertia({ ssr: false }),
         react({
             babel: {
                 plugins: ['babel-plugin-react-compiler'],

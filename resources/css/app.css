@@ -67,6 +67,25 @@
     }
 }
 
+/* Branding intro bounce-in for the mascot */
+@keyframes brandBounceIn {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+    75% {
+        transform: scale(0.92);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
  * iOS-STYLE FLY-FROM-BUTTON MODAL ANIMATIONS
  * Modal physically travels from the trigger button to screen center.

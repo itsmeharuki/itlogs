@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { useEffect, useState, useCallback } from 'react';
+import { Form, Head, router } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,9 +10,45 @@ import { verify, resend } from '@/routes/verification/otp';
 type Props = {
     email: string;
     expiresInMinutes: number;
+    otpExpirationSeconds: number;
 };
 
-export default function VerifyOtp({ email, expiresInMinutes }: Props) {
+export default function VerifyOtp({ email, expiresInMinutes, otpExpirationSeconds }: Props) {
+    const [remainingSeconds, setRemainingSeconds] = useState(otpExpirationSeconds);
+    const [expired, setExpired] = useState(false);
+
+    const redirectToRegister = useCallback(() => {
+        router.visit('/register');
+    }, []);
+
+    useEffect(() => {
+        if (remainingSeconds <= 0) {
+            setExpired(true);
+            redirectToRegister();
+            return;
+        }
+
+        const timer = setInterval(() => {
+            setRemainingSeconds((prev) => {
+                if (prev <= 1) {
+                    clearInterval(timer);
+                    setExpired(true);
+                    redirectToRegister();
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [remainingSeconds, redirectToRegister]);
+
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    };
+
     return (
         <>
             <Head title="Verify your email" />
@@ -23,6 +60,19 @@ export default function VerifyOtp({ email, expiresInMinutes }: Props) {
                         {email}
                     </span>
                 </p>
+
+                {/* Countdown timer */}
+                <div className="flex flex-col items-center gap-2">
+                    <div
+                        className={`font-pixel text-lg tracking-wider ${
+                            remainingSeconds <= 10
+                                ? 'text-red-500 animate-pulse'
+                                : 'text-zinc-900/60 dark:text-zinc-100/60'
+                        }`}
+                    >
+                        {expired ? 'CODE EXPIRED' : `CODE EXPIRES IN ${formatTime(remainingSeconds)}`}
+                    </div>
+                </div>
 
                 <Form
                     {...verify.form()}
@@ -45,6 +95,7 @@ export default function VerifyOtp({ email, expiresInMinutes }: Props) {
                                     required
                                     autoFocus
                                     placeholder="000000"
+                                    disabled={expired}
                                     className="text-center font-pixel text-2xl tracking-[0.5em]"
                                     data-test="otp-code-input"
                                 />
@@ -54,11 +105,11 @@ export default function VerifyOtp({ email, expiresInMinutes }: Props) {
                             <Button
                                 type="submit"
                                 className="w-full"
-                                disabled={processing}
+                                disabled={processing || expired}
                                 data-test="verify-otp-button"
                             >
                                 {processing && <Spinner />}
-                                Verify email
+                                {expired ? 'Redirecting...' : 'Verify email'}
                             </Button>
                         </>
                     )}
@@ -75,7 +126,7 @@ export default function VerifyOtp({ email, expiresInMinutes }: Props) {
                                 type="submit"
                                 variant="link"
                                 className="h-auto p-0 font-cartoon text-sm font-bold tracking-wider uppercase"
-                                disabled={processing}
+                                disabled={processing || expired}
                                 data-test="resend-otp-button"
                             >
                                 {processing ? 'Sending...' : 'Resend code'}

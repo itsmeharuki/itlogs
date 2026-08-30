@@ -33,6 +33,7 @@ class OtpVerificationController extends Controller
         return Inertia::render('auth/verify-otp', [
             'email' => $this->maskEmail($user->email),
             'expiresInMinutes' => OtpService::EXPIRES_IN_MINUTES,
+            'otpExpirationSeconds' => (int) config('otp.expiration_seconds', 60),
         ]);
     }
 

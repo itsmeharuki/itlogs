@@ -1,9 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
+    Blocks,
+    Bug,
+    ClipboardCheck,
     Factory,
+    Facebook,
     Fingerprint,
+    Figma,
+    Github,
     HeartHandshake,
+    Linkedin,
     ScanSearch,
     ShieldCheck,
     Sparkles,
@@ -37,6 +44,48 @@ const STEPS = [
         title: 'Customer',
         description:
             'One scan shows the full journey from the farm to your table.',
+    },
+];
+
+const TEAM_MEMBERS = [
+    {
+        name: 'Josh',
+        role: 'Lead Developer & Blockchain Engineer',
+        image: '/images/josh (2).png',
+        icon: Blocks,
+        socials: [
+            { icon: Facebook, href: 'https://www.facebook.com/Jashesc/', label: 'Facebook' },
+            { icon: Github, href: 'https://github.com/itsmeharuki', label: 'GitHub' },
+            { icon: Linkedin, href: 'https://www.linkedin.com/in/joshuaesc/', label: 'LinkedIn' },
+        ],
+    },
+    {
+        name: 'Jem',
+        role: 'QA Engineer',
+        image: '/images/jem-Photoroom.png',
+        icon: Bug,
+        socials: [
+            { icon: Facebook, href: 'https://www.facebook.com/jemzzkid', label: 'Facebook' },
+            { icon: Github, href: 'https://github.com/jemzztone', label: 'GitHub' },
+        ],
+    },
+    {
+        name: 'KS',
+        role: 'Project Manager',
+        image: '/images/ks-Photoroom.png',
+        icon: ClipboardCheck,
+        socials: [
+            { icon: Facebook, href: 'https://www.facebook.com/keizy.aala.06', label: 'Facebook' },
+        ],
+    },
+    {
+        name: 'Lorence',
+        role: 'Frontend UI/UX Designer',
+        image: '/images/lorence.jpg',
+        icon: Figma,
+        socials: [
+            { icon: Facebook, href: 'https://www.facebook.com/Renzo.Renzlo', label: 'Facebook' },
+        ],
     },
 ];
 
@@ -174,6 +223,90 @@ export default function About() {
                     </div>
                 </section>
 
+                {/* ── Developers Team ──────────────────────────────────────── */}
+                <section className="mt-32">
+                    <div className="text-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-brand-white py-1 pr-4 pl-1 font-pixel text-base tracking-[0.15em] text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
+                            <span className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-orange-500 dark:border-zinc-100/25">
+                                <Blocks className="size-4 stroke-[2.5] text-zinc-900" />
+                            </span>
+                            THE CREATORS
+                        </span>
+                        <h2 className="mt-6 font-cartoon text-5xl leading-tight font-bold tracking-[0.05em] text-zinc-900 uppercase sm:text-6xl dark:text-zinc-100">
+                            Meet the{' '}
+                            <span className="bg-yellow-400 px-2 text-zinc-900">
+                                Dev Team
+                            </span>
+                        </h2>
+                        <p className="mt-4 max-w-2xl mx-auto font-sans text-lg font-medium tracking-[0.02em] text-zinc-900/70 dark:text-zinc-100/70">
+                            The people behind itLogs — building supply chain
+                            transparency from farm to shelf.
+                        </p>
+                    </div>
+
+                    <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        {TEAM_MEMBERS.map((member) => (
+                            <div
+                                key={member.name}
+                                className="group relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-zinc-900 bg-brand-white px-6 pt-7 pb-6 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800"
+                            >
+                                {/* Dot grid background pattern */}
+                                <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_rgba(249,115,22,0.06)_1px,_transparent_1px)] bg-[length:12px_12px] transition-opacity duration-300 group-hover:opacity-100 opacity-60 dark:bg-[radial-gradient(circle,_rgba(249,115,22,0.1)_1px,_transparent_1px)]" />
+
+                                {/* Corner accent */}
+                                <span className="pointer-events-none absolute -top-3 -right-3 size-10 rotate-45 border-2 border-orange-400/30 bg-yellow-400/40 transition-all duration-300 group-hover:rotate-90 group-hover:bg-orange-400/40 dark:bg-orange-400/10" />
+
+                                {/* ── Photo (Level 1 — strongest) ── */}
+                                <div className="relative z-10">
+                                    <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-orange-400/50 transition-transform duration-500 group-hover:rotate-[20deg] dark:border-orange-400/25" />
+                                    <div className="relative size-28 overflow-hidden rounded-full border-4 border-zinc-900 shadow-cartoon transition-transform duration-300 group-hover:scale-105 dark:border-zinc-100/25">
+                                        <img
+                                            src={member.image}
+                                            alt={member.name}
+                                            className="size-full object-cover object-top"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* ── Name (Level 2 — primary text) ── */}
+                                <h3 className="relative z-10 mt-4 text-center font-cartoon text-xl font-extrabold tracking-wide text-zinc-900 uppercase dark:text-zinc-50">
+                                    {member.name}
+                                </h3>
+
+                                {/* ── Role icon (Level 3 — secondary) ── */}
+                                <span className="relative z-10 mt-2.5 flex size-8 items-center justify-center rounded-full border-2 border-zinc-900/10 bg-orange-500/10 dark:border-zinc-100/10 dark:bg-orange-500/15">
+                                    <member.icon className="size-4 stroke-[2.5] text-orange-500/70 dark:text-orange-400/60" />
+                                </span>
+
+                                {/* ── Role text (Level 3 — secondary) ── */}
+                                <p className="relative z-10 mt-1.5 text-center font-sans text-[11px] font-semibold uppercase tracking-widest text-zinc-900/45 dark:text-zinc-100/45">
+                                    {member.role}
+                                </p>
+
+                                {/* Accent bar */}
+                                <span className="relative z-10 mt-3 h-0.5 w-10 rounded-full bg-gradient-to-r from-orange-400 via-yellow-400 to-orange-400 transition-all duration-300 group-hover:w-14 dark:from-orange-500 dark:via-yellow-500 dark:to-orange-500" />
+
+                                {/* ── Socials (Level 4 — tertiary) ── */}
+                                <div className="relative z-10 mt-3.5 flex items-center gap-2">
+                                    {member.socials.map((social) => (
+                                        <a
+                                            key={social.label}
+                                            href={social.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex size-8 items-center justify-center rounded-full border-2 border-zinc-900/15 bg-zinc-900/5 text-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400 hover:bg-yellow-400 hover:text-zinc-900 dark:border-zinc-100/15 dark:bg-zinc-100/10 dark:text-zinc-100/60 dark:hover:border-orange-400 dark:hover:bg-orange-500 dark:hover:text-zinc-900"
+                                            aria-label={social.label}
+                                        >
+                                            <social.icon className="size-3.5 stroke-[2]" />
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* ── CTA ────────────────────────────────────────────────────── */}
                 <section className="mt-32">
                     <div className="relative overflow-hidden rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-8 text-center shadow-cartoon-xl sm:p-12 dark:border-yellow-400/40 dark:bg-zinc-800/60 dark:backdrop-blur-md">
                         <span className="pointer-events-none absolute -top-6 -right-6 size-24 rotate-12 border-2 border-zinc-900 bg-brand-white opacity-80 dark:border-zinc-100/25 dark:bg-zinc-800" />
