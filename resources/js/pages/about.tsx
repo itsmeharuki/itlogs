@@ -71,7 +71,7 @@ const TEAM_MEMBERS = [
     },
     {
         name: 'KS',
-        role: 'Project Manager',
+        role: 'Founder & Product Lead | Project Manager',
         image: '/images/ks-Photoroom.png',
         icon: ClipboardCheck,
         socials: [
@@ -250,8 +250,8 @@ export default function About() {
                                 key={member.name}
                                 className="group relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-zinc-900 bg-brand-white px-6 pt-7 pb-6 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800"
                             >
-                                {/* Dot grid background pattern */}
-                                <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,_rgba(249,115,22,0.06)_1px,_transparent_1px)] bg-[length:12px_12px] transition-opacity duration-300 group-hover:opacity-100 opacity-60 dark:bg-[radial-gradient(circle,_rgba(249,115,22,0.1)_1px,_transparent_1px)]" />
+                                {/* Diagonal stripe pattern */}
+                                <span className="pointer-events-none absolute inset-0 opacity-[0.035] transition-opacity duration-300 group-hover:opacity-[0.07] dark:opacity-[0.06] dark:group-hover:opacity-[0.1]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgb(249,115,22) 6px, rgb(249,115,22) 7px)' }} />
 
                                 {/* Corner accent */}
                                 <span className="pointer-events-none absolute -top-3 -right-3 size-10 rotate-45 border-2 border-orange-400/30 bg-yellow-400/40 transition-all duration-300 group-hover:rotate-90 group-hover:bg-orange-400/40 dark:bg-orange-400/10" />
