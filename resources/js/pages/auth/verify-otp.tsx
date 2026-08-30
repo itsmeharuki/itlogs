@@ -10,15 +10,33 @@ import { verify, resend } from '@/routes/verification/otp';
 type Props = {
     email: string;
     expiresInMinutes: number;
-    otpExpirationSeconds: number;
+    otpExpiresAt: string;
 };
 
-export default function VerifyOtp({ email, expiresInMinutes, otpExpirationSeconds }: Props) {
-    const [remainingSeconds, setRemainingSeconds] = useState(otpExpirationSeconds);
-    const [expired, setExpired] = useState(false);
+function getRemainingSeconds(expiresAt: string): number {
+    const diff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
+    return Math.max(0, diff);
+}
 
-    const redirectToRegister = useCallback(() => {
-        router.visit('/register');
+export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Props) {
+    const [remainingSeconds, setRemainingSeconds] = useState(() => getRemainingSeconds(otpExpiresAt));
+    const [expired, setExpired] = useState(() => getRemainingSeconds(otpExpiresAt) <= 0);
+
+    const redirectToRegister = useCallback(async () => {
+        try {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            await fetch('/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
+                },
+            });
+        } catch {
+            // session may already be invalid — continue redirect anyway
+        }
+        window.location.href = '/register';
     }, []);
 
     useEffect(() => {
@@ -29,19 +47,17 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpirationSecond
         }
 
         const timer = setInterval(() => {
-            setRemainingSeconds((prev) => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    setExpired(true);
-                    redirectToRegister();
-                    return 0;
-                }
-                return prev - 1;
-            });
+            const remaining = getRemainingSeconds(otpExpiresAt);
+            setRemainingSeconds(remaining);
+            if (remaining <= 0) {
+                clearInterval(timer);
+                setExpired(true);
+                redirectToRegister();
+            }
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [remainingSeconds, redirectToRegister]);
+    }, [otpExpiresAt, redirectToRegister]);
 
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
