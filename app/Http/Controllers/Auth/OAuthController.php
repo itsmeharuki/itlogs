@@ -106,6 +106,7 @@ class OAuthController extends Controller
                 'auth_provider' => $provider,
                 'auth_provider_id' => $profile['id'],
                 'avatar' => $profile['avatar'],
+                'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
 
             return $user;

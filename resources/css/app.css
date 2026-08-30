@@ -345,7 +345,7 @@
  * Must come AFTER all @layer rules so it wins by cascade order.
  * ═══════════════════════════════════════════════════════════════ */
 html {
-    font-size: clamp(11.52px, calc(7.04px + 1.4vw), 16px);
+    font-size: clamp(11.52px, calc(7.04px + 1.4vw), 15px);
     overflow-x: clip;
     scrollbar-width: none;
 }

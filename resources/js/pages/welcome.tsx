@@ -259,15 +259,15 @@ export default function Welcome() {
             {/* Zoomed out ~7% so more of the page fits on screen */}
             <div className="page-scale">
                 {/* ============ HERO ============ */}
-                <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col items-center justify-center overflow-hidden pt-20 pb-14 text-center sm:min-h-0 sm:justify-start sm:pt-[calc(5rem-4vh)] sm:pb-16">
+                <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col items-center justify-center overflow-hidden pt-20 pb-14 text-center sm:min-h-[calc(100dvh-4.5rem)] sm:justify-center sm:py-0">
                     {/* Mobile only: nudge the centered hero up ~7% of the viewport
                     height so it doesn't sit dead-centre on small screens. */}
-                    <div className="flex w-full -translate-y-[7vh] flex-col items-center sm:translate-y-0">
+                    <div className="flex w-full -translate-y-[7vh] flex-col items-center sm:-translate-y-[5vh]">
                         <Reveal>
                             <div className="relative inline-block">
                                 {/* Cartoon sticker badge - tilted, pixel corners, wobbling,
                             with pixel star sparkles around it */}
-                                <span className="inline-flex animate-sticker-wobble items-center gap-2.5 bg-yellow-400 px-5 py-2 font-cartoon text-base font-bold tracking-[0.12em] text-zinc-900 uppercase shadow-cartoon-sm pixel-corner transition-transform duration-300 hover:scale-105">
+                                <span className="inline-flex animate-sticker-wobble items-center gap-2.5 bg-yellow-400 px-5 py-2 font-cartoon text-base font-bold tracking-[0.12em] text-zinc-900 uppercase shadow-cartoon-sm pixel-corner transition-transform duration-300 hover:scale-105 sm:text-xl">
                                     <Blocks className="size-5 stroke-[2.5]" />
                                     <span className="flex items-center gap-1.5">
                                         Blockchain
@@ -282,7 +282,7 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={100}>
-                            <h1 className="mt-[1.55rem] max-w-4xl font-cartoon text-5xl leading-[1.28] font-bold tracking-[0.05em] text-zinc-900 uppercase sm:mt-6 sm:text-7xl sm:leading-tight dark:text-zinc-100">
+                            <h1 className="mt-[1.55rem] max-w-4xl font-cartoon text-5xl leading-[1.28] font-bold tracking-[0.05em] text-zinc-900 uppercase sm:mt-6 sm:max-w-3xl sm:text-[4.25rem] sm:leading-tight dark:text-zinc-100">
                                 Know Where{' '}
                                 <span className="bg-yellow-400 px-2 text-zinc-900">
                                     Your Eggs
@@ -294,7 +294,7 @@ export default function Welcome() {
                         </Reveal>
 
                         <Reveal delay={200}>
-                            <p className="mt-[1.55rem] max-w-xl px-4 font-sans text-2xl leading-[1.66] font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:max-w-4xl sm:px-0 sm:text-3xl sm:leading-relaxed dark:text-zinc-100/70">
+                            <p className="mt-[1.55rem] max-w-xl px-4 font-sans text-2xl leading-[1.66] font-medium tracking-[0.02em] text-zinc-900/70 sm:mt-6 sm:max-w-2xl sm:px-0 sm:text-[1.7rem] sm:leading-relaxed dark:text-zinc-100/70">
                                 Scan any egg tray to trace its{' '}
                                 <strong className="font-bold text-orange-600">
                                     full journey
@@ -312,7 +312,7 @@ export default function Welcome() {
                                 <Button
                                     asChild
                                     size="lg"
-                                    className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
+                                    className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-xl"
                                 >
                                     <Link
                                         href={
@@ -336,7 +336,7 @@ export default function Welcome() {
                                         size="lg"
                                         variant="outline"
                                         onClick={openVerify}
-                                        className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-base"
+                                        className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-xl"
                                     >
                                         <ScanSearch className="size-4 sm:size-5 stroke-[2.5]" />
                                         Scan
@@ -414,10 +414,10 @@ export default function Welcome() {
                                 <ShieldCheck className="size-4 stroke-[2.5]" />
                                 TRUSTED, FARM TO SHELF
                             </span>
-                            <h2 className="relative mx-auto mt-5 max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:text-5xl dark:text-zinc-100">
+                            <h2 className="relative mx-auto mt-5 max-w-3xl font-cartoon text-4xl font-bold tracking-wide text-zinc-900 uppercase sm:max-w-3xl sm:text-4xl dark:text-zinc-100">
                                 Know exactly where your eggs come from?
                             </h2>
-                            <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80 dark:text-zinc-100/80">
+                            <p className="relative mx-auto mt-3 max-w-2xl font-sans text-lg font-medium text-zinc-900/80 sm:max-w-2xl sm:text-lg dark:text-zinc-100/80">
                                 Producers can track their own batches. Shoppers
                                 can check any tray label they already have in
                                 hand.
