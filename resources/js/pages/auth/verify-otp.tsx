@@ -24,21 +24,9 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
     const [remainingSeconds, setRemainingSeconds] = useState(() => getRemainingSeconds(otpExpiresAt));
     const [expired, setExpired] = useState(() => getRemainingSeconds(otpExpiresAt) <= 0);
 
-    const redirectToRegister = useCallback(async () => {
-        try {
-            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            await fetch('/logout', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    ...(token ? { 'X-CSRF-TOKEN': token } : {}),
-                },
-            });
-        } catch {
-            // session may already be invalid — continue redirect anyway
-        }
-        window.location.href = '/register';
+    const redirectToRegister = useCallback(() => {
+        // Server-side logout + redirect — no client-side fetch needed.
+        window.location.href = '/verify/otp/expired';
     }, []);
 
     useEffect(() => {

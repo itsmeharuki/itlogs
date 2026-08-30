@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -89,6 +90,19 @@ class OtpVerificationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('A new code has been sent to your email.')]);
 
         return back();
+    }
+
+    /**
+     * Log the user out and redirect to register — used when the OTP countdown
+     * expires so the user is no longer trapped on the verification page.
+     */
+    public function logoutAndRedirect(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('register');
     }
 
     /**
