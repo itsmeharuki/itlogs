@@ -43,10 +43,15 @@ class OtpVerificationController extends Controller
                 ->first();
         }
 
+        // Always provide a valid ISO timestamp — fallback to now + config seconds.
+        $otpExpiresAt = $activeOtp?->expires_at
+            ? $activeOtp->expires_at->copy()->timezone('UTC')->toIso8601String()
+            : now('UTC')->addSeconds((int) config('otp.expiration_seconds', 60))->toIso8601String();
+
         return Inertia::render('auth/verify-otp', [
             'email' => $this->maskEmail($user->email),
             'expiresInMinutes' => OtpService::EXPIRES_IN_MINUTES,
-            'otpExpiresAt' => $activeOtp->expires_at->toISOString(),
+            'otpExpiresAt' => $otpExpiresAt,
         ]);
     }
 

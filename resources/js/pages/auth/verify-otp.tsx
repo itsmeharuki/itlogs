@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ type Props = {
 };
 
 function getRemainingSeconds(expiresAt: string): number {
+    if (!expiresAt) return 0;
     const timestamp = new Date(expiresAt).getTime();
     if (Number.isNaN(timestamp)) return 0;
     const diff = Math.floor((timestamp - Date.now()) / 1000);
@@ -25,9 +26,15 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
     const [expired, setExpired] = useState(() => getRemainingSeconds(otpExpiresAt) <= 0);
 
     const redirectToRegister = useCallback(() => {
-        // Server-side logout + redirect — no client-side fetch needed.
         window.location.href = '/verify/otp/expired';
     }, []);
+
+    // If timestamp is invalid/missing, redirect immediately — don't trap the user.
+    useEffect(() => {
+        if (!otpExpiresAt || Number.isNaN(new Date(otpExpiresAt).getTime())) {
+            redirectToRegister();
+        }
+    }, [otpExpiresAt, redirectToRegister]);
 
     useEffect(() => {
         if (remainingSeconds <= 0) {
@@ -142,6 +149,16 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                     <p className="font-pixel text-[11px] tracking-wider text-zinc-900/40 dark:text-zinc-100/40">
                         CODE EXPIRES IN {expiresInMinutes} MINUTES
                     </p>
+                </div>
+
+                {/* Escape hatch — always visible so user is never trapped */}
+                <div className="mt-2 border-t border-zinc-900/10 pt-4 text-center dark:border-zinc-100/10">
+                    <Link
+                        href="/"
+                        className="font-sans text-xs font-medium text-zinc-900/40 underline-offset-2 hover:underline dark:text-zinc-100/40"
+                    >
+                        ← Back to home
+                    </Link>
                 </div>
             </div>
         </>
