@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\Auth\OtpVerificationController;
 use App\Http\Controllers\Auth\ProfileCompletionController;
-use App\Http\Controllers\AddressController;
+use App\Http\Controllers\BatchApiController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
@@ -28,45 +29,31 @@ Route::middleware('auth')->group(function () {
     Route::get('/verify', [OtpVerificationController::class, 'show'])->name('verification.notice');
     Route::get('/verify/otp', [OtpVerificationController::class, 'show'])->name('verification.otp.show');
     Route::post('/verify', [OtpVerificationController::class, 'verify'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:6,1')
         ->name('verification.otp.verify');
     Route::post('/verify/resend', [OtpVerificationController::class, 'resend'])
-        ->middleware('throttle:3,5')
+        ->middleware('throttle:3,1')
         ->name('verification.otp.resend');
-    Route::get('/verify/otp/expired', [OtpVerificationController::class, 'logoutAndRedirect'])
-        ->name('verification.otp.expired');
 
-    // Profile completion store — used by the CompleteProfileModal on the dashboard.
+    // Profile completion (after OTP verification)
     Route::post('/complete-profile', [ProfileCompletionController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('profile.complete.store');
 });
 
-// Social sign-in (Google) - Authorization Code flow
-Route::middleware('guest')->group(function () {
-    Route::get('/auth/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
-    Route::get('/auth/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
+// Google OAuth
+Route::middleware('guest')->prefix('auth')->group(function () {
+    Route::get('/{provider}', [OAuthController::class, 'redirect'])->name('oauth.redirect');
+    Route::get('/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 });
 
-// Public consumer verification (zero login) - rate limited
-Route::middleware('guest')->group(function () {
-    Route::get('/trace', [ConsumerController::class, 'lookup'])
-        ->middleware('throttle:60,1')
-        ->name('trace.lookup');
-    Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
-        ->middleware('throttle:60,1')
-        ->name('trace.inspect');
-    Route::get('/trace/{batch}', [ConsumerController::class, 'show'])
-        ->middleware('throttle:60,1')
-        ->name('trace.show');
-});
+// Consumer trace (public)
+Route::get('/trace/{batch}', [ConsumerController::class, 'show'])->name('trace.show');
 
-// Dashboard + shared pages — auth + verified only.
-// Incomplete profiles see the CompleteProfileModal (no separate page).
+// Dashboard — accessible with just auth + verified (profile modal handles incomplete profiles)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Full-page chat (mobile) — requires complete profile
     Route::get('/chat', fn () => \Inertia\Inertia::render('chat/index'))->name('chat.index')->middleware('profile');
 
     // Philippine Address API (PSGC)
@@ -79,6 +66,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:30,1');
     Route::post('/api/chat/stream', [ChatController::class, 'stream'])
         ->middleware('throttle:30,1');
+
+    // Batch lookup API (used by scan pages)
+    Route::get('/api/batches/{batch}', [BatchApiController::class, 'show'])->name('api.batches.show');
 });
 
 // Role-specific workspaces — require complete profile.
@@ -97,7 +87,7 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     // TASK 4 - Logistics: scan-to-take-custody dashboard
     Route::middleware('role:LOGISTICS')->prefix('logistics')->name('logistics.')->group(function () {
         Route::get('/', [LogisticsController::class, 'index'])->name('index');
-        Route::get('/available', [LogisticsController::class, 'available'])->name('available');
+        Route::get('/scan', fn () => inertia('logistics/scan'))->name('scan');
         Route::post('/batches/{batch}/pickup', [LogisticsController::class, 'pickup'])
             ->middleware('throttle:30,1')
             ->name('batches.pickup');
@@ -111,6 +101,7 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     Route::middleware('role:RETAIL')->prefix('retail')->name('retail.')->group(function () {
         Route::get('/', [RetailController::class, 'index'])->name('index');
         Route::get('/incoming', [RetailController::class, 'incoming'])->name('incoming');
+        Route::get('/scan', fn () => inertia('retail/scan'))->name('scan');
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
             ->middleware('throttle:30,1')
             ->name('batches.receive');

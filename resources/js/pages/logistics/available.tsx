@@ -1,14 +1,15 @@
 import { Head, router } from '@inertiajs/react';
-import { ClipboardCheck, Egg, PackageCheck, Search } from 'lucide-react';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { ClipboardCheck, Egg, PackageCheck, QrCode, Search } from 'lucide-react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
-import { pickup } from '@/routes/logistics/batches';
+import { pickup, scan } from '@/routes/logistics/batches';
 import type { EggBatch, PaginationMeta } from '@/types';
-import { useState } from 'react';
+
 
 type Props = {
     available: EggBatch[];
@@ -44,10 +45,18 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
                                 Available at Farms
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Batches waiting for pickup. Scan or tap to take
-                                custody.
+                                Scan a farmer's QR code to add their batch here, then take custody.
                             </p>
                         </div>
+                        <Button
+                            asChild
+                            className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                        >
+                            <a href="/logistics/scan">
+                                <QrCode className="size-4" />
+                                Scan QR
+                            </a>
+                        </Button>
                     </div>
 
                     {/* ── Available list ── */}
@@ -64,8 +73,8 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
 
                         {available.length === 0 ? (
                             <EmptyState
-                                title="No batches available"
-                                description="New labels appear here as farms record them."
+                                title="No batches scanned yet"
+                                description="Scan a farmer's QR code to add their batch to your Available list."
                             />
                         ) : (
                             <>
@@ -187,8 +196,8 @@ export default function LogisticsAvailable({ available, pagination }: Props) {
                     {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
                     {available.length === 0 ? (
                         <EmptyState
-                            title="No batches available"
-                            description="New labels appear here as farms record them."
+                            title="No batches scanned yet"
+                            description="Scan a farmer's QR code to add their batch to your list."
                             variant="compact"
                         />
                     ) : (

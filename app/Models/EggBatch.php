@@ -145,4 +145,20 @@ class EggBatch extends Model
     {
         return $this->hasMany(CustodyLog::class, 'egg_batch_id')->orderBy('created_at', 'asc');
     }
+
+    /**
+     * @return HasMany<BatchShare, $this>
+     */
+    public function shares(): HasMany
+    {
+        return $this->hasMany(BatchShare::class, 'egg_batch_id');
+    }
+
+    /**
+     * @return HasMany<RetailShare, $this>
+     */
+    public function retailShares(): HasMany
+    {
+        return $this->hasMany(RetailShare::class, 'egg_batch_id');
+    }
 }

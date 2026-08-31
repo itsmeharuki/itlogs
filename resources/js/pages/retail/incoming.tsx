@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Package, PackageCheck, Search } from 'lucide-react';
+import { Package, PackageCheck, QrCode, Search } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
@@ -44,9 +44,18 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                             Incoming
                         </h1>
                         <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                            Deliveries from distributors waiting to be received.
+                            Scan a distributor's or farm's QR code to add batches here.
                         </p>
                     </div>
+                    <Button
+                        asChild
+                        className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                    >
+                        <a href="/retail/scan">
+                            <QrCode className="size-4" />
+                            Scan QR
+                        </a>
+                    </Button>
                 </div>
 
                 {/* ── Incoming list ── */}
@@ -63,8 +72,8 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 
                     {incoming.length === 0 ? (
                         <EmptyState
-                            title="No incoming deliveries"
-                            description="Deliveries will appear here when distributors send them."
+                            title="No batches scanned yet"
+                            description="Scan a distributor's or farm's QR code to add their batch to your Incoming list."
                         />
                     ) : (
                         <>

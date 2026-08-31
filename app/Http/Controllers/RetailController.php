@@ -52,13 +52,13 @@ class RetailController extends Controller
     }
 
     /**
-     * Incoming deliveries from distributors.
+     * Incoming deliveries — batches that are IN_CUSTODY (with distributor) or CREATED (direct from farm).
      */
     public function incoming(): Response
     {
         $incoming = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('status', EggBatch::STATUS_IN_CUSTODY)
+            ->whereIn('status', [EggBatch::STATUS_IN_CUSTODY, EggBatch::STATUS_CREATED])
             ->latest('created_at')
             ->paginate(15)
             ->withQueryString();
@@ -70,15 +70,17 @@ class RetailController extends Controller
     }
 
     /**
-     * Scan-to-receive: a single scan moves the delivery onto the shelf and
-     * assigns the store as the accountable owner. No forms, no extra taps.
+     * Scan-to-receive: scan the QR code to receive the batch directly to shelf.
      */
     public function receive(EggBatch $batch, Request $request): RedirectResponse
     {
-        if ($batch->status !== EggBatch::STATUS_IN_CUSTODY) {
-            $message = $batch->status === EggBatch::STATUS_CREATED
-                ? "Batch {$batch->reference_code} is still at the farm."
-                : "Batch {$batch->reference_code} is not an incoming delivery.";
+        if (! in_array($batch->status, [EggBatch::STATUS_IN_CUSTODY, EggBatch::STATUS_CREATED])) {
+            $message = match ($batch->status) {
+                EggBatch::STATUS_DELIVERED => "Batch {$batch->reference_code} is already on the shelf.",
+                EggBatch::STATUS_REJECTED => "Batch {$batch->reference_code} was rejected.",
+                EggBatch::STATUS_RECALLED => "Batch {$batch->reference_code} is under recall.",
+                default => "Batch {$batch->reference_code} cannot be received.",
+            };
 
             Inertia::flash('toast', ['type' => 'warning', 'message' => $message]);
 
@@ -87,7 +89,7 @@ class RetailController extends Controller
 
         $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_DELIVERED, []);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} received and delivered."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} received and delivered to shelf."]);
 
         return back();
     }
