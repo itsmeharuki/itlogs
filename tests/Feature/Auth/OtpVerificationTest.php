@@ -28,7 +28,7 @@ test('verified users skip the otp screen', function () {
 
     $response = $this->actingAs($user)->get(route('verification.otp.show'));
 
-    $response->assertRedirect(route('profile.complete', absolute: false));
+    $response->assertRedirect(route('dashboard', absolute: false));
 });
 
 test('users can verify their email with the emailed code', function () {
@@ -45,7 +45,7 @@ test('users can verify their email with the emailed code', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.complete', absolute: false));
+        ->assertRedirect(route('dashboard', absolute: false));
 
     expect($user->fresh()->email_verified_at)->not->toBeNull();
 });

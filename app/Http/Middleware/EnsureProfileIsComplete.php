@@ -45,8 +45,9 @@ class EnsureProfileIsComplete
             return $next($request);
         }
 
-        // Block everything else → force profile completion.
-        return redirect()->route('profile.complete')
+        // Block everything else → send to dashboard where the
+        // CompleteProfileModal will appear.
+        return redirect()->route('dashboard')
             ->with('warning', 'Please complete your profile before continuing.');
     }
 }

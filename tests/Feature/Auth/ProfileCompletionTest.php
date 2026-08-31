@@ -2,16 +2,11 @@
 
 use App\Models\User;
 
-test('profile completion screen renders with selectable roles', function () {
+test('profile completion store accepts valid data', function () {
     $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
 
-    $response = $this->actingAs($user)->get(route('profile.complete'));
-
-    $response->assertOk();
-});
-
-test('users with a completed profile skip the completion screen', function () {
-    $user = User::factory()->create([
+    $response = $this->actingAs($user)->post(route('profile.complete.store'), [
+        'name' => 'Juan Dela Cruz',
         'role' => User::ROLE_FARM,
         'city' => 'Solano',
         'province' => 'Nueva Vizcaya',
@@ -20,9 +15,15 @@ test('users with a completed profile skip the completion screen', function () {
         'business_name' => 'Hillside Poultry Farm',
     ]);
 
-    $response = $this->actingAs($user)->get(route('profile.complete'));
-
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('dashboard renders for verified user with incomplete profile', function () {
+    $user = User::factory()->create(['role' => null, 'name' => null]);
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertOk();
 });
 
 test('profile completion requires role and details', function () {

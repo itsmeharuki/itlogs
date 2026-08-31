@@ -36,8 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/verify/otp/expired', [OtpVerificationController::class, 'logoutAndRedirect'])
         ->name('verification.otp.expired');
 
-    // Post-verification profile completion (role selection + details)
-    Route::get('/complete-profile', [ProfileCompletionController::class, 'show'])->name('profile.complete');
+    // Profile completion store — used by the CompleteProfileModal on the dashboard.
     Route::post('/complete-profile', [ProfileCompletionController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('profile.complete.store');
@@ -62,7 +61,9 @@ Route::middleware('guest')->group(function () {
         ->name('trace.show');
 });
 
-Route::middleware(['auth', 'verified', 'profile'])->group(function () {
+// Dashboard + shared pages — auth + verified only.
+// Incomplete profiles see the CompleteProfileModal (no separate page).
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Full-page chat (mobile)
@@ -78,7 +79,10 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
         ->middleware('throttle:30,1');
     Route::post('/api/chat/stream', [ChatController::class, 'stream'])
         ->middleware('throttle:30,1');
+});
 
+// Role-specific workspaces — require complete profile.
+Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     // TASK 3 - Farm origin: harvest & minting
     Route::middleware('role:FARM')->prefix('farm')->name('farm.')->group(function () {
         Route::get('/batches', [FarmBatchController::class, 'index'])->name('batches.index');

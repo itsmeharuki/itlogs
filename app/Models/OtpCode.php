@@ -21,8 +21,6 @@ class OtpCode extends Model
 {
     public const PURPOSE_EMAIL_VERIFICATION = 'email_verification';
 
-    public const MAX_ATTEMPTS = 5;
-
     protected $fillable = [
         'user_id',
         'code',

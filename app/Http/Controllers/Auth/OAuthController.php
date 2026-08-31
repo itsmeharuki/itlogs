@@ -80,6 +80,9 @@ class OAuthController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('You are signed in.')]);
 
+        // Google OAuth users skip OTP — go straight to the dashboard.
+        // If their profile is incomplete, the dashboard will show the
+        // CompleteProfileModal automatically.
         return redirect()->route('dashboard');
     }
 
@@ -95,6 +98,11 @@ class OAuthController extends Controller
             ->first();
 
         if ($user) {
+            // Ensure Google OAuth users always have a verified email.
+            if ($user->email_verified_at === null) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
+
             return $user;
         }
 
@@ -112,14 +120,20 @@ class OAuthController extends Controller
             return $user;
         }
 
-        return User::create([
+        // Create the user first (email_verified_at is not mass-assignable).
+        $user = User::create([
             'name' => $profile['name'],
             'email' => $profile['email'],
             'password' => Str::password(32),
-            'email_verified_at' => now(),
             'auth_provider' => $provider,
             'auth_provider_id' => $profile['id'],
             'avatar' => $profile['avatar'],
         ]);
+
+        // Google-verified emails are trusted — mark as verified immediately
+        // so the user goes straight to profile completion (no OTP needed).
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $user;
     }
 }

@@ -23,8 +23,9 @@ class ProfileCompletionController extends Controller
             return redirect()->route('dashboard');
         }
 
-        // Must verify email via OTP before completing profile.
-        if ($user->email_verified_at === null) {
+        // Manual registration users must verify via OTP before completing profile.
+        // Social auth users (Google) are already verified by the provider.
+        if (! $user->usesSocialAuth() && $user->email_verified_at === null) {
             return redirect()->route('verification.otp.show');
         }
 

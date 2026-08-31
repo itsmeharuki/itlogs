@@ -11,9 +11,28 @@ use Illuminate\Support\Facades\Notification;
 class OtpService
 {
     /**
-     * Lifetime of a code in minutes.
+     * Get the OTP expiration time in minutes from config.
      */
-    public const EXPIRES_IN_MINUTES = 10;
+    public static function expiresInMinutes(): int
+    {
+        return (int) config('otp.expiration_minutes', 10);
+    }
+
+    /**
+     * Get the maximum verification attempts from config.
+     */
+    public static function maxAttempts(): int
+    {
+        return (int) config('otp.max_attempts', 5);
+    }
+
+    /**
+     * Get the OTP code length from config.
+     */
+    public static function codeLength(): int
+    {
+        return (int) config('otp.code_length', 6);
+    }
 
     /**
      * Generate a new code for the given purpose, invalidating any previous
@@ -27,16 +46,20 @@ class OtpService
             ->whereNull('consumed_at')
             ->update(['consumed_at' => now()]);
 
-        $code = (string) random_int(100000, 999999);
+        $minutes = self::expiresInMinutes();
+        $length = self::codeLength();
+        $min = (int) str_repeat('1', $length);
+        $max = (int) str_repeat('9', $length);
+        $code = (string) random_int($min, $max);
 
         OtpCode::create([
             'user_id' => $user->id,
             'code' => Hash::make($code),
             'purpose' => $purpose,
-            'expires_at' => now()->addMinutes(self::EXPIRES_IN_MINUTES),
+            'expires_at' => now()->addMinutes($minutes),
         ]);
 
-        Notification::send($user, new OtpVerification($code, self::EXPIRES_IN_MINUTES));
+        Notification::send($user, new OtpVerification($code, $minutes));
     }
 
     /**
@@ -55,11 +78,12 @@ class OtpService
 
         if (! Hash::check($submittedCode, $record->code)) {
             $attempts = $record->attempts + 1;
+            $maxAttempts = self::maxAttempts();
 
             $record->update([
                 'attempts' => $attempts,
                 // Lock the code after repeated failures to prevent brute force.
-                'consumed_at' => $attempts >= OtpCode::MAX_ATTEMPTS ? now() : $record->consumed_at,
+                'consumed_at' => $attempts >= $maxAttempts ? now() : $record->consumed_at,
             ]);
 
             return false;
