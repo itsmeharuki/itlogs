@@ -364,7 +364,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
-            <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl dark:border-zinc-100/25 dark:bg-zinc-800">
+            <div className="mx-4 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl pb-20 sm:pb-0 dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
                 <span
                     aria-hidden
@@ -605,7 +605,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                             {/* Footer */}
                             <div className="border-t border-zinc-200 px-6 py-4 sm:px-8 dark:border-zinc-100/25">
                                 <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-                                    <div className="flex items-center gap-2 text-xs text-zinc-900/40 dark:text-zinc-100/40">
+                                    <div className="hidden items-center gap-2 text-xs text-zinc-900/40 sm:flex dark:text-zinc-100/40">
                                         <Egg className="size-3.5" />
                                         <span className="font-medium">
                                             {role
@@ -617,7 +617,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         type="submit"
                                         disabled={processing || !role}
                                         data-test="complete-profile-button"
-                                        className="w-full rounded-xl font-sans font-semibold sm:w-auto"
+                                        className="w-full rounded-xl py-3.5 text-base font-bold tracking-wide sm:w-auto sm:py-2.5"
                                     >
                                         {processing && <Spinner />}
                                         Finish setup
