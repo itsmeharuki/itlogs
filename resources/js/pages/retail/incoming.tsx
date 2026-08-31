@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Package, PackageCheck, Search } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
+import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,20 +62,10 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     </div>
 
                     {incoming.length === 0 ? (
-                        <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/30 px-5 py-16 text-center dark:bg-yellow-400/5">
-                            <span className="flex size-14 items-center justify-center rounded-xl bg-yellow-400">
-                                <PackageCheck className="size-7 stroke-[2.5] text-zinc-900" />
-                            </span>
-                            <div>
-                                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                    No incoming deliveries
-                                </p>
-                                <p className="mt-1 text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                    Deliveries will appear here when
-                                    distributors send them.
-                                </p>
-                            </div>
-                        </div>
+                        <EmptyState
+                            title="No incoming deliveries"
+                            description="Deliveries will appear here when distributors send them."
+                        />
                     ) : (
                         <>
                             {/* Search */}

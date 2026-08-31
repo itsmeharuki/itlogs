@@ -364,7 +364,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
-            <div className="mx-4 max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl pb-20 sm:pb-0 dark:border-zinc-100/25 dark:bg-zinc-800">
+            <div className="mx-4 max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl pb-20 sm:max-h-[85vh] sm:pb-0 dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
                 <span
                     aria-hidden

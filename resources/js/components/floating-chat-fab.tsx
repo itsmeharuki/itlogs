@@ -5,7 +5,7 @@ const STORAGE_KEY = 'chat-fab-pos';
 
 type Position = { x: number; y: number };
 
-const SZ = 56;
+const SZ = 64;
 const MARGIN = 12;
 
 function getSavedPosition(): Position | null {
@@ -134,7 +134,7 @@ export function FloatingChatFAB() {
 
     return (
         <div
-            className="fixed z-[999] md:hidden select-none"
+            className="fixed z-40 md:hidden select-none"
             style={{
                 left: pos.x,
                 top: pos.y,
@@ -150,10 +150,11 @@ export function FloatingChatFAB() {
         >
             <button
                 type="button"
-                className={`flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/30 transition-transform ${dragging ? 'scale-90 opacity-90' : 'active:scale-90'}`}
+                className={`flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/30 transition-transform ${dragging ? 'scale-90 opacity-90' : 'active:scale-90'}`}
                 style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-                <MessageSquare className="size-6 fill-white/20" />
+                <span className="absolute inset-0 animate-[glow-pulse_2.5s_ease-in-out_infinite] rounded-full" />
+                <MessageSquare className="size-7 fill-white/20" />
             </button>
         </div>
     );

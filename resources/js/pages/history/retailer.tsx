@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Truck } from 'lucide-react';
 import { BatchHistoryCard } from '@/components/batch-history-card';
+import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import type { EggBatch, PaginationMeta } from '@/types';
 
@@ -66,21 +67,12 @@ export default function RetailerHistory({ batches, pagination }: Props) {
 
                 {/* ── Batch History List ── */}
                 {batches.length === 0 ? (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
-                        <div className="flex items-center gap-3">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
-                                <Truck className="size-5 text-orange-500" />
-                            </span>
-                            <div className="min-w-0 flex-1">
-                                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                    No history yet
-                                </p>
-                                <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                    Receive deliveries from distributors to build your history.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <EmptyState
+                        icon={Truck}
+                        title="No history yet"
+                        description="Receive deliveries from distributors to build your history."
+                        variant="compact"
+                    />
                 ) : (
                     <div className="flex flex-col gap-2.5">
                         {batches.map((batch) => (

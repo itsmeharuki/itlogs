@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch-form';
+import { EmptyState } from '@/components/empty-state';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
@@ -175,26 +176,19 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Batch list ── */}
                     {batches.length === 0 ? (
-                        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-yellow-400/70 bg-yellow-100/30 px-5 py-12 text-center dark:bg-yellow-400/5">
-                            <span className="flex size-12 items-center justify-center rounded-xl bg-yellow-400">
-                                <Egg className="size-6 stroke-[2.5] text-zinc-900" />
-                            </span>
-                            <div>
-                                <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                    No batches yet
-                                </p>
-                                <p className="mt-1 text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                    Record your first batch to get a tracking label.
-                                </p>
-                            </div>
-                            <Button
-                                onClick={() => setShowCreateModal(true)}
-                                className="mt-1 rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                            >
-                                <CirclePlus className="size-5" />
-                                Record a Batch
-                            </Button>
-                        </div>
+                        <EmptyState
+                            title="No batches yet"
+                            description="Record your first batch to get a tracking label."
+                            action={
+                                <Button
+                                    onClick={() => setShowCreateModal(true)}
+                                    className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                                >
+                                    <CirclePlus className="size-5" />
+                                    Record a Batch
+                                </Button>
+                            }
+                        />
                     ) : (
                         <>
                             {/* Mobile: native-style cards */}
@@ -459,21 +453,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
                     {batches.length === 0 ? (
-                        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
-                            <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
-                                    <Egg className="size-5 text-orange-500" />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                        No batches yet
-                                    </p>
-                                    <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                        Record your first batch to get a tracking label.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        <EmptyState
+                            title="No batches yet"
+                            description="Record your first batch to get a tracking label."
+                            variant="compact"
+                        />
                     ) : (
                         <div className="flex flex-col gap-2.5">
                             {batches.map((batch) => (
@@ -554,7 +538,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex !max-h-[95dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-orange-200 sm:!max-w-[53rem] dark:sm:!border-orange-100/30 dark:!bg-zinc-800">
+                <DialogContent className="!flex !max-h-[82dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-orange-200 sm:!max-w-[53rem] dark:sm:!border-orange-100/30 dark:!bg-zinc-800">
                     {/* Header */}
                     <DialogHeader className="border-b border-orange-100 bg-orange-50/50 px-4 py-3 text-left sm:px-6 sm:py-5 dark:border-orange-100/15 dark:bg-orange-900/10">
                         <div className="flex items-center gap-3">

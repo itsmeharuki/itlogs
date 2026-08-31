@@ -12,6 +12,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { CompleteProfileModal } from '@/components/complete-profile-modal';
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/utils';
 import { dashboard } from '@/routes';
@@ -147,11 +148,11 @@ export default function Dashboard({
                     </h2>
 
                     {recentBatches.length === 0 ? (
-                        <div className="rounded-2xl border-2 border-dashed border-yellow-400/70 bg-yellow-100/40 px-5 py-12 text-center dark:bg-yellow-400/5">
-                            <p className="text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                No batches yet.
-                            </p>
-                        </div>
+                        <EmptyState
+                            title="No batches yet"
+                            description="Record your first batch to get started."
+                            variant="compact"
+                        />
                     ) : (
                         <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
                             <ul className="divide-y divide-zinc-100 dark:divide-zinc-100/25">
