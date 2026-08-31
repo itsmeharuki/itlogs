@@ -173,7 +173,7 @@ function ScrollDropdown({
                     disabled={disabled || loading}
                     onClick={() => setOpen((o) => !o)}
                     className={cn(
-                        'flex h-9 w-full items-center rounded-xl border px-3 pr-8 text-left text-sm font-medium transition-colors outline-none',
+                        'flex h-11 w-full items-center rounded-xl border px-3 pr-8 text-left text-sm font-medium transition-colors outline-none',
                         'border-zinc-200 bg-brand-white text-zinc-900',
                         'focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20',
                         'disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-400',
@@ -604,7 +604,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
                             {/* Footer */}
                             <div className="border-t border-zinc-200 px-6 py-4 sm:px-8 dark:border-zinc-100/25">
-                                <div className="flex items-center justify-between gap-3">
+                                <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
                                     <div className="flex items-center gap-2 text-xs text-zinc-900/40 dark:text-zinc-100/40">
                                         <Egg className="size-3.5" />
                                         <span className="font-medium">
@@ -617,7 +617,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
                                         type="submit"
                                         disabled={processing || !role}
                                         data-test="complete-profile-button"
-                                        className="rounded-xl font-sans font-semibold"
+                                        className="w-full rounded-xl font-sans font-semibold sm:w-auto"
                                     >
                                         {processing && <Spinner />}
                                         Finish setup

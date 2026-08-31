@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     ChevronLeft,
@@ -36,7 +36,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { useChat } from '@/contexts/chat-context';
+
 import { useVerify } from '@/contexts/verify-context';
 import { useInitials } from '@/hooks/use-initials';
 import { userAvatarUrl } from '@/lib/utils';
@@ -151,7 +151,7 @@ export function AppSidebar() {
     const { state, toggleSidebar } = useSidebar();
     const getInitials = useInitials();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
-    const { openChat } = useChat();
+
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -219,13 +219,13 @@ export function AppSidebar() {
                                         asChild
                                         className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-6"
                                     >
-                                        <button
-                                            type="button"
-                                            onClick={openChat}
+                                        <Link
+                                            href="/chat"
+                                            onClick={() => toggleSidebar()}
                                         >
                                             <MessageSquare />
                                             <span>ItLogs Assistant</span>
-                                        </button>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
