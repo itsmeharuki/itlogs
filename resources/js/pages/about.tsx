@@ -244,11 +244,11 @@ export default function About() {
                         </p>
                     </div>
 
-                    <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:grid-cols-4">
                         {TEAM_MEMBERS.map((member) => (
                             <div
                                 key={member.name}
-                                className="group relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-zinc-900 bg-brand-white px-6 pt-7 pb-6 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800"
+                                className="group relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-zinc-900 bg-brand-white px-4 pt-5 pb-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-md sm:px-6 sm:pt-7 sm:pb-6 dark:border-zinc-100/25 dark:bg-zinc-800"
                             >
                                 {/* Diagonal stripe pattern */}
                                 <span className="pointer-events-none absolute inset-0 opacity-[0.035] transition-opacity duration-300 group-hover:opacity-[0.07] dark:opacity-[0.06] dark:group-hover:opacity-[0.1]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgb(249,115,22) 6px, rgb(249,115,22) 7px)' }} />
@@ -259,7 +259,7 @@ export default function About() {
                                 {/* ── Photo (Level 1 — strongest) ── */}
                                 <div className="relative z-10">
                                     <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-orange-400/50 transition-transform duration-500 group-hover:rotate-[20deg] dark:border-orange-400/25" />
-                                    <div className="relative size-28 overflow-hidden rounded-full border-4 border-zinc-900 shadow-cartoon transition-transform duration-300 group-hover:scale-105 dark:border-zinc-100/25">
+                                    <div className="relative size-20 overflow-hidden rounded-full border-4 border-zinc-900 shadow-cartoon transition-transform duration-300 group-hover:scale-105 sm:size-28 dark:border-zinc-100/25">
                                         <img
                                             src={member.image}
                                             alt={member.name}
@@ -269,32 +269,32 @@ export default function About() {
                                 </div>
 
                                 {/* ── Name (Level 2 — primary text) ── */}
-                                <h3 className="relative z-10 mt-4 text-center font-cartoon text-xl font-extrabold tracking-wide text-zinc-900 uppercase dark:text-zinc-50">
+                                <h3 className="relative z-10 mt-3 text-center font-cartoon text-base font-extrabold tracking-wide text-zinc-900 uppercase sm:mt-4 sm:text-xl dark:text-zinc-50">
                                     {member.name}
                                 </h3>
 
                                 {/* ── Role icon (Level 3 — secondary) ── */}
-                                <span className="relative z-10 mt-2.5 flex size-8 items-center justify-center rounded-full border-2 border-zinc-900/10 bg-orange-500/10 dark:border-zinc-100/10 dark:bg-orange-500/15">
-                                    <member.icon className="size-4 stroke-[2.5] text-orange-500/70 dark:text-orange-400/60" />
+                                <span className="relative z-10 mt-2 flex size-7 items-center justify-center rounded-full border-2 border-zinc-900/10 bg-orange-500/10 sm:mt-2.5 sm:size-8 dark:border-zinc-100/10 dark:bg-orange-500/15">
+                                    <member.icon className="size-3.5 stroke-[2.5] text-orange-500/70 sm:size-4 dark:text-orange-400/60" />
                                 </span>
 
                                 {/* ── Role text (Level 3 — secondary) ── */}
-                                <p className="relative z-10 mt-1.5 text-center font-sans text-[11px] font-semibold uppercase tracking-widest text-zinc-900/45 dark:text-zinc-100/45">
+                                <p className="relative z-10 mt-1 text-center font-sans text-[9px] font-semibold uppercase tracking-widest text-zinc-900/45 sm:mt-1.5 sm:text-[11px] dark:text-zinc-100/45">
                                     {member.role}
                                 </p>
 
                                 {/* Accent bar */}
-                                <span className="relative z-10 mt-3 h-0.5 w-10 rounded-full bg-gradient-to-r from-orange-400 via-yellow-400 to-orange-400 transition-all duration-300 group-hover:w-14 dark:from-orange-500 dark:via-yellow-500 dark:to-orange-500" />
+                                <span className="relative z-10 mt-2 h-0.5 w-8 rounded-full bg-gradient-to-r from-orange-400 via-yellow-400 to-orange-400 transition-all duration-300 group-hover:w-14 sm:mt-3 sm:w-10 dark:from-orange-500 dark:via-yellow-500 dark:to-orange-500" />
 
                                 {/* ── Socials (Level 4 — tertiary) ── */}
-                                <div className="relative z-10 mt-3.5 flex items-center gap-2">
+                                <div className="relative z-10 mt-2.5 flex items-center gap-1.5 sm:mt-3.5 sm:gap-2">
                                     {member.socials.map((social) => (
                                         <a
                                             key={social.label}
                                             href={social.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex size-8 items-center justify-center rounded-full border-2 border-zinc-900/15 bg-zinc-900/5 text-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400 hover:bg-yellow-400 hover:text-zinc-900 dark:border-zinc-100/15 dark:bg-zinc-100/10 dark:text-zinc-100/60 dark:hover:border-orange-400 dark:hover:bg-orange-500 dark:hover:text-zinc-900"
+                                            className="flex size-7 items-center justify-center rounded-full border-2 border-zinc-900/15 bg-zinc-900/5 text-zinc-900/60 transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400 hover:bg-yellow-400 sm:size-8 dark:border-zinc-100/15 dark:bg-zinc-100/10 dark:text-zinc-100/60 dark:hover:border-orange-400 dark:hover:bg-orange-500 dark:hover:text-zinc-900"
                                             aria-label={social.label}
                                         >
                                             <social.icon className="size-3.5 stroke-[2]" />
