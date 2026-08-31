@@ -8,7 +8,7 @@ import type { EggBatch } from '@/types';
 type Props = {
     batch: EggBatch;
     /** Role-specific label shown below the batch code */
-    subtitle?: string;
+    subtitle?: React.ReactNode;
 };
 
 export function BatchHistoryCard({ batch, subtitle }: Props) {
