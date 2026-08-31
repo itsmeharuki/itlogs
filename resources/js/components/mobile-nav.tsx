@@ -15,6 +15,7 @@ export function MobileNav() {
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const { openVerify } = useVerify();
     const role = auth.user?.role as UserRole | undefined;
+    const profileIncomplete = auth.profileIncomplete as boolean | undefined;
     const items = navForRole(role);
     // The farm is the origin source - there is nothing to verify.
     const showVerify = role !== 'FARM';
@@ -25,6 +26,9 @@ export function MobileNav() {
         // any of its sub-pages. The rest match exactly.
         return index === 0 ? isCurrentOrParentUrl(href) : isCurrentUrl(href);
     };
+
+    // Hide nav when profile completion modal is showing
+    if (profileIncomplete) return null;
 
     // Filter out Settings for FARM — accessible from top navbar profile.
     const mobileItems = items.filter((item) => {
