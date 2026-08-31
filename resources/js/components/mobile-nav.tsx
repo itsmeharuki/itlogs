@@ -26,8 +26,11 @@ export function MobileNav() {
         return index === 0 ? isCurrentOrParentUrl(href) : isCurrentUrl(href);
     };
 
-    // Filter out History items from mobile nav — accessible from role pages.
-    const mobileItems = items.filter((item) => !item.title.toLowerCase().includes('history'));
+    // Filter out Settings for FARM — accessible from top navbar profile.
+    const mobileItems = items.filter((item) => {
+        if (isFarm && item.title === 'Settings') return false;
+        return true;
+    });
 
     // Split nav items so the FAB (New Batch / Verify) sits in the CENTER
     // FARM:  [Batches] → FAB → [Settings, Assistant]  (4 slots)
@@ -104,20 +107,20 @@ export function MobileNav() {
                 <button
                     type="button"
                     onClick={() => (window.location.href = '/farm/batches?create=1')}
-                    className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2"
+                    className="absolute left-1/2 top-2 z-10 -translate-x-1/2 -translate-y-full"
                 >
-                    <span className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
-                        <CirclePlus className="size-8" />
+                    <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                        <CirclePlus className="size-7" />
                     </span>
                 </button>
             ) : showVerify ? (
                 <button
                     type="button"
                     onClick={openVerify}
-                    className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2"
+                    className="absolute left-1/2 top-2 z-10 -translate-x-1/2 -translate-y-full"
                 >
-                    <span className="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
-                        <ScanSearch className="size-8" />
+                    <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                        <ScanSearch className="size-7" />
                     </span>
                 </button>
             ) : null}
