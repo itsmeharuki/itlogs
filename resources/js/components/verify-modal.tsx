@@ -342,7 +342,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
     if (isMobile) {
         return (
             <div
-                className={`fixed inset-0 z-[200] flex flex-col bg-white transition-opacity duration-300 dark:bg-zinc-900 ${
+                className={`fixed inset-0 z-[200] flex h-[100dvh] flex-col bg-white transition-opacity duration-300 dark:bg-zinc-900 ${
                     open
                         ? 'pointer-events-auto opacity-100'
                         : 'pointer-events-none opacity-0'
@@ -377,22 +377,45 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 {/* Camera area */}
                 <div className="relative flex-1 bg-black">
                     {state === 'scan' && (
-                        <div className="absolute inset-0">
-                            <Suspense
-                                fallback={
-                                    <div className="flex h-full items-center justify-center">
-                                        <Spinner className="size-7 text-orange-500" />
-                                    </div>
-                                }
-                            >
-                                <CameraQrScanner
-                                    ref={scannerRef}
-                                    key={session}
-                                    fullScreen
-                                    onScan={handleScan}
-                                />
-                            </Suspense>
-                        </div>
+                        <>
+                            <div className="absolute inset-0">
+                                <Suspense
+                                    fallback={
+                                        <div className="flex h-full items-center justify-center">
+                                            <Spinner className="size-7 text-orange-500" />
+                                        </div>
+                                    }
+                                >
+                                    <CameraQrScanner
+                                        ref={scannerRef}
+                                        key={session}
+                                        fullScreen
+                                        onScan={handleScan}
+                                    />
+                                </Suspense>
+                            </div>
+
+                            {/* QR scanning frame overlay */}
+                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                <div className="relative h-[260px] w-[260px]">
+                                    {/* Corner brackets */}
+                                    <div className="absolute top-0 left-0 h-8 w-8 rounded-tl-2xl border-t-4 border-l-4 border-orange-500" />
+                                    <div className="absolute top-0 right-0 h-8 w-8 rounded-tr-2xl border-t-4 border-r-4 border-orange-500" />
+                                    <div className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-4 border-l-4 border-orange-500" />
+                                    <div className="absolute bottom-0 right-0 h-8 w-8 rounded-br-2xl border-b-4 border-r-4 border-orange-500" />
+
+                                    {/* Scanning line animation */}
+                                    <div className="absolute top-0 left-2 right-2 h-0.5 animate-[scanLine_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-orange-400 to-transparent" />
+                                </div>
+                            </div>
+
+                            {/* Hint text */}
+                            <div className="pointer-events-none absolute bottom-8 left-0 right-0 text-center">
+                                <p className="text-sm font-medium text-white/80 drop-shadow-lg">
+                                    Align QR code within the frame
+                                </p>
+                            </div>
+                        </>
                     )}
 
                     {/* Loading / Result overlays */}
