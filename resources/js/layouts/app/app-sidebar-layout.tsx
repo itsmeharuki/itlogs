@@ -1,11 +1,15 @@
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
+import { ChatBot } from '@/components/chat-bot';
 import { MobileHeader } from '@/components/mobile-header';
 import { MobileNav } from '@/components/mobile-nav';
+import { useChat } from '@/contexts/chat-context';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({ children }: AppLayoutProps) {
+    const { open, setOpen } = useChat();
+
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
@@ -21,6 +25,11 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 </div>
             </AppContent>
             <MobileNav />
+
+            {/* Desktop ChatBot Modal — only rendered on md+ screens */}
+            <div className="hidden md:block">
+                <ChatBot open={open} onOpenChange={setOpen} />
+            </div>
         </AppShell>
     );
 }

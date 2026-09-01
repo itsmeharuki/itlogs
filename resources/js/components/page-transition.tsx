@@ -5,14 +5,35 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     const [loading, setLoading] = useState(false);
     const [visible, setVisible] = useState(false);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const prevUrl = useRef(window.location.pathname + window.location.search);
 
     useEffect(() => {
-        const onStart = () => {
+        const onStart = (event: CustomEvent) => {
+            const visit = event.detail?.visit;
+            if (!visit) return;
+
+            // Block prefetches (hover preloading)
+            if (visit.prefetched || visit.prefetch) return;
+
+            // Block partial reloads, preserveState, preserveScroll
+            if (visit.only?.length || visit.preserveState || visit.preserveScroll) return;
+
+            // Block non-GET requests (form submissions, POST, etc.)
+            if (visit.method?.toLowerCase() !== 'get') return;
+
+            // Only transition if URL actually changed
+            const newUrl = visit.url?.pathname + (visit.url?.search || '');
+            if (newUrl === prevUrl.current) return;
+
             setLoading(true);
             setVisible(true);
         };
 
         const onFinish = () => {
+            if (!visible) return;
+
+            prevUrl.current = window.location.pathname + window.location.search;
+
             timeoutRef.current = setTimeout(() => {
                 setLoading(false);
                 setTimeout(() => setVisible(false), 400);
@@ -20,7 +41,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
         };
 
         const listeners = [
-            router.on('start', onStart),
+            router.on('start', onStart as EventListener),
             router.on('finish', onFinish),
         ];
 
@@ -28,7 +49,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
             listeners.forEach((l) => l());
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
-    }, []);
+    }, [visible]);
 
     return (
         <>
@@ -45,7 +66,6 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
                         backgroundColor: 'rgba(246, 242, 234, 0.75)',
                     }}
                 >
-                    {/* Mascot */}
                     <img
                         src="/images/mascot.png"
                         alt="ItLogs"
@@ -56,7 +76,6 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
                         }`}
                     />
 
-                    {/* ItLogs text */}
                     <p
                         className={`mt-4 font-cartoon text-3xl font-bold tracking-wider uppercase sm:text-4xl ${
                             loading

@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/sidebar';
 import { UserMenuContent } from '@/components/user-menu-content';
 
+import { useChat } from '@/contexts/chat-context';
 import { useVerify } from '@/contexts/verify-context';
 import { useInitials } from '@/hooks/use-initials';
 import { userAvatarUrl } from '@/lib/utils';
@@ -138,6 +139,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
 export function AppSidebar() {
     const { auth } = usePage().props;
     const { openVerify } = useVerify();
+    const { openChat } = useChat();
     const { state, toggleSidebar } = useSidebar();
     const getInitials = useInitials();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
@@ -206,16 +208,18 @@ export function AppSidebar() {
                             <SidebarMenu>
                                 <SidebarMenuItem>
                                     <SidebarMenuButton
-                                        asChild
                                         className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-6"
+                                        onClick={() => {
+                                            if (window.innerWidth >= 768) {
+                                                openChat();
+                                            } else {
+                                                router.visit('/chat');
+                                                toggleSidebar();
+                                            }
+                                        }}
                                     >
-                                        <Link
-                                            href="/chat"
-                                            onClick={() => toggleSidebar()}
-                                        >
-                                            <MessageSquare />
-                                            <span>ItLogs Assistant</span>
-                                        </Link>
+                                        <MessageSquare />
+                                        <span>ItLogs Assistant</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             </SidebarMenu>
