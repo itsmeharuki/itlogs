@@ -1,5 +1,5 @@
-import { CheckCircle2, History, QrCode, RotateCcw, Truck, XCircle } from 'lucide-react';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { CheckCircle2, History, QrCode, RotateCcw, Truck, X, XCircle } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/custody-timeline';
@@ -50,13 +50,42 @@ type VerifyResult = {
 const UUID_PATTERN =
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
+/** Hook to detect if screen is mobile (< 768px). */
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(
+        typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+    );
+
+    useEffect(() => {
+        const mql = window.matchMedia('(max-width: 767px)');
+        const handler = (e: MediaQueryListEvent | MediaQueryList) =>
+            setIsMobile(e.matches);
+        handler(mql);
+        mql.addEventListener('change', handler);
+        return () => mql.removeEventListener('change', handler);
+    }, []);
+
+    return isMobile;
+}
+
 export function VerifyModal({ open, onOpenChange }: Props) {
     const role = detectRoleFromPath();
+    const isMobile = useIsMobile();
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
     const [transferMessage, setTransferMessage] = useState('');
     const [session, setSession] = useState(0);
     const scannerRef = useRef<CameraQrScannerHandle | null>(null);
+
+    // Auto-start camera on mobile when full-screen opens
+    useEffect(() => {
+        if (open && isMobile && state === 'scan') {
+            const timer = setTimeout(() => {
+                scannerRef.current?.start();
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    }, [open, isMobile, state, session]);
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen) {
@@ -162,6 +191,320 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         setSession((value) => value + 1);
     };
 
+    /* ── Shared scan content ── */
+    const scanContent = (
+        <>
+            {state === 'scan' && (
+                <div className="mx-auto w-full max-w-xs">
+                    <Suspense
+                        fallback={
+                            <div className="flex aspect-square items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-zinc-900/40">
+                                <Spinner className="size-5" />
+                            </div>
+                        }
+                    >
+                        <CameraQrScanner
+                            ref={scannerRef}
+                            key={session}
+                            flat
+                            onScan={handleScan}
+                        />
+                    </Suspense>
+                </div>
+            )}
+
+            {state === 'loading' && (
+                <div className="flex min-h-48 flex-col items-center justify-center gap-4">
+                    <Spinner className="size-7 text-orange-500" />
+                    <p className="text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                        Checking batch...
+                    </p>
+                </div>
+            )}
+
+            {state === 'transferring' && (
+                <div className="flex min-h-48 flex-col items-center justify-center gap-4">
+                    <Spinner className="size-7 text-orange-500" />
+                    <p className="text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                        {transferMessage}
+                    </p>
+                </div>
+            )}
+
+            {state === 'error' && (
+                <div className="flex flex-col items-center gap-4 py-6 text-center">
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
+                        <XCircle className="size-6 text-red-500" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            Batch not found
+                        </p>
+                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            No matching batch found in the system.
+                        </p>
+                    </div>
+                    <Button
+                        onClick={scanAnother}
+                        size="sm"
+                        className="rounded-lg font-semibold"
+                    >
+                        <RotateCcw className="size-3.5" />
+                        Try Again
+                    </Button>
+                </div>
+            )}
+
+            {state === 'result' && result && (
+                <div className="flex flex-col gap-4">
+                    {/* Batch info */}
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                {result.batch.reference_code}
+                            </p>
+                            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                {result.batch.egg_grade} ·{' '}
+                                {result.batch.quantity_trays} trays ·{' '}
+                                {result.batch.farm?.name}
+                            </p>
+                        </div>
+                        <BatchStatusBadge
+                            status={result.batch.status}
+                        />
+                    </div>
+
+                    {/* Transfer message */}
+                    {transferMessage && (
+                        <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 dark:border-orange-800 dark:bg-orange-900/20">
+                            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                                {transferMessage}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Tamper check */}
+                    <TamperBadge
+                        verified={result.verification.verified}
+                        ledgerHash={result.verification.ledger_hash}
+                    />
+
+                    {/* History */}
+                    <div>
+                        <div className="mb-2 flex items-center gap-1.5">
+                            <History className="size-3.5 text-zinc-400" />
+                            <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                Custody History
+                            </span>
+                            <span className="ml-auto text-xs text-zinc-400">
+                                {result.custodyLogs.length}
+                            </span>
+                        </div>
+                        <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
+                            <CustodyTimeline
+                                logs={result.custodyLogs}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
+
+    /* ── Footer (shared) ── */
+    const footer =
+        state === 'result' ? (
+            <div className="border-t border-zinc-200 px-6 py-3.5 dark:border-zinc-100/15">
+                <div className="flex gap-2">
+                    <Button
+                        onClick={scanAnother}
+                        size="sm"
+                        className="flex-1 rounded-lg font-semibold"
+                    >
+                        <QrCode className="size-3.5" />
+                        Scan Another
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                        size="sm"
+                        className="flex-1 rounded-lg font-semibold"
+                    >
+                        Done
+                    </Button>
+                </div>
+            </div>
+        ) : null;
+
+    /* ══════════════════════════════════════════════════════════════
+       MOBILE — Full-screen camera overlay (native feel)
+       ══════════════════════════════════════════════════════════════ */
+    if (isMobile) {
+        return (
+            <div
+                className={`fixed inset-0 z-[200] flex flex-col bg-white transition-opacity duration-300 dark:bg-zinc-900 ${
+                    open
+                        ? 'pointer-events-auto opacity-100'
+                        : 'pointer-events-none opacity-0'
+                }`}
+            >
+                {/* Top bar */}
+                <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-100/15">
+                    <div className="flex items-center gap-2.5">
+                        <img
+                            src="/images/Itlogs.png"
+                            alt="ItLogs"
+                            className="size-8 shrink-0"
+                        />
+                        <div>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                Scan QR Code
+                            </p>
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                Point camera at batch label
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => handleOpenChange(false)}
+                        className="flex size-10 items-center justify-center rounded-full bg-zinc-100 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                    >
+                        <X className="size-5 text-zinc-600 dark:text-zinc-400" />
+                    </button>
+                </div>
+
+                {/* Camera area */}
+                <div className="relative flex-1 bg-black">
+                    {state === 'scan' && (
+                        <div className="absolute inset-0">
+                            <Suspense
+                                fallback={
+                                    <div className="flex h-full items-center justify-center">
+                                        <Spinner className="size-7 text-orange-500" />
+                                    </div>
+                                }
+                            >
+                                <CameraQrScanner
+                                    ref={scannerRef}
+                                    key={session}
+                                    fullScreen
+                                    onScan={handleScan}
+                                />
+                            </Suspense>
+                        </div>
+                    )}
+
+                    {/* Loading / Result overlays */}
+                    {state !== 'scan' && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6">
+                            {state === 'loading' && (
+                                <>
+                                    <Spinner className="size-8 text-orange-500" />
+                                    <p className="mt-4 text-sm font-medium text-white">
+                                        Checking batch...
+                                    </p>
+                                </>
+                            )}
+
+                            {state === 'transferring' && (
+                                <>
+                                    <Spinner className="size-8 text-orange-500" />
+                                    <p className="mt-4 text-sm font-medium text-white">
+                                        {transferMessage}
+                                    </p>
+                                </>
+                            )}
+
+                            {state === 'error' && (
+                                <div className="flex flex-col items-center gap-3 text-center">
+                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-500/20">
+                                        <XCircle className="size-7 text-red-400" />
+                                    </span>
+                                    <p className="text-sm font-semibold text-white">
+                                        Batch not found
+                                    </p>
+                                    <p className="text-xs text-white/60">
+                                        No matching batch found in the system.
+                                    </p>
+                                    <Button
+                                        onClick={scanAnother}
+                                        size="sm"
+                                        className="mt-2 rounded-lg font-semibold"
+                                    >
+                                        <RotateCcw className="size-3.5" />
+                                        Try Again
+                                    </Button>
+                                </div>
+                            )}
+
+                            {state === 'result' && result && (
+                                <div className="flex w-full max-w-sm flex-col gap-3">
+                                    <div className="rounded-xl bg-white p-4 dark:bg-zinc-800">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                    {result.batch.reference_code}
+                                                </p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                                    {result.batch.egg_grade} · {result.batch.quantity_trays} trays
+                                                </p>
+                                            </div>
+                                            <BatchStatusBadge status={result.batch.status} />
+                                        </div>
+
+                                        {transferMessage && (
+                                            <div className="mt-3 rounded-lg bg-orange-50 p-3 dark:bg-orange-900/20">
+                                                <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                                    {transferMessage}
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        <div className="mt-3">
+                                            <TamperBadge
+                                                verified={result.verification.verified}
+                                                ledgerHash={result.verification.ledger_hash}
+                                            />
+                                        </div>
+
+                                        {result.custodyLogs.length > 0 && (
+                                            <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                                <CustodyTimeline logs={result.custodyLogs} />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <Button
+                                            onClick={scanAnother}
+                                            size="sm"
+                                            className="flex-1 rounded-lg font-semibold"
+                                        >
+                                            <QrCode className="size-3.5" />
+                                            Scan Another
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => onOpenChange(false)}
+                                            size="sm"
+                                            className="flex-1 rounded-lg font-semibold"
+                                        >
+                                            Done
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       DESKTOP — Original modal dialog
+       ══════════════════════════════════════════════════════════════ */
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="!flex max-h-[88vh] max-w-md flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none dark:border-zinc-100/30 dark:bg-zinc-800">
@@ -187,136 +530,11 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                 {/* Content */}
                 <div className="min-h-0 flex-1 overflow-y-auto border-t border-zinc-200 bg-dot-subtle px-6 py-5 dark:border-zinc-100/15">
-                    {state === 'scan' && (
-                        <div className="mx-auto w-full max-w-xs">
-                            <Suspense
-                                fallback={
-                                    <div className="flex aspect-square items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-zinc-900/40">
-                                        <Spinner className="size-5" />
-                                    </div>
-                                }
-                            >
-                                <CameraQrScanner
-                                    ref={scannerRef}
-                                    key={session}
-                                    flat
-                                    onScan={handleScan}
-                                />
-                            </Suspense>
-                        </div>
-                    )}
-
-                    {state === 'loading' && (
-                        <div className="flex min-h-48 flex-col items-center justify-center gap-4">
-                            <Spinner className="size-7 text-orange-500" />
-                            <p className="text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Checking batch...
-                            </p>
-                        </div>
-                    )}
-
-                    {state === 'error' && (
-                        <div className="flex flex-col items-center gap-4 py-6 text-center">
-                            <span className="flex size-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
-                                <XCircle className="size-6 text-red-500" />
-                            </span>
-                            <div>
-                                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                    Batch not found
-                                </p>
-                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                    No matching batch found in the system.
-                                </p>
-                            </div>
-                            <Button
-                                onClick={scanAnother}
-                                size="sm"
-                                className="rounded-lg font-semibold"
-                            >
-                                <RotateCcw className="size-3.5" />
-                                Try Again
-                            </Button>
-                        </div>
-                    )}
-
-                    {state === 'result' && result && (
-                        <div className="flex flex-col gap-4">
-                            {/* Batch info */}
-                            <div className="flex items-center justify-between gap-3">
-                                <div className="min-w-0">
-                                    <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                        {result.batch.reference_code}
-                                    </p>
-                                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                        {result.batch.egg_grade} ·{' '}
-                                        {result.batch.quantity_trays} trays ·{' '}
-                                        {result.batch.farm?.name}
-                                    </p>
-                                </div>
-                                <BatchStatusBadge
-                                    status={result.batch.status}
-                                />
-                            </div>
-
-                            {/* Transfer message */}
-                            {transferMessage && (
-                                <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 dark:border-orange-800 dark:bg-orange-900/20">
-                                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                        {transferMessage}
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* Tamper check */}
-                            <TamperBadge
-                                verified={result.verification.verified}
-                                ledgerHash={result.verification.ledger_hash}
-                            />
-
-                            {/* History */}
-                            <div>
-                                <div className="mb-2 flex items-center gap-1.5">
-                                    <History className="size-3.5 text-zinc-400" />
-                                    <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
-                                        Custody History
-                                    </span>
-                                    <span className="ml-auto text-xs text-zinc-400">
-                                        {result.custodyLogs.length}
-                                    </span>
-                                </div>
-                                <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
-                                    <CustodyTimeline
-                                        logs={result.custodyLogs}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    {scanContent}
                 </div>
 
                 {/* Footer */}
-                {state === 'result' && (
-                    <div className="border-t border-zinc-200 px-6 py-3.5 dark:border-zinc-100/15">
-                        <div className="flex gap-2">
-                            <Button
-                                onClick={scanAnother}
-                                size="sm"
-                                className="flex-1 rounded-lg font-semibold"
-                            >
-                                <QrCode className="size-3.5" />
-                                Scan Another
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => onOpenChange(false)}
-                                size="sm"
-                                className="flex-1 rounded-lg font-semibold"
-                            >
-                                Done
-                            </Button>
-                        </div>
-                    </div>
-                )}
+                {footer}
             </DialogContent>
         </Dialog>
     );

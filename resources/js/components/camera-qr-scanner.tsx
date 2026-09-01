@@ -25,6 +25,8 @@ type Props = {
     onScan: (raw: string) => boolean | Promise<boolean>;
     /** Removes the card chrome (border + shadow) for use inside a modal. */
     flat?: boolean;
+    /** Full-screen mode for mobile — fills entire container. */
+    fullScreen?: boolean;
     /** Imperative handle so the parent can start/stop the camera. */
     ref?: Ref<CameraQrScannerHandle>;
 };
@@ -55,7 +57,7 @@ function humanizeCameraError(error: unknown): string {
     return 'Camera requires HTTPS or localhost.';
 }
 
-export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
+export function CameraQrScanner({ onScan, flat = false, fullScreen = false, ref }: Props) {
     const [status, setStatus] = useState<CameraStatus>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -135,11 +137,9 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
 
                 await scanner.start(
                     { facingMode: facing },
-                    {
-                        fps: 10,
-                        qrbox: { width: 230, height: 230 },
-                        aspectRatio: 1,
-                    },
+                    fullScreen
+                        ? { fps: 10, qrbox: { width: 250, height: 250 } }
+                        : { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
                     (decodedText) => {
                         // Freeze the frame, then hand the payload to the parent.
                         // If the parent did not consume it (e.g. invalid QR), resume.
@@ -304,9 +304,9 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
 
     return (
         <div
-            className={`mx-auto w-full max-w-sm overflow-hidden ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
+            className={`${fullScreen ? 'h-full w-full' : 'mx-auto w-full max-w-sm overflow-hidden'} ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
         >
-            <div className="relative aspect-square w-full bg-zinc-900">
+            <div className={`relative w-full bg-zinc-900 ${fullScreen ? 'h-full' : 'aspect-square'}`}>
                 <div id={SCANNER_ELEMENT_ID} className="h-full w-full" />
 
                 {/* Flip camera - shown only while the camera is live */}
@@ -354,6 +354,7 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                 )}
             </div>
 
+            {!fullScreen && (
             <div className="flex flex-col gap-2 p-3">
                 {isLive ? (
                     <Button
@@ -399,8 +400,9 @@ export function CameraQrScanner({ onScan, flat = false, ref }: Props) {
                     accept="image/*"
                     className="hidden"
                     onChange={(event) => scanImageFile(event.target.files?.[0])}
-                />
-            </div>
+                />            </div>
+            )}
         </div>
     );
+
 }
