@@ -297,6 +297,24 @@
     background-size: 14px 14px;
 }
 
+@utility mask-image-edges {
+    /* Fade edges for scrollable containers - seamless blur effect */
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 6%,
+        black 94%,
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 6%,
+        black 94%,
+        transparent 100%
+    );
+}
+
 /* ==========================================================================
  * PIXEL EFFECTS - all inside the 3-color map.
  * ========================================================================== */

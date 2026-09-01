@@ -39,23 +39,52 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
             <Head title="Incoming Deliveries" />
 
             <div className="flex flex-col gap-8 lg:gap-10">
-                {/* ── Page header ── */}
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                {/* ── Desktop header ── */}
+                <div className="hidden flex-col gap-4 md:flex">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                                Incoming
+                            </h1>
+                            <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                                Scan a distributor's or farm's QR code to add batches here.
+                            </p>
+                        </div>
+                        <Button
+                            onClick={() => setVerifyOpen(true)}
+                            className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                        >
+                            <QrCode className="size-4" />
+                            Scan QR
+                        </Button>
+                    </div>
+                </div>
+
+                {/* ── Mobile header ── */}
+                <div className="flex flex-col gap-4 md:hidden">
+                    <div className="mt-1">
+                        <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                             Incoming
                         </h1>
-                        <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                        <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
                             Scan a distributor's or farm's QR code to add batches here.
                         </p>
+                        <div className="mt-2 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                            <div className="flex items-start gap-4">
+                                <img
+                                    src="/images/mascot.png"
+                                    alt="ItLogs Mascot"
+                                    className="size-20 shrink-0 drop-shadow-md"
+                                />
+                                <div className="min-w-0 flex-1 pt-1">
+                                    <p className="font-cartoon text-xl font-extrabold tracking-wide">Receive & Sell</p>
+                                    <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
+                                        {incoming.length} incoming batch{incoming.length !== 1 ? 'es' : ''} ready to receive
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <Button
-                        onClick={() => setVerifyOpen(true)}
-                        className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                    >
-                        <QrCode className="size-4" />
-                        Scan QR
-                    </Button>
                 </div>
 
                 {/* ── Incoming list ── */}
