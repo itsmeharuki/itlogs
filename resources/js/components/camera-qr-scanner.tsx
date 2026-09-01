@@ -304,10 +304,10 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, ref 
 
     return (
         <div
-            className={`${fullScreen ? 'h-full w-full' : 'mx-auto w-full max-w-sm overflow-hidden'} ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
+            className={`${fullScreen ? 'absolute inset-0 h-full w-full' : 'mx-auto w-full max-w-sm overflow-hidden'} ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
         >
-            <div className={`relative w-full bg-zinc-900 ${fullScreen ? 'h-full' : 'aspect-square'}`}>
-                <div id={SCANNER_ELEMENT_ID} className="h-full w-full" />
+            <div className={`relative h-full w-full bg-zinc-900 ${fullScreen ? '' : 'aspect-square'}`}>
+                <div id={SCANNER_ELEMENT_ID} className="absolute inset-0 h-full w-full" />
 
                 {/* Flip camera - shown only while the camera is live */}
                 {isLive && (

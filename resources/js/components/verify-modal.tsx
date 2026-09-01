@@ -81,7 +81,20 @@ export function VerifyModal({ open, onOpenChange }: Props) {
     useEffect(() => {
         if (open && isMobile && state === 'scan') {
             const timer = setTimeout(() => {
-                scannerRef.current?.start();
+                scannerRef.current?.start().then(() => {
+                    // Remove the white scan-region box after camera starts
+                    setTimeout(() => {
+                        const el = document.getElementById('scan-region-highlight');
+                        if (el) {
+                            el.style.background = 'transparent';
+                            el.style.borderColor = 'transparent';
+                            el.querySelectorAll('div').forEach((child) => {
+                                child.style.background = 'transparent';
+                                child.style.borderColor = 'transparent';
+                            });
+                        }
+                    }, 500);
+                });
             }, 500);
             return () => clearTimeout(timer);
         }
