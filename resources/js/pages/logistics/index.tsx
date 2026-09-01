@@ -191,21 +191,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                         </div>
                     </div>
 
-                    {/* ── Zone 3: Quick Actions Horizontal Scroller ── */}
-                    <div className="flex gap-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
-                        <button
-                            type="button"
-                            onClick={() => setVerifyOpen(true)}
-                            className="flex shrink-0 flex-col items-center gap-1.5"
-                        >
-                            <span className="flex size-[52px] items-center justify-center rounded-2xl border border-orange-100 bg-orange-50 shadow-sm shadow-orange-500/[0.06]">
-                                <QrCode className="size-5 text-orange-600" />
-                            </span>
-                            <span className="text-[11px] font-semibold text-zinc-900/60">
-                                Scan QR
-                            </span>
-                        </button>
-                    </div>
+
 
                     {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
                     <div className="grid grid-cols-2 gap-3">
