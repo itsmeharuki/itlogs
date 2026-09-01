@@ -1,9 +1,10 @@
 import { Head, router } from '@inertiajs/react';
-import { Package, PackageCheck, QrCode, Search } from 'lucide-react';
+import { Package, PackageCheck, QrCode, Search, ShoppingBasket } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
+import { VerifyModal } from '@/components/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
@@ -17,6 +18,7 @@ type Props = {
 
 export default function RetailIncoming({ incoming, pagination }: Props) {
     const [search, setSearch] = useState('');
+    const [verifyOpen, setVerifyOpen] = useState(false);
 
     const filtered = incoming.filter((batch) => {
         if (!search.trim()) {
@@ -48,13 +50,11 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                         </p>
                     </div>
                     <Button
-                        asChild
+                        onClick={() => setVerifyOpen(true)}
                         className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                     >
-                        <a href="/retail/scan">
-                            <QrCode className="size-4" />
-                            Scan QR
-                        </a>
+                        <QrCode className="size-4" />
+                        Scan QR
                     </Button>
                 </div>
 
@@ -163,6 +163,9 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     )}
                 </section>
             </div>
+
+            {/* Verify / Scan QR Modal — same as sidebar's "Verify a Batch" */}
+            <VerifyModal open={verifyOpen} onOpenChange={setVerifyOpen} />
         </>
     );
 }

@@ -1,8 +1,9 @@
 import { Head, router } from '@inertiajs/react';
-import { ArrowRight, Egg, Package, Search, Truck } from 'lucide-react';
+import { Egg, Package, QrCode, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
+import { VerifyModal } from '@/components/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
@@ -14,6 +15,7 @@ type Props = {
 
 export default function LogisticsIndex({ myCustody }: Props) {
     const [search, setSearch] = useState('');
+    const [verifyOpen, setVerifyOpen] = useState(false);
 
     const filtered = myCustody.filter((batch) => {
         if (!search.trim()) {
@@ -48,6 +50,13 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                 Batches currently in your custody.
                             </p>
                         </div>
+                        <Button
+                            onClick={() => setVerifyOpen(true)}
+                            className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                        >
+                            <QrCode className="size-4" />
+                            Scan QR
+                        </Button>
                     </div>
 
                     {/* ── In my custody ── */}
@@ -65,17 +74,14 @@ export default function LogisticsIndex({ myCustody }: Props) {
                         {myCustody.length === 0 ? (
                             <EmptyState
                                 title="No batches in custody"
-                                description="Go to Available to pick up batches from farms."
+                                description="Scan a farm's QR code to take custody of their batch."
                                 action={
                                     <Button
-                                        onClick={() =>
-                                            router.get('/logistics/available')
-                                        }
+                                        onClick={() => setVerifyOpen(true)}
                                         className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
                                     >
-                                        <Egg className="size-4" />
-                                        Browse Available
-                                        <ArrowRight className="size-4" />
+                                        <QrCode className="size-4" />
+                                        Scan QR
                                     </Button>
                                 }
                             />
@@ -189,14 +195,14 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     <div className="flex gap-3 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
                         <button
                             type="button"
-                            onClick={() => router.get('/logistics/available')}
+                            onClick={() => setVerifyOpen(true)}
                             className="flex shrink-0 flex-col items-center gap-1.5"
                         >
                             <span className="flex size-[52px] items-center justify-center rounded-2xl border border-orange-100 bg-orange-50 shadow-sm shadow-orange-500/[0.06]">
-                                <Package className="size-5 text-orange-600" />
+                                <QrCode className="size-5 text-orange-600" />
                             </span>
                             <span className="text-[11px] font-semibold text-zinc-900/60">
-                                Available
+                                Scan QR
                             </span>
                         </button>
                     </div>
@@ -239,7 +245,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     {myCustody.length === 0 ? (
                         <EmptyState
                             title="No batches in custody"
-                            description="Go to Available to pick up batches from farms."
+                            description="Scan a farm's QR code to take custody of their batch."
                             variant="compact"
                         />
                     ) : (
@@ -301,6 +307,9 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     )}
                 </div>
             </div>
+
+            {/* Verify / Scan QR Modal — same as sidebar's "Verify a Batch" */}
+            <VerifyModal open={verifyOpen} onOpenChange={setVerifyOpen} />
         </>
     );
 }

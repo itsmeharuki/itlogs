@@ -87,7 +87,6 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     // TASK 4 - Logistics: scan-to-take-custody dashboard
     Route::middleware('role:LOGISTICS')->prefix('logistics')->name('logistics.')->group(function () {
         Route::get('/', [LogisticsController::class, 'index'])->name('index');
-        Route::get('/scan', fn () => inertia('logistics/scan'))->name('scan');
         Route::post('/batches/{batch}/pickup', [LogisticsController::class, 'pickup'])
             ->middleware('throttle:30,1')
             ->name('batches.pickup');
@@ -101,7 +100,6 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
     Route::middleware('role:RETAIL')->prefix('retail')->name('retail.')->group(function () {
         Route::get('/', [RetailController::class, 'index'])->name('index');
         Route::get('/incoming', [RetailController::class, 'incoming'])->name('incoming');
-        Route::get('/scan', fn () => inertia('retail/scan'))->name('scan');
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
             ->middleware('throttle:30,1')
             ->name('batches.receive');
