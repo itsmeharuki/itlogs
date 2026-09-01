@@ -279,7 +279,7 @@ export default function ChatPage() {
                 {/* ── Input ── */}
                 <form
                     onSubmit={handleSubmit}
-                    className="shrink-0 border-t-2 border-zinc-900 bg-brand-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-zinc-100/25 dark:bg-zinc-800"
+                    className="shrink-0 border-t-2 border-zinc-900 bg-brand-white px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] dark:border-zinc-100/25 dark:bg-zinc-800"
                 >
                     <div className="flex items-center gap-2">
                         <input
@@ -290,7 +290,7 @@ export default function ChatPage() {
                             onKeyDown={handleKeyDown}
                             placeholder="Ask me anything..."
                             disabled={state === 'loading'}
-                            className="flex-1 rounded-xl border border-zinc-200 bg-brand-white px-4 py-2.5 text-sm font-medium text-zinc-900 placeholder:text-zinc-900/40 focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
+                            className="flex-1 rounded-xl border-2 border-zinc-200 bg-brand-white px-4 py-4 text-base font-semibold text-zinc-900 placeholder:text-base placeholder:font-semibold placeholder:text-zinc-900/50 focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:placeholder:text-zinc-100/50"
                         />
                         <Button
                             type="submit"

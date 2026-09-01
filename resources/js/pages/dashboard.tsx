@@ -69,7 +69,7 @@ const ROLE_STATS: Record<UserRole, StatDef[]> = {
 const ROLE_ACTIONS: Record<UserRole, { label: string; href: string }> = {
     FARM: { label: 'New Batch', href: '/farm/batches' },
     LOGISTICS: { label: 'Open Distributor', href: '/logistics' },
-    RETAIL: { label: 'Open Inventory', href: '/retail' },
+    RETAIL: { label: 'Incoming Deliveries', href: '/retail/incoming' },
     AUDITOR: { label: 'Recall Dashboard', href: '/admin/recalls' },
 };
 
@@ -96,12 +96,54 @@ export default function Dashboard({
     const statDefs = ROLE_STATS[role];
     const action = ROLE_ACTIONS[role];
 
+    const ROLE_BANNERS: Record<UserRole, { title: string; subtitle: string }> = {
+        FARM: { title: 'Record & Track', subtitle: 'Mint batches and track them from farm to shelf.' },
+        LOGISTICS: { title: 'Scan & Deliver', subtitle: 'Pick up batches and deliver to retailers.' },
+        RETAIL: { title: 'Receive & Sell', subtitle: 'Scan deliveries and manage your shelf.' },
+        AUDITOR: { title: 'Monitor & Recall', subtitle: 'Track the supply chain and issue recalls.' },
+    };
+    const banner = ROLE_BANNERS[role];
+
     return (
         <>
             <Head title="Dashboard" />
 
             <div className="flex flex-col gap-8 lg:gap-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+                {/* ── Mobile Hero Banner ── */}
+                <div className="md:hidden">
+                    <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
+                        Welcome back, {auth.user?.name?.split(' ')[0]} 👋
+                    </h1>
+                    <div className="mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                        <div className="flex items-start gap-4">
+                            <img
+                                src="/images/mascot.png"
+                                alt="ItLogs Mascot"
+                                className="size-20 shrink-0 drop-shadow-md"
+                            />
+                            <div className="min-w-0 flex-1 pt-1">
+                                <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                    {banner.title}
+                                </p>
+                                <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
+                                    {banner.subtitle}
+                                </p>
+                            </div>
+                        </div>
+                        <Button
+                            asChild
+                            className="mt-4 h-12 w-full rounded-2xl bg-white font-sans text-sm font-bold text-orange-600 shadow-lg shadow-orange-900/15 hover:bg-white/90"
+                        >
+                            <Link href={action.href}>
+                                {action.label}
+                                <ArrowRight className="size-4" />
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+
+                {/* ── Desktop Header ── */}
+                <div className="hidden flex-wrap items-end justify-between gap-4 md:flex">
                     <div>
                         <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
                             Welcome back, {auth.user?.name?.split(' ')[0]}

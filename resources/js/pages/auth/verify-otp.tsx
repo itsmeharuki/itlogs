@@ -67,7 +67,8 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
             <Head title="Verify your email" />
 
             <div className="flex flex-col gap-6">
-                <p className="-mt-2 text-center font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                {/* Email info */}
+                <p className="text-center font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                     We sent a 6-digit code to{' '}
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">
                         {email}
@@ -87,6 +88,7 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                     </div>
                 </div>
 
+                {/* OTP Input - PROMINENT CENTER */}
                 <Form
                     {...verify.form()}
                     disableWhileProcessing
@@ -94,9 +96,9 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="code" className="text-center">
-                                    Verification code
+                            <div className="flex flex-col items-center gap-3">
+                                <Label htmlFor="code" className="text-center font-cartoon text-sm font-bold tracking-wider uppercase">
+                                    Enter verification code
                                 </Label>
                                 <Input
                                     id="code"
@@ -109,7 +111,7 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                                     autoFocus
                                     placeholder="000000"
                                     disabled={expired}
-                                    className="text-center font-pixel text-2xl tracking-[0.5em]"
+                                    className="w-full max-w-xs text-center font-pixel text-3xl tracking-[0.5em] border-2 border-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25"
                                     data-test="otp-code-input"
                                 />
                                 <InputError message={errors.code} />
@@ -128,6 +130,7 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                     )}
                 </Form>
 
+                {/* Resend */}
                 <div className="flex flex-col items-center gap-2 text-center">
                     <Form
                         {...resend.form()}
@@ -151,7 +154,7 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
                     </p>
                 </div>
 
-                {/* Escape hatch — always visible so user is never trapped */}
+                {/* Escape hatch */}
                 <div className="mt-2 border-t border-zinc-900/10 pt-4 text-center dark:border-zinc-100/10">
                     <Link
                         href="/"
@@ -166,6 +169,6 @@ export default function VerifyOtp({ email, expiresInMinutes, otpExpiresAt }: Pro
 }
 
 VerifyOtp.layout = {
-    title: 'Verify your email',
-    description: 'Enter the code we emailed you to finish signing up',
+    title: "Verify your email",
+    description: "Enter the code we emailed you to finish signing up",
 };

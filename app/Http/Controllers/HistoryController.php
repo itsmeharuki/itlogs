@@ -111,17 +111,17 @@ class HistoryController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Stats
-        $received = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
-            $q->where('to_user_id', $user->id);
-        });
-        $total = $received->count();
-        $fresh = (clone $received)->where('status', EggBatch::STATUS_DELIVERED)
+        // Stats — base: batches currently on this retailer's shelf
+        $shelf = EggBatch::where('current_owner_id', $user->id)
+            ->where('status', EggBatch::STATUS_DELIVERED);
+        $total = (clone $shelf)->count();
+        $fresh = (clone $shelf)
             ->where('expiry_date', '>=', now()->addDays(10)->toDateString())->count();
-        $nearExpiry = (clone $received)->where('status', EggBatch::STATUS_DELIVERED)
+        $nearExpiry = (clone $shelf)
             ->where('expiry_date', '>=', now()->toDateString())
             ->where('expiry_date', '<', now()->addDays(3)->toDateString())->count();
-        $expired = (clone $received)->where('expiry_date', '<', now()->toDateString())->count();
+        $expired = EggBatch::where('current_owner_id', $user->id)
+            ->where('expiry_date', '<', now()->toDateString())->count();
 
         return Inertia::render('history/retailer', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),

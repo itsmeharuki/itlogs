@@ -97,11 +97,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
         case 'RETAIL':
             return [
                 {
-                    title: 'Inventory',
-                    href: '/retail',
-                    icon: ShoppingBasket,
-                },
-                {
                     title: 'Incoming',
                     href: '/retail/incoming',
                     icon: PackageCheck,

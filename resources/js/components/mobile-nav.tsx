@@ -17,28 +17,20 @@ export function MobileNav() {
     const role = auth.user?.role as UserRole | undefined;
     const profileIncomplete = auth.profileIncomplete as boolean | undefined;
     const items = navForRole(role);
-    // The farm is the origin source - there is nothing to verify.
     const showVerify = role !== 'FARM';
     const isFarm = role === 'FARM';
 
     const isActive = (href: NavItem['href'], index: number): boolean => {
-        // The first item is the role's home page - it stays highlighted on
-        // any of its sub-pages. The rest match exactly.
         return index === 0 ? isCurrentOrParentUrl(href) : isCurrentUrl(href);
     };
 
-    // Hide nav when profile completion modal is showing
     if (profileIncomplete) return null;
 
-    // Filter out Settings for FARM — accessible from top navbar profile.
     const mobileItems = items.filter((item) => {
         if (isFarm && item.title === 'Settings') return false;
         return true;
     });
 
-    // Split nav items so the FAB (New Batch / Verify) sits in the CENTER
-    // FARM:  [Batches] → FAB → [Settings, Assistant]  (4 slots)
-    // OTHER: [Role] → FAB → [Settings, Assistant]  (4 slots)
     const midIndex = isFarm ? 1 : 1;
     const leftItems = mobileItems.slice(0, midIndex);
     const rightItems = mobileItems.slice(midIndex);
@@ -83,16 +75,15 @@ export function MobileNav() {
     return (
         <nav
             aria-label="Main navigation"
-            className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-brand-white/95 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden dark:border-white/10 dark:bg-zinc-900/95"
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200 bg-brand-white/95 backdrop-blur-md md:hidden dark:border-white/10 dark:bg-zinc-900/95"
+            style={{
+                paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))',
+            }}
         >
             <div className="relative flex items-stretch px-2 pt-1.5">
-                {/* Left side items */}
                 {leftItems.map((item, i) => renderNavItem(item, i))}
-
-                {/* Right side items */}
                 {rightItems.map((item, i) => renderNavItem(item, i + midIndex))}
 
-                {/* Chatbot */}
                 <Link
                     href="/chat"
                     className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
@@ -106,25 +97,25 @@ export function MobileNav() {
                 </Link>
             </div>
 
-            {/* CENTER FAB — absolutely positioned at the top edge of the nav */}
+            {/* CENTER FAB */}
             {isFarm ? (
                 <button
                     type="button"
                     onClick={() => (window.location.href = '/farm/batches?create=1')}
-                    className="absolute left-1/2 top-2 z-10 -translate-x-1/2 -translate-y-full"
+                    className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-[62px] active:scale-95 transition-transform"
                 >
-                    <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
-                        <CirclePlus className="size-7" />
+                    <span className="flex size-[68px] items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                        <CirclePlus className="size-9 stroke-[2.5]" />
                     </span>
                 </button>
             ) : showVerify ? (
                 <button
                     type="button"
                     onClick={openVerify}
-                    className="absolute left-1/2 top-2 z-10 -translate-x-1/2 -translate-y-full"
+                    className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-[62px] active:scale-95 transition-transform"
                 >
-                    <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
-                        <ScanSearch className="size-7" />
+                    <span className="flex size-[68px] items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-500/40 ring-4 ring-white dark:ring-zinc-900">
+                        <ScanSearch className="size-9 stroke-[2.5]" />
                     </span>
                 </button>
             ) : null}

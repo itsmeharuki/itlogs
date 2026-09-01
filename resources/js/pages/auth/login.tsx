@@ -102,7 +102,8 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mb-4 rounded-xl border-2 border-zinc-900 bg-yellow-400 px-4 py-3 text-center font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase shadow-cartoon-sm dark:border-zinc-100/25">
+                <div className="rounded-2xl border-2 border-green-500 bg-green-50 px-4 py-3 text-center font-cartoon text-sm font-bold tracking-wide text-green-700 shadow-cartoon-sm dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/30">
+                    <span className="mr-2">✅</span>
                     {status}
                 </div>
             )}

@@ -1,7 +1,6 @@
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
-import { FloatingChatFAB } from '@/components/floating-chat-fab';
 import { MobileHeader } from '@/components/mobile-header';
 import { MobileNav } from '@/components/mobile-nav';
 import type { AppLayoutProps } from '@/types';
@@ -22,7 +21,6 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 </div>
             </AppContent>
             <MobileNav />
-            <FloatingChatFAB />
         </AppShell>
     );
 }
