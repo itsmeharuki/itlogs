@@ -160,9 +160,9 @@ export function AppSidebar() {
                                     >
                                         <AppLogo
                                             showName={false}
-                                            className="size-14 shrink-0"
+                                            className="size-14 shrink-0 self-center"
                                         />
-                                        <span className="grid flex-1 gap-1 leading-none">
+                                        <span className="grid flex-1 gap-1 self-center leading-none">
                                             <span className="truncate font-cartoon text-2xl leading-tight font-extrabold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
                                                 It
                                                 <span className="text-orange-600">
@@ -171,6 +171,9 @@ export function AppSidebar() {
                                             </span>
                                             <span className="text-sm font-bold tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
                                                 Egg History Tracker
+                                            </span>
+                                            <span className="mt-1 inline-flex w-fit items-center rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-orange-700 uppercase dark:bg-orange-500/20 dark:text-orange-400">
+                                                {auth.user?.role ?? 'No Role'}
                                             </span>
                                         </span>
                                     </Link>
@@ -188,9 +191,12 @@ export function AppSidebar() {
                                     type="button"
                                     onClick={toggleSidebar}
                                     aria-label="Expand sidebar"
-                                    className="flex w-full items-center justify-center rounded-xl py-2.5 text-zinc-900/60 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-100/60 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                                    className="flex w-full items-center justify-center rounded-xl py-2.5 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
                                 >
-                                    <ChevronLeft className="size-5 stroke-[2.5]" />
+                                    <AppLogo
+                                        showName={false}
+                                        className="size-10"
+                                    />
                                 </button>
                             )}
                         </SidebarMenuItem>

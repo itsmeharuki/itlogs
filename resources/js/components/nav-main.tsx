@@ -28,14 +28,14 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
             : currentUrl;
 
     return (
-        <SidebarGroup className="px-2 pt-4 pb-0">
+        <SidebarGroup className="px-2 pt-4 pb-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
             {/* Dashed divider keeps the nav visually separated from the
                 mascot header - hidden when the sidebar collapses. */}
             <div
                 aria-hidden="true"
                 className="mb-4 border-t-2 border-dashed border-zinc-900/15 group-data-[collapsible=icon]:hidden"
             />
-            <SidebarMenu>
+            <SidebarMenu className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
                 {items.map((item) =>
                     item.children ? (
                         <CollapsibleItem
