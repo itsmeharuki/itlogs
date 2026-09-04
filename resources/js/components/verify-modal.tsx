@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/custody-timeline';
+import { FarmOriginCard } from '@/components/farm-origin-card';
 import { TamperBadge } from '@/components/tamper-badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +14,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { formatDate } from '@/lib/utils';
 import { pickup } from '@/routes/logistics/batches';
 import { receive } from '@/routes/retail/batches';
 import { show } from '@/routes/trace';
@@ -278,6 +280,16 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
             {state === 'confirm' && result && (
                 <div className="flex flex-col gap-4">
+                    {/* Full origin farm credentials */}
+                    <div>
+                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                            {role === 'RETAIL'
+                                ? 'Delivered From'
+                                : 'Taking Custody From'}
+                        </p>
+                        <FarmOriginCard farm={result.batch.farm} />
+                    </div>
+
                     {/* Batch summary */}
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -287,7 +299,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                 {result.batch.egg_grade} ·{' '}
                                 {result.batch.quantity_trays} trays ·{' '}
-                                {result.batch.farm?.name}
+                                {formatDate(result.batch.laying_date)}
                             </p>
                         </div>
                         <BatchStatusBadge
@@ -302,8 +314,9 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                 : 'Take custody of this batch?'}
                         </p>
                         <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                            Approving records the transfer on the ledger.
-                            Rejecting leaves it with the current holder.
+                            Approving records the transfer on the permanent
+                            record. Rejecting leaves it with the current
+                            holder.
                         </p>
                     </div>
 
@@ -388,7 +401,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
             {state === 'result' && result && (
                 <div className="flex flex-col gap-4">
-                    {/* Batch info */}
+                    {/* Batch + origin header */}
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                             <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -397,7 +410,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                                 {result.batch.egg_grade} ·{' '}
                                 {result.batch.quantity_trays} trays ·{' '}
-                                {result.batch.farm?.name}
+                                {formatDate(result.batch.laying_date)}
                             </p>
                         </div>
                         <BatchStatusBadge
@@ -419,6 +432,14 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         verified={result.verification.verified}
                         ledgerHash={result.verification.ledger_hash}
                     />
+
+                    {/* Full origin farm credentials */}
+                    <div>
+                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                            Origin Farm
+                        </p>
+                        <FarmOriginCard farm={result.batch.farm} />
+                    </div>
 
                     {/* History */}
                     <div>
@@ -552,7 +573,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                     {/* Loading / Result overlays */}
                     {state !== 'scan' && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6">
+                        <div className="absolute inset-0 overflow-y-auto bg-black/80">
+                            <div className="flex min-h-full flex-col items-center justify-center gap-4 p-5">
                             {state === 'loading' && (
                                 <>
                                     <Spinner className="size-8 text-orange-500" />
@@ -563,8 +585,20 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             )}
 
                             {state === 'confirm' && result && (
-                                <div className="flex w-full max-w-sm flex-col gap-3">
-                                    <div className="rounded-xl bg-white p-4 dark:bg-zinc-800">
+                                <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto">
+                                    {/* Origin farm — who is handing this over */}
+                                    <div>
+                                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
+                                            {role === 'RETAIL'
+                                                ? 'Delivered From'
+                                                : 'Taking Custody From'}
+                                        </p>
+                                        <FarmOriginCard
+                                            farm={result.batch.farm}
+                                        />
+                                    </div>
+
+                                    <div className="rounded-2xl bg-white p-4 shadow-cartoon-sm dark:bg-zinc-800">
                                         <div className="flex items-center justify-between">
                                             <div>
                                                 <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
@@ -573,7 +607,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
                                                     {result.batch.egg_grade} ·{' '}
                                                     {result.batch.quantity_trays}{' '}
-                                                    trays
+                                                    trays ·{' '}
+                                                    {formatDate(result.batch.laying_date)}
                                                 </p>
                                             </div>
                                             <BatchStatusBadge
@@ -589,7 +624,9 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                             </p>
                                             <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                                                 Approving records the transfer
-                                                on the ledger.
+                                                on the permanent record.
+                                                Rejecting leaves it with the
+                                                current holder.
                                             </p>
                                         </div>
                                     </div>
@@ -670,15 +707,16 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             )}
 
                             {state === 'result' && result && (
-                                <div className="flex w-full max-w-sm flex-col gap-3">
-                                    <div className="rounded-xl bg-white p-4 dark:bg-zinc-800">
+                                <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto">
+                                    <div className="rounded-2xl bg-white p-4 shadow-cartoon-sm dark:bg-zinc-800">
                                         <div className="flex items-center justify-between">
                                             <div>
                                                 <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                                     {result.batch.reference_code}
                                                 </p>
                                                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                                    {result.batch.egg_grade} · {result.batch.quantity_trays} trays
+                                                    {result.batch.egg_grade} · {result.batch.quantity_trays} trays ·{' '}
+                                                    {formatDate(result.batch.laying_date)}
                                                 </p>
                                             </div>
                                             <BatchStatusBadge status={result.batch.status} />
@@ -698,15 +736,36 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                 ledgerHash={result.verification.ledger_hash}
                                             />
                                         </div>
-
-                                        {result.custodyLogs.length > 0 && (
-                                            <div className="mt-3 max-h-40 overflow-y-auto rounded-lg border border-zinc-100 p-2 dark:border-zinc-100/10">
-                                                <CustodyTimeline logs={result.custodyLogs} />
-                                            </div>
-                                        )}
                                     </div>
 
-                                    <div className="flex gap-2">
+                                    {/* Origin farm */}
+                                    <div>
+                                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
+                                            Origin Farm
+                                        </p>
+                                        <FarmOriginCard
+                                            farm={result.batch.farm}
+                                        />
+                                    </div>
+
+                                    {result.custodyLogs.length > 0 && (
+                                        <div className="rounded-2xl bg-white p-3 shadow-cartoon-sm dark:bg-zinc-800">
+                                            <div className="mb-2 flex items-center gap-1.5">
+                                                <History className="size-3.5 text-zinc-400" />
+                                                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                                    Custody History
+                                                </span>
+                                                <span className="ml-auto text-xs text-zinc-400">
+                                                    {result.custodyLogs.length}
+                                                </span>
+                                            </div>
+                                            <div className="max-h-44 overflow-y-auto rounded-lg border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                                <CustodyTimeline logs={result.custodyLogs} />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="flex gap-2 pb-4">
                                         <Button
                                             onClick={scanAnother}
                                             size="sm"
@@ -726,6 +785,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     </div>
                                 </div>
                             )}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -738,7 +798,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
        ══════════════════════════════════════════════════════════════ */
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="!flex max-h-[88vh] max-w-md flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none dark:border-zinc-100/30 dark:bg-zinc-800">
+            <DialogContent className="!flex max-h-[88vh] w-full flex-col gap-0 overflow-hidden rounded-2xl border border-zinc-300 bg-white p-0 shadow-none sm:max-w-2xl dark:border-zinc-100/30 dark:bg-zinc-800">
                 {/* Header */}
                 <DialogHeader className="px-6 py-5 text-left">
                     <div className="flex items-center gap-3">
@@ -752,8 +812,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                 Verify a Batch
                             </DialogTitle>
                             <DialogDescription className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                Scan a tray label to check it against the
-                                ledger.
+                                Scan a tray label to see the farm it came from
+                                and confirm it's authentic.
                             </DialogDescription>
                         </div>
                     </div>

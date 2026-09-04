@@ -16,10 +16,19 @@ export type Handler = {
 
 export type HandlerWithRole = Handler & { role?: string };
 
+export type FarmProfile = Handler & {
+    business_name: string | null;
+    region: string | null;
+    province: string | null;
+    city: string | null;
+    barangay: string | null;
+    mobile: string | null;
+};
+
 export type EggBatch = {
     id: string;
     reference_code: string;
-    farm: Handler | null;
+    farm: FarmProfile | null;
     current_owner: Handler | null;
     custody_logs: CustodyLog[];
     laying_date: string;

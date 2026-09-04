@@ -52,6 +52,12 @@ class EggBatchResource extends JsonResource
             'farm' => $farm ? [
                 'id' => $farm->id,
                 'name' => $farm->name,
+                'business_name' => $farm->business_name,
+                'region' => $farm->region,
+                'province' => $farm->province,
+                'city' => $farm->city,
+                'barangay' => $farm->barangay,
+                'mobile' => $farm->mobile,
             ] : null,
             'current_owner' => $owner ? [
                 'id' => $owner->id,

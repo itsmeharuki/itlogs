@@ -1,7 +1,8 @@
 import { Head } from '@inertiajs/react';
-import { AlertTriangle, CalendarDays, Fingerprint, QrCode } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react';
 import { BatchDetail } from '@/components/batch-detail';
 import { CustodyTimeline } from '@/components/custody-timeline';
+import { FarmOriginCard } from '@/components/farm-origin-card';
 import { SignatureNote, TamperBadge } from '@/components/tamper-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate } from '@/lib/utils';
@@ -62,33 +63,42 @@ export default function ConsumerTrace({
                         </span>
                     </CardHeader>
                     <CardContent>
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800">
-                                <BatchDetail batch={batch} />
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            <div className="flex flex-col gap-4">
+                                <FarmOriginCard
+                                    farm={batch.farm}
+                                    showContact={false}
+                                    className="shadow-none"
+                                />
+
+                                <div className="rounded-xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800">
+                                    <BatchDetail batch={batch} />
+                                </div>
                             </div>
 
                             <div className="flex flex-col gap-3">
-                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-yellow-100 p-3 dark:border-zinc-100/25 dark:bg-yellow-400/15">
-                                    <Fingerprint className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
-                                    <div className="min-w-0">
+                                <div
+                                    className={`flex items-start gap-3 rounded-xl border-2 border-zinc-900 p-3 dark:border-zinc-100/25 ${
+                                        verification.verified
+                                            ? 'bg-green-100 dark:bg-green-400/15'
+                                            : 'bg-orange-50 dark:bg-orange-500/10'
+                                    }`}
+                                >
+                                    {verification.verified ? (
+                                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-green-700 dark:text-green-400" />
+                                    ) : (
+                                        <ShieldCheck className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-orange-500" />
+                                    )}
+                                    <div>
                                         <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                            Digital Fingerprint
+                                            What this means
                                         </p>
-                                        <p className="truncate font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">
-                                            {verification.live_hash}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
-                                    <Fingerprint className="size-4 shrink-0 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
-                                    <div className="min-w-0">
-                                        <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                            Sealed Record
-                                        </p>
-                                        <p className="truncate font-pixel text-base tracking-wide text-zinc-900 dark:text-zinc-100">
-                                            {verification.ledger_hash ??
-                                                'NONE - NOT ANCHORED'}
+                                        <p className="mt-1 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
+                                            {verification.verified
+                                                ? 'The details on this tray match the farm\'s original sealed record. Every step of its journey is safely locked in and cannot be altered.'
+                                                : verification.ledger_hash === null
+                                                  ? 'This batch was created but its permanent seal is still being prepared. Please check back in a moment.'
+                                                  : 'The details on this tray no longer match the sealed record. The batch may have been tampered with — treat it with caution.'}
                                         </p>
                                     </div>
                                 </div>
@@ -110,14 +120,16 @@ export default function ConsumerTrace({
 
                                 <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                        How It's Checked
+                                        How It's Kept Safe
                                     </p>
                                     <p className="mt-1 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
-                                        Every batch is sealed with a unique
-                                        digital code. If the record is changed
-                                        or tampered with at any point, the code
-                                        no longer matches - and we flag it right
-                                        away.
+                                        The moment a farm registers a batch, its
+                                        details are permanently sealed in a
+                                        secure digital record that nobody can
+                                        rewrite. Each time the batch changes
+                                        hands, that step is added too. Scanning
+                                        this tray simply re-checks that nothing
+                                        has been changed along the way.
                                     </p>
                                 </div>
                             </div>

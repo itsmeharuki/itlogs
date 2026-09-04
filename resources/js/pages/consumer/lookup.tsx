@@ -63,7 +63,7 @@ export default function ConsumerLookup() {
 
                 <p className="flex items-center gap-2 font-pixel text-base tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
                     <ShieldCheck className="size-4 stroke-[2.5] text-orange-500 dark:text-yellow-400" />
-                    EVERY LABEL IS CHECKED AGAINST THE BESU LEDGER
+                    EVERY LABEL IS CHECKED AGAINST ITS SEALED RECORD
                 </p>
             </div>
         </>
