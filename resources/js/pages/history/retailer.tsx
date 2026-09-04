@@ -27,7 +27,7 @@ type Props = {
 export default function RetailerHistory({ batches, pagination, stats }: Props) {
     const statCards = [
         { label: 'Total Received', value: stats.total, icon: ShoppingBasket, color: 'bg-yellow-400' },
-        { label: 'Fresh', value: stats.fresh, icon: Egg, color: 'bg-green-100 dark:bg-green-500/20' },
+        { label: 'Fresh', value: stats.fresh, icon: Egg, color: 'bg-yellow-100 dark:bg-yellow-400/20' },
         { label: 'Near Expiry', value: stats.nearExpiry, icon: Timer, color: 'bg-orange-100 dark:bg-orange-500/20' },
         { label: 'Expired', value: stats.expired, icon: AlertTriangle, color: 'bg-red-100 dark:bg-red-500/20' },
     ];

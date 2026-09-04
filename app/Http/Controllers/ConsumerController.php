@@ -58,7 +58,7 @@ class ConsumerController extends Controller
     private function verificationPayload(EggBatch $batch, Request $request): array
     {
         $batch->load([
-            'farm:id,name,business_name,region,province,city,barangay,mobile',
+            'farm:id,name,business_name,region,province,city,barangay,mobile,business_email',
             'currentOwner:id,name',
             'custodyLogs.fromUser:id,name',
             'custodyLogs.toUser:id,name',

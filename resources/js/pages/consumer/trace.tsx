@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { AlertTriangle, CalendarDays, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import { BatchDetail } from '@/components/batch-detail';
 import { CustodyTimeline } from '@/components/custody-timeline';
 import { FarmOriginCard } from '@/components/farm-origin-card';
@@ -17,9 +18,35 @@ type Props = {
 export default function ConsumerTrace({
     batch,
     custodyLogs,
-    verification,
+    verification: initialVerification,
 }: Props) {
+    const [verification, setVerification] =
+        useState<Verification>(initialVerification);
+    const [checking, setChecking] = useState(false);
+
     const isRecalled = batch.status === 'RECALLED';
+
+    /** Re-run the live check from the server on user request. */
+    const recheck = async () => {
+        setChecking(true);
+
+        try {
+            const response = await fetch(`/trace/${batch.id}/inspect`, {
+                headers: { Accept: 'application/json' },
+            });
+
+            if (response.ok) {
+                const data: {
+                    verification: Verification;
+                } = await response.json();
+                setVerification(data.verification);
+            }
+        } catch {
+            // Keep the previous verdict if the re-check fails.
+        } finally {
+            setChecking(false);
+        }
+    };
 
     return (
         <>
@@ -48,6 +75,8 @@ export default function ConsumerTrace({
                 <TamperBadge
                     verified={verification.verified}
                     ledgerHash={verification.ledger_hash}
+                    checking={checking}
+                    onVerify={recheck}
                 />
 
                 <SignatureNote valid={verification.signature_valid} />
@@ -80,12 +109,12 @@ export default function ConsumerTrace({
                                 <div
                                     className={`flex items-start gap-3 rounded-xl border-2 border-zinc-900 p-3 dark:border-zinc-100/25 ${
                                         verification.verified
-                                            ? 'bg-green-100 dark:bg-green-400/15'
+                                            ? 'bg-yellow-100 dark:bg-yellow-400/15'
                                             : 'bg-orange-50 dark:bg-orange-500/10'
                                     }`}
                                 >
                                     {verification.verified ? (
-                                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-green-700 dark:text-green-400" />
+                                        <CheckCircle2 className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
                                     ) : (
                                         <ShieldCheck className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-orange-500" />
                                     )}

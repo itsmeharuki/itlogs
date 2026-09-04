@@ -84,7 +84,36 @@ export function VerifyModal({ open, onOpenChange }: Props) {
     const [result, setResult] = useState<VerifyResult | null>(null);
     const [transferMessage, setTransferMessage] = useState('');
     const [session, setSession] = useState(0);
+    const [checking, setChecking] = useState(false);
     const scannerRef = useRef<CameraQrScannerHandle | null>(null);
+
+    /**
+     * User-triggered re-verification: re-fetches the live check from the
+     * server so anyone can confirm the record still matches its sealed copy.
+     */
+    const recheck = async () => {
+        if (!result) {
+            return;
+        }
+
+        setChecking(true);
+
+        try {
+            const response = await fetch(
+                `${show(result.batch.id).url}/inspect`,
+                { headers: { Accept: 'application/json' } },
+            );
+
+            if (response.ok) {
+                const data: VerifyResult = await response.json();
+                setResult(data);
+            }
+        } catch {
+            // Keep the previous verdict if the re-check fails.
+        } finally {
+            setChecking(false);
+        }
+    };
 
     // The scanner component now auto-starts the camera (autoStart prop), so on
     // mobile we only need to strip html5-qrcode's white scan-region box after
@@ -427,10 +456,12 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         </div>
                     )}
 
-                    {/* Tamper check */}
+                    {/* Tamper check — with user-triggered re-verify */}
                     <TamperBadge
                         verified={result.verification.verified}
                         ledgerHash={result.verification.ledger_hash}
+                        checking={checking}
+                        onVerify={recheck}
                     />
 
                     {/* Full origin farm credentials */}
@@ -734,6 +765,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                             <TamperBadge
                                                 verified={result.verification.verified}
                                                 ledgerHash={result.verification.ledger_hash}
+                                                checking={checking}
+                                                onVerify={recheck}
                                             />
                                         </div>
                                     </div>

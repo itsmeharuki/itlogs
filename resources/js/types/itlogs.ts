@@ -23,6 +23,7 @@ export type FarmProfile = Handler & {
     city: string | null;
     barangay: string | null;
     mobile: string | null;
+    business_email: string | null;
 };
 
 export type EggBatch = {

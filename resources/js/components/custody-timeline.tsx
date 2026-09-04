@@ -122,7 +122,7 @@ export function CustodyTimeline({ logs }: { logs: CustodyLog[] }) {
                             )}
 
                             {log.besu_tx_hash && (
-                                <p className="mt-1 flex items-center gap-1 font-pixel text-sm tracking-wide text-green-700 dark:text-green-400">
+                                <p className="mt-1 flex items-center gap-1 font-pixel text-sm tracking-wide text-yellow-600 dark:text-yellow-400">
                                     <ShieldCheck className="size-3.5 stroke-[2.5]" />
                                     SEALED ON THE PERMANENT RECORD
                                 </p>
