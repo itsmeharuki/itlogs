@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Send } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 
@@ -51,7 +51,7 @@ export default function ChatPage() {
     const [input, setInput] = useState('');
     const [state, setState] = useState<ChatState>('idle');
     const messagesEndRef = useRef<HTMLDivElement>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
+    const inputRef = useRef<HTMLTextAreaElement>(null);
     const idCounterRef = useRef(0);
 
     const scrollToBottom = useCallback(() => {
@@ -73,6 +73,13 @@ export default function ChatPage() {
         setTimeout(() => inputRef.current?.focus(), 300);
     }, []);
 
+    const hasAsked = messages.some((m) => m.role === 'user');
+
+    const autoGrow = (el: HTMLTextAreaElement) => {
+        el.style.height = 'auto';
+        el.style.height = `${Math.min(el.scrollHeight, 176)}px`;
+    };
+
     const sendMessage = async (text: string) => {
         if (!text.trim() || state === 'loading') {
             return;
@@ -87,6 +94,11 @@ export default function ChatPage() {
 
         setMessages((prev) => [...prev, userMessage]);
         setInput('');
+
+        if (inputRef.current) {
+            inputRef.current.style.height = 'auto';
+        }
+
         setState('loading');
 
         try {
@@ -228,26 +240,28 @@ export default function ChatPage() {
         sendMessage(input);
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             sendMessage(input);
         }
     };
 
+    const canSend = input.trim().length > 0 && state !== 'loading';
+
     return (
         <>
             <Head title="ItLogs Assistant" />
 
-            <div className="flex h-full flex-col bg-brand-white md:hidden">
+            <div className="flex h-full flex-col bg-grid-paper md:hidden">
                 {/* ── Messages ── */}
-                <div className="min-h-0 flex-1 overflow-y-auto bg-grid-paper px-4 py-4">
-                    <div className="flex flex-col gap-3">
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-4">
+                    <div className="mx-auto flex max-w-2xl flex-col gap-4">
                         {messages.map((msg) => (
                             <ChatBubble key={msg.id} message={msg} />
                         ))}
                         {state === 'loading' && (
-                            <div className="flex items-center gap-1.5 pl-9">
+                            <div className="flex items-center gap-2 pl-10">
                                 <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
                                 <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_0.15s_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
                                 <span className="size-1.5 animate-[typing-bounce_1.2s_ease-in-out_0.3s_infinite] rounded-full bg-zinc-400 dark:bg-zinc-500" />
@@ -257,49 +271,68 @@ export default function ChatPage() {
                     </div>
                 </div>
 
-                {/* ── Quick Actions ── */}
-                <div className="shrink-0 border-t border-zinc-100 bg-brand-white px-4 py-2.5 dark:border-zinc-100/25 dark:bg-zinc-800">
-                    <div className="flex flex-wrap gap-1.5">
-                        {(QUICK_ACTIONS[role] || QUICK_ACTIONS['AUDITOR']).map(
-                            (action) => (
-                                <button
-                                    key={action}
-                                    type="button"
-                                    onClick={() => sendMessage(action)}
-                                    disabled={state === 'loading'}
-                                    className="rounded-lg border border-zinc-200 bg-brand-white px-2.5 py-1 text-xs font-semibold text-zinc-900/70 transition-colors hover:bg-yellow-100 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100/70 dark:hover:bg-yellow-400/20"
-                                >
-                                    {action}
-                                </button>
-                            ),
-                        )}
+                {/* ── Quick suggestions — only before the first ask ── */}
+                {!hasAsked && (
+                    <div className="shrink-0 px-3 pb-1">
+                        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-1.5">
+                            {(QUICK_ACTIONS[role] || QUICK_ACTIONS['AUDITOR']).map(
+                                (action) => (
+                                    <button
+                                        key={action}
+                                        type="button"
+                                        onClick={() => sendMessage(action)}
+                                        disabled={state === 'loading'}
+                                        className="rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-semibold text-zinc-900/70 shadow-sm transition-all hover:border-orange-500/40 hover:bg-orange-50 hover:text-zinc-900 active:scale-95 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-800 dark:text-zinc-100/70 dark:hover:bg-orange-500/10"
+                                    >
+                                        {action}
+                                    </button>
+                                ),
+                            )}
+                        </div>
                     </div>
-                </div>
+                )}
 
-                {/* ── Input ── */}
+                {/* ── Gemini-style composer ── */}
                 <form
                     onSubmit={handleSubmit}
-                    className="shrink-0 border-t-2 border-zinc-900 bg-brand-white px-4 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] dark:border-zinc-100/25 dark:bg-zinc-800"
+                    className="shrink-0 px-3 pt-2 pb-[calc(5.75rem+env(safe-area-inset-bottom))]"
                 >
-                    <div className="flex items-center gap-2">
-                        <input
+                    <div className="mx-auto max-w-2xl rounded-3xl border border-zinc-200/90 bg-white/95 shadow-[0_10px_34px_-12px_rgba(0,0,0,0.18)] backdrop-blur-md dark:border-white/15 dark:bg-zinc-800/95">
+                        <textarea
                             ref={inputRef}
-                            type="text"
+                            rows={1}
                             value={input}
-                            onChange={(e) => setInput(e.target.value)}
+                            onChange={(e) => {
+                                setInput(e.target.value);
+                                autoGrow(e.currentTarget);
+                            }}
                             onKeyDown={handleKeyDown}
-                            placeholder="Ask me anything..."
+                            placeholder="Ask ItLogs anything…"
                             disabled={state === 'loading'}
-                            className="flex-1 rounded-xl border-2 border-zinc-200 bg-brand-white px-4 py-4 text-base font-semibold text-zinc-900 placeholder:text-base placeholder:font-semibold placeholder:text-zinc-900/50 focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-50 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100 dark:placeholder:text-zinc-100/50"
+                            className="block max-h-44 w-full resize-none rounded-t-3xl bg-transparent px-4.5 pt-3.5 pb-1 text-[15px] leading-relaxed font-medium text-zinc-900 placeholder:text-zinc-900/40 focus:outline-none disabled:opacity-60 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                         />
-                        <Button
-                            type="submit"
-                            size="icon"
-                            disabled={!input.trim() || state === 'loading'}
-                            className="shrink-0 rounded-xl"
-                        >
-                            <Send className="size-4" />
-                        </Button>
+                        <div className="flex items-center justify-end px-3 pt-1 pb-2.5">
+                            <button
+                                type="submit"
+                                aria-label="Send message"
+                                disabled={!canSend}
+                                className={cn(
+                                    'flex size-10 shrink-0 items-center justify-center rounded-full transition-all active:scale-90 disabled:active:scale-100',
+                                    canSend
+                                        ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30'
+                                        : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-700 dark:text-zinc-500',
+                                )}
+                            >
+                                {state === 'loading' ? (
+                                    <Spinner className="size-4.5" />
+                                ) : (
+                                    <ArrowUp
+                                        className="size-5"
+                                        strokeWidth={2.5}
+                                    />
+                                )}
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -312,6 +345,7 @@ export default function ChatPage() {
 
 function ChatBubble({ message }: { message: ChatMessage }) {
     const isUser = message.role === 'user';
+    const isError = message.type === 'error';
 
     const renderContent = (text: string) => {
         const parts = text.split(/(\*\*.*?\*\*)/g);
@@ -332,21 +366,26 @@ function ChatBubble({ message }: { message: ChatMessage }) {
     return (
         <div
             className={cn(
-                'flex animate-chat-slide-in items-start gap-2',
+                'flex animate-chat-slide-in items-end gap-2',
                 isUser && 'flex-row-reverse',
             )}
         >
             {!isUser && (
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-yellow-400 dark:border-zinc-100/25">
-                    <img src="/images/Itlogs.png" alt="" className="size-5" />
+                <span className="mb-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-yellow-400 shadow-sm dark:border-zinc-100/25">
+                    <img src="/images/Itlogs.png" alt="" className="size-4.5" />
                 </span>
             )}
             <div
                 className={cn(
-                    'max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed',
+                    'max-w-[82%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed',
                     isUser
-                        ? 'rounded-tr-none bg-orange-500 text-zinc-900'
-                        : 'rounded-tl-none border border-zinc-200 bg-brand-white text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-700 dark:text-zinc-100',
+                        ? 'rounded-br-md bg-orange-500 text-zinc-900'
+                        : cn(
+                              'rounded-bl-md border',
+                              isError
+                                  ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300'
+                                  : 'border-zinc-200 bg-white text-zinc-900 dark:border-white/15 dark:bg-zinc-700 dark:text-zinc-100',
+                          ),
                 )}
             >
                 <div className="font-sans font-medium break-words whitespace-pre-wrap">

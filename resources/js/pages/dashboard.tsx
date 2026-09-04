@@ -111,10 +111,7 @@ export default function Dashboard({
             <div className="flex flex-col gap-8 lg:gap-10">
                 {/* ── Mobile Hero Banner ── */}
                 <div className="md:hidden">
-                    <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                        Welcome back, {auth.user?.name?.split(' ')[0]} 👋
-                    </h1>
-                    <div className="mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
                         <div className="flex items-start gap-4">
                             <img
                                 src="/images/mascot.png"

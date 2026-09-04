@@ -92,10 +92,10 @@ export default function CreateBatch({ createdBatch }: Props) {
 
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4 print:hidden">
                 <div>
-                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                    <h1 className="hidden font-cartoon text-3xl font-bold text-zinc-900 sm:block sm:text-4xl dark:text-zinc-100">
                         Record a Batch
                     </h1>
-                    <p className="mt-2.5 max-w-xl text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                    <p className="mt-2.5 hidden max-w-xl text-sm leading-relaxed font-medium text-zinc-900/60 sm:block dark:text-zinc-100/60">
                         Enter the harvest details. After saving, print the QR
                         label and attach it to the tray.
                     </p>

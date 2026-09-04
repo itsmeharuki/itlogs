@@ -42,10 +42,7 @@ export default function FarmHistory({ batches, pagination, stats }: Props) {
             <div className="flex flex-col gap-4 md:gap-6 lg:gap-10">
                 {/* ── Mobile Header ── */}
                 <div className="md:hidden">
-                    <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                        Farm History
-                    </h1>
-                    <div className="mt-2 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
                         <div className="flex items-start gap-4">
                             <img
                                 src="/images/mascot.png"

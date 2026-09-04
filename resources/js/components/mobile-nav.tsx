@@ -21,7 +21,7 @@ function shortLabel(title: string): string {
 
 export function MobileNav() {
     const { auth } = usePage().props;
-    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+    const { isCurrentUrl } = useCurrentUrl();
     const { openVerify } = useVerify();
     const role = auth.user?.role as UserRole | undefined;
     const profileIncomplete = auth.profileIncomplete as boolean | undefined;
@@ -29,9 +29,9 @@ export function MobileNav() {
     const showVerify = role !== 'FARM';
     const isFarm = role === 'FARM';
 
-    const isActive = (href: NavItem['href'], index: number): boolean => {
-        return index === 0 ? isCurrentOrParentUrl(href) : isCurrentUrl(href);
-    };
+    // Exact-match each item to its page so navigating to a sibling (e.g.
+    // Inventory, History) doesn't leave the first item (Home) highlighted.
+    const isActive = (href: NavItem['href']): boolean => isCurrentUrl(href);
 
     if (profileIncomplete) return null;
 
@@ -46,8 +46,8 @@ export function MobileNav() {
     const leftItems = mobileItems.slice(0, midIndex);
     const rightItems = mobileItems.slice(midIndex);
 
-    const renderNavItem = (item: NavItem, index: number) => {
-        const active = isActive(item.href, index);
+    const renderNavItem = (item: NavItem) => {
+        const active = isActive(item.href);
         return (
             <Link
                 key={item.title}
@@ -92,8 +92,8 @@ export function MobileNav() {
             }}
         >
             <div className="relative flex items-stretch px-2 pt-1.5">
-                {leftItems.map((item, i) => renderNavItem(item, i))}
-                {rightItems.map((item, i) => renderNavItem(item, i + midIndex))}
+                {leftItems.map((item) => renderNavItem(item))}
+                {rightItems.map((item) => renderNavItem(item))}
 
                 <Link
                     href="/chat"

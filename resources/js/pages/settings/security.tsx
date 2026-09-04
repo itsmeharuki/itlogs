@@ -23,10 +23,10 @@ export default function Security(props: Props) {
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
                 {/* ── Page header ── */}
                 <div>
-                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                    <h1 className="hidden font-cartoon text-3xl font-bold text-zinc-900 sm:block sm:text-4xl dark:text-zinc-100">
                         Security
                     </h1>
-                    <p className="mt-1.5 text-sm text-zinc-900/60 dark:text-zinc-100/60">
+                    <p className="mt-1.5 hidden text-sm text-zinc-900/60 sm:block dark:text-zinc-100/60">
                         Manage your password and account security.
                     </p>
                 </div>

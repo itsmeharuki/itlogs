@@ -387,7 +387,7 @@ export default function Profile() {
             <div className="flex flex-col gap-6 pb-24 md:gap-8 lg:gap-10">
                 {/* ── Page header ── */}
                 <div>
-                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                    <h1 className="hidden font-cartoon text-3xl font-bold text-zinc-900 sm:block sm:text-4xl dark:text-zinc-100">
                         Settings
                     </h1>
                     <p className="mt-1.5 hidden text-sm text-zinc-900/60 sm:block dark:text-zinc-100/60">

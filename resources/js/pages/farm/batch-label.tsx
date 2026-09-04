@@ -54,7 +54,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
 
             {/* Header */}
             <div className="mb-4 print:hidden">
-                <h1 className="font-cartoon text-2xl font-bold text-zinc-900 sm:text-3xl dark:text-zinc-100">
+                <h1 className="hidden font-cartoon text-2xl font-bold text-zinc-900 sm:block sm:text-3xl dark:text-zinc-100">
                     Batch {batch.reference_code}
                 </h1>
                 <p className="mt-1.5 hidden max-w-xs text-sm text-zinc-900/60 sm:mt-2 sm:block sm:max-w-2xl dark:text-zinc-100/60">

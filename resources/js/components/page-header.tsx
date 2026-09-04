@@ -29,11 +29,11 @@ export function PageHeader({
                         {eyebrow}
                     </span>
                 )}
-                <h1 className="mt-3 font-cartoon text-3xl font-bold tracking-wide text-zinc-900 uppercase sm:text-4xl dark:text-zinc-100">
+                <h1 className="mt-3 hidden font-cartoon text-3xl font-bold tracking-wide text-zinc-900 uppercase sm:block sm:text-4xl dark:text-zinc-100">
                     {title}
                 </h1>
                 {description && (
-                    <p className="mt-2 max-w-2xl font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                    <p className="mt-2 hidden max-w-2xl font-sans text-sm font-medium text-zinc-900/60 sm:block dark:text-zinc-100/60">
                         {description}
                     </p>
                 )}
