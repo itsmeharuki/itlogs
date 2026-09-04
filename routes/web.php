@@ -48,6 +48,9 @@ Route::middleware('guest')->prefix('auth')->group(function () {
 });
 
 // Consumer trace (public)
+Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
+    ->middleware('throttle:60,1')
+    ->name('trace.inspect');
 Route::get('/trace/{batch}', [ConsumerController::class, 'show'])->name('trace.show');
 
 // Dashboard — accessible with just auth + verified (profile modal handles incomplete profiles)
