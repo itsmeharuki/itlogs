@@ -420,6 +420,17 @@ body::-webkit-scrollbar,
     }
 }
 
+@keyframes focusReticle {
+    0% {
+        transform: translate(-50%, -50%) scale(1.6);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+    }
+}
+
 /* Force html5-qrcode to fill container in fullScreen mode */
 #itlogs-camera-scanner,
 #itlogs-camera-scanner > div,

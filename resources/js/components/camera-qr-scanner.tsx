@@ -7,8 +7,26 @@ import {
     useRef,
     useState,
 } from 'react';
-import type { Ref } from 'react';
+import type { MouseEvent, Ref } from 'react';
 import { Button } from '@/components/ui/button';
+
+/** focusMode / pointsOfInterest are not yet in TS's DOM typings. */
+type FocusCapabilities = MediaTrackCapabilities & {
+    focusMode?: string | string[];
+    pointsOfInterest?: Array<{ x: number; y: number }> | null;
+};
+
+type FocusReticle = { x: number; y: number; id: number };
+
+function supportedFocusModes(caps: FocusCapabilities): string[] {
+    const mode = caps.focusMode;
+
+    return Array.isArray(mode) ? mode : mode ? [mode] : [];
+}
+
+function supportsTapToFocus(caps: FocusCapabilities): boolean {
+    return supportedFocusModes(caps).includes('manual') && !!caps.pointsOfInterest;
+}
 
 export type CameraQrScannerHandle = {
     /** Starts the camera and begins scanning. Safe to call anytime. */
@@ -65,8 +83,117 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [facingMode, setFacingMode] = useState<FacingMode>('environment');
+    const [focusReticle, setFocusReticle] = useState<FocusReticle | null>(null);
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const mountedRef = useRef(true);
+    const reticleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    /** Brief native-camera-style focus square at the tapped position. */
+    const flashFocusReticle = useCallback((xPercent: number, yPercent: number) => {
+        if (!mountedRef.current) {
+            return;
+        }
+
+        if (reticleTimerRef.current) {
+            clearTimeout(reticleTimerRef.current);
+        }
+
+        setFocusReticle({ x: xPercent, y: yPercent, id: Date.now() });
+        reticleTimerRef.current = setTimeout(() => {
+            if (mountedRef.current) {
+                setFocusReticle(null);
+            }
+        }, 900);
+    }, []);
+
+    /** Try to keep the camera continuously focused (helps blurry scans). */
+    const enableContinuousFocus = useCallback((scanner: Html5Qrcode) => {
+        try {
+            const caps = scanner.getRunningTrackCapabilities() as FocusCapabilities;
+
+            if (!supportedFocusModes(caps).includes('continuous')) {
+                return;
+            }
+
+            scanner
+                .applyVideoConstraints({
+                    advanced: [{ focusMode: 'continuous' }],
+                } as unknown as MediaTrackConstraints)
+                .catch(() => {});
+        } catch {
+            // Camera is gone / does not expose capabilities — ignore.
+        }
+    }, []);
+
+    /**
+     * Tap-to-focus, like a native phone camera: the camera locks focus on the
+     * tapped spot (focusMode 'manual' + pointsOfInterest), then resumes
+     * continuous autofocus shortly after.
+     */
+    const handleTapToFocus = useCallback(
+        (event: MouseEvent<HTMLElement>) => {
+            const scanner = scannerRef.current;
+
+            if (!scanner?.isScanning) {
+                return;
+            }
+
+            // Ignore taps on buttons / overlays, not the preview itself.
+            const target = event.target as HTMLElement | null;
+
+            if (target?.closest('button')) {
+                return;
+            }
+
+            const rect = event.currentTarget.getBoundingClientRect();
+
+            if (rect.width === 0 || rect.height === 0) {
+                return;
+            }
+
+            let x = (event.clientX - rect.left) / rect.width;
+            let y = (event.clientY - rect.top) / rect.height;
+
+            x = Math.min(1, Math.max(0, x));
+            y = Math.min(1, Math.max(0, y));
+
+            // Front cameras mirror the preview — mirror the point too.
+            if (facingMode === 'user') {
+                x = 1 - x;
+            }
+
+            try {
+                const caps = scanner.getRunningTrackCapabilities() as FocusCapabilities;
+
+                if (!supportsTapToFocus(caps)) {
+                    return;
+                }
+
+                scanner
+                    .applyVideoConstraints({
+                        advanced: [
+                            {
+                                focusMode: 'manual',
+                                pointsOfInterest: [{ x, y }],
+                            },
+                        ],
+                    } as unknown as MediaTrackConstraints)
+                    .then(() => {
+                        flashFocusReticle(x * 100, y * 100);
+
+                        // Return to continuous autofocus after the manual lock
+                        // so the camera keeps tracking as the code moves.
+                        setTimeout(() => {
+                            enableContinuousFocus(scanner);
+                        }, 1200);
+                    })
+                    .catch(() => {});
+            } catch {
+                // Not supported — tapping simply does nothing.
+            }
+        },
+        [facingMode, flashFocusReticle, enableContinuousFocus],
+    );
 
     // Always call the latest onScan from the parent, even from closures
     // created while the camera stream was started.
@@ -173,6 +300,9 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                     setStatus('scanning');
                 }
 
+                // Ask the camera to keep itself in focus (no-op if unsupported).
+                enableContinuousFocus(scanner);
+
                 return true;
             } catch (error) {
                 if (mountedRef.current) {
@@ -187,7 +317,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 }
             }
         },
-        [stopCamera],
+        [stopCamera, enableContinuousFocus],
     );
 
     // Auto-start the camera once the container has painted, so the library
@@ -205,6 +335,15 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
 
         return () => clearTimeout(timer);
     }, [autoStart, startCamera]);
+
+    // Clear any pending focus reticle on unmount.
+    useEffect(() => {
+        return () => {
+            if (reticleTimerRef.current) {
+                clearTimeout(reticleTimerRef.current);
+            }
+        };
+    }, []);
 
     useImperativeHandle(ref, () => ({ start: startCamera, stop: stopCamera }), [
         startCamera,
@@ -325,8 +464,23 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
         <div
             className={`${fullScreen ? 'absolute inset-0 h-full w-full' : 'mx-auto w-full max-w-sm overflow-hidden'} ${flat ? 'rounded-2xl' : 'rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-lg dark:border-zinc-100/25 dark:bg-zinc-800'}`}
         >
-            <div className={`relative h-full w-full bg-zinc-900 ${fullScreen ? '' : 'aspect-square'}`}>
+            <div
+                className={`relative h-full w-full cursor-crosshair touch-manipulation bg-zinc-900 ${fullScreen ? '' : 'aspect-square'}`}
+                onClick={handleTapToFocus}
+            >
                 <div id={SCANNER_ELEMENT_ID} className="absolute inset-0 h-full w-full" />
+
+                {/* Tap-to-focus reticle (native camera look) */}
+                {focusReticle && (
+                    <div
+                        key={focusReticle.id}
+                        className="pointer-events-none absolute z-20 size-16 -translate-x-1/2 -translate-y-1/2 animate-[focusReticle_0.7s_ease-out_forwards] rounded-sm border-2 border-yellow-300 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]"
+                        style={{
+                            left: `${focusReticle.x}%`,
+                            top: `${focusReticle.y}%`,
+                        }}
+                    />
+                )}
 
                 {/* Flip camera - shown only while the camera is live */}
                 {isLive && (
