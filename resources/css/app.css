@@ -431,11 +431,13 @@ body::-webkit-scrollbar,
     }
 }
 
-/* Force html5-qrcode to fill container in fullScreen mode */
-#itlogs-camera-scanner,
-#itlogs-camera-scanner > div,
-#itlogs-camera-scanner div[style],
-#itlogs-camera-scanner video {
+/* Force html5-qrcode to fill container in fullScreen mode.
+   The class (not an id) is used because multiple scanners can be mounted
+   at once (page-local VerifyModal + global VerifyProvider modal). */
+.itlogs-camera-scanner,
+.itlogs-camera-scanner > div,
+.itlogs-camera-scanner div[style],
+.itlogs-camera-scanner video {
     width: 100% !important;
     height: 100% !important;
     max-width: none !important;
@@ -443,7 +445,7 @@ body::-webkit-scrollbar,
     position: relative !important;
 }
 
-#itlogs-camera-scanner video {
+.itlogs-camera-scanner video {
     object-fit: cover !important;
     position: absolute !important;
     top: 0 !important;
@@ -451,11 +453,7 @@ body::-webkit-scrollbar,
 }
 
 /* Hide html5-qrcode scan region white box */
-#scan-region-highlight,
-#scan-region-highlight > div,
-#scan-region-highlight > div > div,
-#scan-region-highlight > svg,
-#itlogs-camera-scanner [id*='scan-region'] {
+.itlogs-camera-scanner [id*='scan-region'] {
     background: transparent !important;
     background-color: transparent !important;
     border: none !important;
@@ -464,7 +462,7 @@ body::-webkit-scrollbar,
 }
 
 /* Hide the inner white scan box that html5-qrcode injects */
-#itlogs-camera-scanner div[style*='background-color'] {
+.itlogs-camera-scanner div[style*='background-color'] {
     background-color: transparent !important;
 }
 

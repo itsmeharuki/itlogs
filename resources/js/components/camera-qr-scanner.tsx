@@ -54,7 +54,11 @@ type Props = {
 
 type CameraStatus = 'idle' | 'starting' | 'scanning' | 'error';
 
-const SCANNER_ELEMENT_ID = 'itlogs-camera-scanner';
+// html5-qrcode attaches to an element BY ID. Multiple scanners can be mounted
+// at once (e.g. a page-local VerifyModal + the global VerifyProvider modal), so
+// the id must be unique per instance or the camera renders into the wrong
+// element and the preview stays blank.
+let scannerInstanceCounter = 0;
 
 function humanizeCameraError(error: unknown): string {
     const message = error instanceof Error ? error.message : String(error);
@@ -79,6 +83,11 @@ function humanizeCameraError(error: unknown): string {
 }
 
 export function CameraQrScanner({ onScan, flat = false, fullScreen = false, autoStart = false, ref }: Props) {
+    // Stable, unique element id for THIS scanner instance (survives re-renders).
+    const [scannerElementId] = useState(
+        () => `itlogs-camera-scanner-${++scannerInstanceCounter}`,
+    );
+    const [fileInputId] = useState(() => `${scannerElementId}-file`);
     const [status, setStatus] = useState<CameraStatus>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -260,7 +269,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                     throw new Error('No camera found');
                 }
 
-                const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+                const scanner = new Html5Qrcode(scannerElementId, {
                     verbose: false,
                 });
                 scannerRef.current = scanner;
@@ -317,7 +326,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 }
             }
         },
-        [stopCamera, enableContinuousFocus],
+        [scannerElementId, stopCamera, enableContinuousFocus],
     );
 
     // Auto-start the camera once the container has painted, so the library
@@ -405,7 +414,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 live.clear();
             }
 
-            const scanner = new Html5Qrcode(SCANNER_ELEMENT_ID, {
+            const scanner = new Html5Qrcode(scannerElementId, {
                 verbose: false,
             });
             scannerRef.current = scanner;
@@ -468,7 +477,10 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 className={`relative h-full w-full cursor-crosshair touch-manipulation bg-zinc-900 ${fullScreen ? '' : 'aspect-square'}`}
                 onClick={handleTapToFocus}
             >
-                <div id={SCANNER_ELEMENT_ID} className="absolute inset-0 h-full w-full" />
+                <div
+                    id={scannerElementId}
+                    className="itlogs-camera-scanner absolute inset-0 h-full w-full"
+                />
 
                 {/* Tap-to-focus reticle (native camera look) */}
                 {focusReticle && (
@@ -560,7 +572,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                     disabled={busy}
                     className="flex-1"
                     onClick={() =>
-                        document.getElementById('itlogs-scanner-file')?.click()
+                        document.getElementById(fileInputId)?.click()
                     }
                 >
                     <ImageUp className="size-5 stroke-[2.5]" />
@@ -568,7 +580,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 </Button>
 
                 <input
-                    id="itlogs-scanner-file"
+                    id={fileInputId}
                     type="file"
                     accept="image/*"
                     className="hidden"

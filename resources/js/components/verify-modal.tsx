@@ -507,7 +507,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                 {/* Camera area */}
                 <div className="relative flex-1 bg-black">
-                    {state === 'scan' && (
+                    {open && state === 'scan' && (
                         <>
                             <div className="absolute inset-0">
                                 <Suspense
