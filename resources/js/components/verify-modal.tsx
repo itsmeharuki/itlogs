@@ -1,4 +1,4 @@
-import { CheckCircle2, History, QrCode, RotateCcw, Truck, X, XCircle } from 'lucide-react';
+import { CheckCircle2, History, RotateCcw, X, XCircle } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import type { CameraQrScannerHandle } from '@/components/camera-qr-scanner';
@@ -389,24 +389,31 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         </p>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="mx-auto flex w-full max-w-sm flex-col gap-2.5 pt-1">
                         <Button
-                            variant="outline"
-                            onClick={reject}
-                            size="sm"
-                            className="flex-1 rounded-lg border-red-200 font-semibold text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
-                        >
-                            <XCircle className="size-3.5" />
-                            Reject
-                        </Button>
-                        <Button
+                            variant="secondary"
                             onClick={approve}
-                            size="sm"
-                            className="flex-1 rounded-lg font-semibold"
+                            size="lg"
+                            className="w-full text-base"
                         >
-                            <CheckCircle2 className="size-3.5" />
+                            <CheckCircle2 className="size-5" />
                             Approved
                         </Button>
+                        <Button
+                            variant="outline"
+                            onClick={() => handleOpenChange(false)}
+                            size="lg"
+                            className="w-full text-base"
+                        >
+                            Cancel
+                        </Button>
+                        <button
+                            type="button"
+                            onClick={reject}
+                            className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
+                        >
+                            Reject this batch instead
+                        </button>
                     </div>
                 </div>
             )}
@@ -426,10 +433,10 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     </div>
                     <Button
                         onClick={scanAnother}
-                        size="sm"
-                        className="rounded-lg font-semibold"
+                        size="lg"
+                        className="rounded-xl text-base"
                     >
-                        <RotateCcw className="size-3.5" />
+                        <RotateCcw className="size-4" />
                         Scan Another
                     </Button>
                 </div>
@@ -509,7 +516,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
                             Origin Farm
                         </p>
-                        <FarmOriginCard farm={result.batch.farm} />
+                        <FarmOriginCard farm={result.batch.farm} defaultExpanded />
                     </div>
 
                     {/* History */}
@@ -534,26 +541,27 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         </>
     );
 
-    /* ── Footer (shared) ── */
+    /* ── Footer (shared, desktop) ── */
     const footer =
         state === 'result' ? (
-            <div className="border-t border-zinc-200 px-6 py-3.5 dark:border-zinc-100/15">
-                <div className="flex gap-2">
+            <div className="border-t border-zinc-200 px-6 py-4 dark:border-zinc-100/15">
+                <div className="mx-auto flex w-full max-w-sm flex-col gap-2.5">
                     <Button
-                        onClick={scanAnother}
-                        size="sm"
-                        className="flex-1 rounded-lg font-semibold"
+                        variant="secondary"
+                        onClick={() => handleOpenChange(false)}
+                        size="lg"
+                        className="w-full text-base"
                     >
-                        <QrCode className="size-3.5" />
-                        Scan Another
+                        <CheckCircle2 className="size-5" />
+                        Approved
                     </Button>
                     <Button
                         variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        size="sm"
-                        className="flex-1 rounded-lg font-semibold"
+                        onClick={() => handleOpenChange(false)}
+                        size="lg"
+                        className="w-full text-base"
                     >
-                        Done
+                        Cancel
                     </Button>
                 </div>
             </div>
@@ -642,29 +650,29 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         </>
                     )}
 
-                    {/* Loading / Result overlays */}
+                    {/* Loading / Result overlays — clean white blur, no dark overlay */}
                     {state !== 'scan' && (
-                        <div className="absolute inset-0 overflow-y-auto bg-black/80">
-                            <div className="flex min-h-full flex-col items-center justify-center gap-4 p-5">
+                        <div className="absolute inset-0 overflow-y-auto bg-white/95 backdrop-blur-xl dark:bg-zinc-900/95">
+                            <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-4 p-5">
                             {state === 'loading' && (
                                 <>
-                                    <Spinner className="size-8 text-orange-500" />
-                                    <p className="mt-4 text-sm font-medium text-white">
+                                    <Spinner className="size-9 text-orange-500" />
+                                    <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
                                         Checking batch...
                                     </p>
                                 </>
                             )}
 
                             {state === 'confirm' && result && (
-                                <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto">
+                                <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
                                     {/* Section label */}
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
+                                    <div className="flex items-center gap-3">
+                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                             {role === 'RETAIL'
                                                 ? 'Delivered From'
                                                 : 'Taking Custody From'}
                                         </span>
-                                        <span className="h-px flex-1 bg-white/20" />
+                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
                                     </div>
 
                                     {/* Full farm profile — expanded with labeled rows */}
@@ -676,12 +684,12 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     {/* Batch summary as labeled rows */}
                                     <div className="rounded-2xl border-2 border-zinc-900 bg-white px-4 py-2 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
                                         <dl className="divide-y divide-dashed divide-zinc-900/15 dark:divide-zinc-100/15">
-                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                            <div className="flex items-center justify-between gap-4 py-3">
                                                 <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
                                                     Reference
                                                 </dt>
                                                 <dd className="flex flex-wrap items-center justify-end gap-2">
-                                                    <span className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                    <span className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
                                                         {result.batch.reference_code}
                                                     </span>
                                                     <BatchStatusBadge
@@ -689,7 +697,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     />
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                            <div className="flex items-center justify-between gap-4 py-3">
                                                 <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
                                                     Egg Grade
                                                 </dt>
@@ -697,7 +705,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     {result.batch.egg_grade}
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                            <div className="flex items-center justify-between gap-4 py-3">
                                                 <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
                                                     Quantity
                                                 </dt>
@@ -706,7 +714,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     trays
                                                 </dd>
                                             </div>
-                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                            <div className="flex items-center justify-between gap-4 py-3">
                                                 <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
                                                     Laying Date
                                                 </dt>
@@ -717,58 +725,65 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         </dl>
                                     </div>
 
-                                    <div className="rounded-xl bg-yellow-400 p-3 shadow-cartoon-sm dark:bg-yellow-400/90">
-                                        <p className="text-xs font-semibold text-zinc-900">
+                                    <div className="rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-4 shadow-cartoon-sm">
+                                        <p className="font-sans text-base font-bold text-zinc-900">
                                             {role === 'RETAIL'
                                                 ? 'Receive this batch?'
                                                 : 'Take custody of this batch?'}
                                         </p>
-                                        <p className="mt-0.5 text-[11px] leading-relaxed font-medium text-zinc-800">
+                                        <p className="mt-1 font-sans text-sm leading-relaxed font-medium text-zinc-800">
                                             Approving records the transfer on the
                                             permanent record. Rejecting leaves it
                                             with the current holder.
                                         </p>
                                     </div>
 
-                                    <div className="flex gap-2 pb-2">
+                                    <div className="flex flex-col gap-2.5">
                                         <Button
-                                            variant="outline"
-                                            onClick={reject}
-                                            size="sm"
-                                            className="flex-1 rounded-lg border-red-200 font-semibold text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
-                                        >
-                                            <XCircle className="size-3.5" />
-                                            Reject
-                                        </Button>
-                                        <Button
+                                            variant="secondary"
                                             onClick={approve}
-                                            size="sm"
-                                            className="flex-1 rounded-lg font-semibold"
+                                            size="lg"
+                                            className="w-full text-base"
                                         >
-                                            <CheckCircle2 className="size-3.5" />
+                                            <CheckCircle2 className="size-5" />
                                             Approved
                                         </Button>
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => handleOpenChange(false)}
+                                            size="lg"
+                                            className="w-full text-base"
+                                        >
+                                            Cancel
+                                        </Button>
+                                        <button
+                                            type="button"
+                                            onClick={reject}
+                                            className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
+                                        >
+                                            Reject this batch instead
+                                        </button>
                                     </div>
                                 </div>
                             )}
 
                             {state === 'rejected' && (
                                 <div className="flex flex-col items-center gap-3 text-center">
-                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-500/20">
-                                        <XCircle className="size-7 text-red-400" />
+                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
+                                        <XCircle className="size-7 text-red-500" />
                                     </span>
-                                    <p className="text-sm font-semibold text-white">
+                                    <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
                                         Batch rejected
                                     </p>
-                                    <p className="text-xs text-white/60">
+                                    <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
                                         No custody was taken.
                                     </p>
                                     <Button
                                         onClick={scanAnother}
-                                        size="sm"
-                                        className="mt-2 rounded-lg font-semibold"
+                                        size="lg"
+                                        className="mt-2 w-full rounded-xl text-base"
                                     >
-                                        <RotateCcw className="size-3.5" />
+                                        <RotateCcw className="size-4" />
                                         Scan Another
                                     </Button>
                                 </div>
@@ -776,8 +791,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                             {state === 'transferring' && (
                                 <>
-                                    <Spinner className="size-8 text-orange-500" />
-                                    <p className="mt-4 text-sm font-medium text-white">
+                                    <Spinner className="size-9 text-orange-500" />
+                                    <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
                                         {transferMessage}
                                     </p>
                                 </>
@@ -785,35 +800,47 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                             {state === 'error' && (
                                 <div className="flex flex-col items-center gap-3 text-center">
-                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-500/20">
-                                        <XCircle className="size-7 text-red-400" />
+                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
+                                        <XCircle className="size-7 text-red-500" />
                                     </span>
-                                    <p className="text-sm font-semibold text-white">
+                                    <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
                                         Batch not found
                                     </p>
-                                    <p className="text-xs text-white/60">
+                                    <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
                                         No matching batch found in the system.
                                     </p>
                                     <Button
                                         onClick={scanAnother}
-                                        size="sm"
-                                        className="mt-2 rounded-lg font-semibold"
+                                        size="lg"
+                                        className="mt-2 w-full rounded-xl text-base"
                                     >
-                                        <RotateCcw className="size-3.5" />
+                                        <RotateCcw className="size-4" />
                                         Try Again
                                     </Button>
                                 </div>
                             )}
 
                             {state === 'result' && result && (
-                                <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto">
-                                    <div className="rounded-2xl bg-white p-4 shadow-cartoon-sm dark:bg-zinc-800">
-                                        <div className="flex items-center justify-between">
+                                <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
+                                    {/* Section label */}
+                                    <div className="flex items-center gap-3">
+                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                            {role === 'RETAIL' &&
+                                            (result.batch.status === 'DELIVERED' ||
+                                                result.batch.status === 'IN_CUSTODY')
+                                                ? 'Received From'
+                                                : 'Batch Details'}
+                                        </span>
+                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
+                                    </div>
+
+                                    <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                        <div className="flex items-center justify-between gap-3">
                                             <div>
-                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                <p className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
                                                     {result.batch.reference_code}
                                                 </p>
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                                <p className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                                                     {result.batch.egg_grade} · {result.batch.quantity_trays} trays ·{' '}
                                                     {formatDate(result.batch.laying_date)}
                                                 </p>
@@ -822,14 +849,14 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         </div>
 
                                         {transferMessage && (
-                                            <div className="mt-3 rounded-lg bg-orange-50 p-3 dark:bg-orange-900/20">
-                                                <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                            <div className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 dark:border-orange-800 dark:bg-orange-900/20">
+                                                <p className="text-sm leading-relaxed font-medium text-zinc-900 dark:text-zinc-100">
                                                     {transferMessage}
                                                 </p>
                                             </div>
                                         )}
 
-                                        <div className="mt-3">
+                                        <div className="mt-4">
                                             <TamperBadge
                                                 verified={result.verification.verified}
                                                 ledgerHash={result.verification.ledger_hash}
@@ -840,48 +867,51 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     </div>
 
                                     {/* Origin farm */}
-                                    <div>
-                                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
+                                    <div className="flex items-center gap-3">
+                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                             Origin Farm
-                                        </p>
-                                        <FarmOriginCard
-                                            farm={result.batch.farm}
-                                        />
+                                        </span>
+                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
                                     </div>
+                                    <FarmOriginCard
+                                        farm={result.batch.farm}
+                                        defaultExpanded
+                                    />
 
                                     {result.custodyLogs.length > 0 && (
-                                        <div className="rounded-2xl bg-white p-3 shadow-cartoon-sm dark:bg-zinc-800">
-                                            <div className="mb-2 flex items-center gap-1.5">
-                                                <History className="size-3.5 text-zinc-400" />
-                                                <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                                        <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                            <div className="mb-3 flex items-center gap-1.5">
+                                                <History className="size-4 text-zinc-400" />
+                                                <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                                     Custody History
                                                 </span>
                                                 <span className="ml-auto text-xs text-zinc-400">
                                                     {result.custodyLogs.length}
                                                 </span>
                                             </div>
-                                            <div className="max-h-44 overflow-y-auto rounded-lg border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                            <div className="max-h-44 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
                                                 <CustodyTimeline logs={result.custodyLogs} />
                                             </div>
                                         </div>
                                     )}
 
-                                    <div className="flex gap-2 pb-4">
+                                    <div className="flex flex-col gap-2.5 pt-1">
                                         <Button
-                                            onClick={scanAnother}
-                                            size="sm"
-                                            className="flex-1 rounded-lg font-semibold"
+                                            variant="secondary"
+                                            onClick={() => handleOpenChange(false)}
+                                            size="lg"
+                                            className="w-full text-base"
                                         >
-                                            <QrCode className="size-3.5" />
-                                            Scan Another
+                                            <CheckCircle2 className="size-5" />
+                                            Approved
                                         </Button>
                                         <Button
                                             variant="outline"
-                                            onClick={() => onOpenChange(false)}
-                                            size="sm"
-                                            className="flex-1 rounded-lg font-semibold"
+                                            onClick={() => handleOpenChange(false)}
+                                            size="lg"
+                                            className="w-full text-base"
                                         >
-                                            Done
+                                            Cancel
                                         </Button>
                                     </div>
                                 </div>
