@@ -70,7 +70,7 @@ const TEAM_MEMBERS = [
         ],
     },
     {
-        name: 'KS',
+        name: 'Keizy',
         role: 'Founder & Product Lead | Project Manager',
         image: '/images/ks-Photoroom.png',
         icon: ClipboardCheck,

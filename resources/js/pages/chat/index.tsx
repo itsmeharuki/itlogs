@@ -69,9 +69,9 @@ export default function ChatPage() {
         }
     }, []);
 
-    useEffect(() => {
-        setTimeout(() => inputRef.current?.focus(), 300);
-    }, []);
+    // Note: no auto-focus — the keyboard should NOT pop up automatically
+    // when the page loads (native mobile chat apps only focus after the
+    // user taps the composer).
 
     const hasAsked = messages.some((m) => m.role === 'user');
 
@@ -295,7 +295,7 @@ export default function ChatPage() {
                 {/* ── Gemini-style composer ── */}
                 <form
                     onSubmit={handleSubmit}
-                    className="shrink-0 px-3 pt-2 pb-[calc(5.75rem+env(safe-area-inset-bottom))]"
+                    className="shrink-0 px-3 pt-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))]"
                 >
                     <div className="mx-auto max-w-2xl rounded-3xl border border-zinc-200/90 bg-white/95 shadow-[0_10px_34px_-12px_rgba(0,0,0,0.18)] backdrop-blur-md dark:border-white/15 dark:bg-zinc-800/95">
                         <textarea

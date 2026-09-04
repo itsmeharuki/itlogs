@@ -83,6 +83,60 @@ export default function MarketingLayout({
     const authHref = auth.user ? dashboard() : login();
     const authLabel = auth.user ? 'Dashboard' : 'Log in';
 
+    const mobileLink = (item: (typeof NAV_ITEMS)[number]) => {
+        const active = isCurrentUrl(item.href);
+
+        return (
+            <Link
+                key={item.label}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className="group relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 transition-all active:scale-95"
+            >
+                <span
+                    className={cn(
+                        'flex size-9 items-center justify-center rounded-full transition-colors',
+                        active && 'bg-orange-500/12',
+                    )}
+                >
+                    <item.icon
+                        className={cn(
+                            'size-[22px] transition-all',
+                            active
+                                ? 'stroke-[2.5] text-orange-500'
+                                : 'text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100',
+                        )}
+                    />
+                </span>
+                <span
+                    className={cn(
+                        'text-[10px] leading-none font-semibold tracking-wide',
+                        active
+                            ? 'text-orange-500'
+                            : 'text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100',
+                    )}
+                >
+                    {item.label}
+                </span>
+            </Link>
+        );
+    };
+
+    const verifyTab = (
+        <button
+            type="button"
+            onClick={openVerify}
+            className="group relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 transition-all active:scale-95"
+        >
+            <span className="flex size-9 items-center justify-center rounded-full">
+                <ScanSearch className="size-[22px] text-zinc-500 transition-all group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100" />
+            </span>
+            <span className="text-[10px] leading-none font-semibold tracking-wide text-zinc-500 transition-all group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                Verify
+            </span>
+        </button>
+    );
+
     return (
         <div className="relative isolate flex min-h-screen w-full flex-col bg-brand-white font-sans text-zinc-900 antialiased selection:bg-yellow-400 selection:text-zinc-900 dark:bg-zinc-900/70 dark:bg-ambient-glow dark:text-zinc-100 dark:selection:text-zinc-900">
             {/* Decorative background: subtle grid pattern */}
@@ -166,59 +220,14 @@ export default function MarketingLayout({
                 </div>
             </header>
 
-            {/* Native mobile bottom tab bar */}
-            <nav className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-zinc-900 bg-brand-white/90 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0px_-4px_0px_0px_#18181B] backdrop-blur-md md:hidden dark:border-zinc-100/25 dark:bg-zinc-900/90 dark:shadow-[0px_-4px_0px_0px_#fde047]">
-                <div className="flex items-stretch justify-around px-2 pt-1.5">
-                    {' '}
-                    {NAV_ITEMS.map((item) => {
-                        const active = isCurrentUrl(item.href);
-
-                        return (
-                            <Link
-                                key={item.label}
-                                href={item.href}
-                                className={cn(
-                                    'group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none',
-                                    active
-                                        ? 'text-zinc-900 dark:text-zinc-100'
-                                        : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'flex size-8 items-center justify-center rounded-lg border-2 transition-colors',
-                                        active
-                                            ? 'border-transparent bg-orange-500 shadow-cartoon-sm'
-                                            : 'border-transparent',
-                                    )}
-                                >
-                                    <item.icon
-                                        className={cn(
-                                            'size-5 stroke-[2.5] text-zinc-900',
-                                            active
-                                                ? 'dark:text-zinc-900'
-                                                : 'dark:text-zinc-100',
-                                        )}
-                                    />
-                                </span>
-                                <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
-                                    {item.label}
-                                </span>
-                            </Link>
-                        );
-                    })}
-                    <button
-                        type="button"
-                        onClick={openVerify}
-                        className="group flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-zinc-900/45 transition-all hover:text-zinc-900 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none dark:text-zinc-100/45 dark:hover:text-zinc-100"
-                    >
-                        <span className="flex size-8 items-center justify-center rounded-lg border-2 border-transparent">
-                            <ScanSearch className="size-5 stroke-[2.5] text-zinc-900 dark:text-zinc-100" />
-                        </span>
-                        <span className="font-cartoon text-[11px] font-bold tracking-wide uppercase">
-                            Verify
-                        </span>
-                    </button>
+            {/* Native mobile bottom tab bar — four equal tabs:
+                Home | About | Verify | Contact. Verify is a regular tab
+                (same look as the page tabs) that opens the scanner. */}
+            <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-zinc-200/70 bg-white/85 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden dark:border-zinc-100/15 dark:bg-zinc-900/85">
+                <div className="flex items-stretch px-1 pt-1">
+                    {NAV_ITEMS.slice(0, 2).map(mobileLink)}
+                    {verifyTab}
+                    {NAV_ITEMS.slice(2).map(mobileLink)}
                 </div>
             </nav>
 
@@ -227,7 +236,11 @@ export default function MarketingLayout({
             </main>
 
             <footer className="mt-32 border-t-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-900/85">
-                <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6">
+                {/* Generous bottom padding on mobile so the footer's last
+                    content clears the fixed bottom nav (nav ≈66px + safe
+                    area) — the nav floats over empty footer background,
+                    never over the © line or columns. */}
+                <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
                         <div className="lg:col-span-1">
                             <div className="flex items-center gap-2.5">
@@ -294,9 +307,6 @@ export default function MarketingLayout({
                     </div>
                 </div>
             </footer>
-
-            {/* Spacer so the fixed bottom nav never covers content */}
-            <div aria-hidden="true" className="h-[96px] md:hidden" />
         </div>
     );
 }
