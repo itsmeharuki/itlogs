@@ -27,6 +27,9 @@ type Props = {
     flat?: boolean;
     /** Full-screen mode for mobile — fills entire container. */
     fullScreen?: boolean;
+    /** Start the camera automatically on mount — no Start button needed.
+     *  Manual controls are hidden while scanning and only reappear on error. */
+    autoStart?: boolean;
     /** Imperative handle so the parent can start/stop the camera. */
     ref?: Ref<CameraQrScannerHandle>;
 };
@@ -57,7 +60,7 @@ function humanizeCameraError(error: unknown): string {
     return 'Camera requires HTTPS or localhost.';
 }
 
-export function CameraQrScanner({ onScan, flat = false, fullScreen = false, ref }: Props) {
+export function CameraQrScanner({ onScan, flat = false, fullScreen = false, autoStart = false, ref }: Props) {
     const [status, setStatus] = useState<CameraStatus>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -186,6 +189,22 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, ref 
         },
         [stopCamera],
     );
+
+    // Auto-start the camera once the container has painted, so the library
+    // can size the video correctly (especially inside modals/overlays).
+    useEffect(() => {
+        if (!autoStart) {
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            if (mountedRef.current) {
+                startCamera().catch(() => {});
+            }
+        }, 350);
+
+        return () => clearTimeout(timer);
+    }, [autoStart, startCamera]);
 
     useImperativeHandle(ref, () => ({ start: startCamera, stop: stopCamera }), [
         startCamera,
@@ -354,7 +373,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, ref 
                 )}
             </div>
 
-            {!fullScreen && (
+            {!fullScreen && (!autoStart || status === 'error') && (
             <div className="flex flex-col gap-2 p-3">
                 {isLive ? (
                     <Button

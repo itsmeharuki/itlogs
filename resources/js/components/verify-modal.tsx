@@ -39,7 +39,14 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-type VerifyState = 'scan' | 'loading' | 'transferring' | 'result' | 'error';
+type VerifyState =
+    | 'scan'
+    | 'loading'
+    | 'confirm'
+    | 'transferring'
+    | 'result'
+    | 'rejected'
+    | 'error';
 
 type VerifyResult = {
     batch: EggBatch;
@@ -77,25 +84,22 @@ export function VerifyModal({ open, onOpenChange }: Props) {
     const [session, setSession] = useState(0);
     const scannerRef = useRef<CameraQrScannerHandle | null>(null);
 
-    // Auto-start camera on mobile when full-screen opens
+    // The scanner component now auto-starts the camera (autoStart prop), so on
+    // mobile we only need to strip html5-qrcode's white scan-region box after
+    // the feed is live.
     useEffect(() => {
         if (open && isMobile && state === 'scan') {
             const timer = setTimeout(() => {
-                scannerRef.current?.start().then(() => {
-                    // Remove the white scan-region box after camera starts
-                    setTimeout(() => {
-                        const el = document.getElementById('scan-region-highlight');
-                        if (el) {
-                            el.style.background = 'transparent';
-                            el.style.borderColor = 'transparent';
-                            el.querySelectorAll('div').forEach((child) => {
-                                child.style.background = 'transparent';
-                                child.style.borderColor = 'transparent';
-                            });
-                        }
-                    }, 500);
-                });
-            }, 500);
+                const el = document.getElementById('scan-region-highlight');
+                if (el) {
+                    el.style.background = 'transparent';
+                    el.style.borderColor = 'transparent';
+                    el.querySelectorAll('div').forEach((child) => {
+                        child.style.background = 'transparent';
+                        child.style.borderColor = 'transparent';
+                    });
+                }
+            }, 1200);
             return () => clearTimeout(timer);
         }
     }, [open, isMobile, state, session]);
@@ -133,59 +137,18 @@ export function VerifyModal({ open, onOpenChange }: Props) {
             const data: VerifyResult = await response.json();
             setResult(data);
 
-            // Auto-transfer custody based on role
-            if (role === 'LOGISTICS' && data.batch.status === 'CREATED') {
-                setState('transferring');
-                setTransferMessage('Taking custody...');
-                try {
-                    const transferRes = await fetch(pickup(id).url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-XSRF-TOKEN': decodeURIComponent(
-                                document.cookie
-                                    .split('; ')
-                                    .find((c) => c.startsWith('XSRF-TOKEN='))
-                                    ?.split('=')[1] ?? '',
-                            ),
-                        },
-                    });
-                    if (transferRes.ok) {
-                        setTransferMessage(`✅ Batch ${data.batch.reference_code} is now in your custody!`);
-                        setResult({ ...data, batch: { ...data.batch, status: 'IN_CUSTODY' } });
-                    } else {
-                        setTransferMessage('⚠️ Could not take custody. Batch may already be taken.');
-                    }
-                } catch {
-                    setTransferMessage('⚠️ Network error. Try again.');
-                }
-            } else if (role === 'RETAIL' && data.batch.status === 'IN_CUSTODY') {
-                setState('transferring');
-                setTransferMessage('Receiving delivery...');
-                try {
-                    const transferRes = await fetch(receive(id).url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-XSRF-TOKEN': decodeURIComponent(
-                                document.cookie
-                                    .split('; ')
-                                    .find((c) => c.startsWith('XSRF-TOKEN='))
-                                    ?.split('=')[1] ?? '',
-                            ),
-                        },
-                    });
-                    if (transferRes.ok) {
-                        setTransferMessage(`✅ Batch ${data.batch.reference_code} received and delivered!`);
-                        setResult({ ...data, batch: { ...data.batch, status: 'DELIVERED' } });
-                    } else {
-                        setTransferMessage('⚠️ Could not receive delivery.');
-                    }
-                } catch {
-                    setTransferMessage('⚠️ Network error. Try again.');
-                }
+            // Retailers & distributors confirm before custody changes.
+            const canPickup =
+                role === 'LOGISTICS' && data.batch.status === 'CREATED';
+            const canReceive =
+                role === 'RETAIL' &&
+                (data.batch.status === 'IN_CUSTODY' ||
+                    data.batch.status === 'CREATED');
+
+            if (canPickup || canReceive) {
+                setState('confirm');
+
+                return true;
             }
 
             setState('result');
@@ -196,6 +159,83 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
             return true;
         }
+    };
+
+    /** Runs the custody transfer after the user approves the scan. */
+    const approve = async () => {
+        if (!result) {
+            return;
+        }
+
+        const { batch } = result;
+        const id = batch.id;
+
+        setState('transferring');
+
+        if (role === 'LOGISTICS' && batch.status === 'CREATED') {
+            setTransferMessage('Taking custody...');
+            try {
+                const transferRes = await fetch(pickup(id).url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-XSRF-TOKEN': decodeURIComponent(
+                            document.cookie
+                                .split('; ')
+                                .find((c) => c.startsWith('XSRF-TOKEN='))
+                                ?.split('=')[1] ?? '',
+                        ),
+                    },
+                });
+                if (transferRes.ok) {
+                    setTransferMessage(`✅ Batch ${batch.reference_code} is now in your custody!`);
+                    setResult({ ...result, batch: { ...batch, status: 'IN_CUSTODY' } });
+                } else {
+                    setTransferMessage('⚠️ Could not take custody. Batch may already be taken.');
+                }
+            } catch {
+                setTransferMessage('⚠️ Network error. Try again.');
+            }
+        } else if (
+            role === 'RETAIL' &&
+            (batch.status === 'IN_CUSTODY' || batch.status === 'CREATED')
+        ) {
+            setTransferMessage('Receiving delivery...');
+            try {
+                const transferRes = await fetch(receive(id).url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-XSRF-TOKEN': decodeURIComponent(
+                            document.cookie
+                                .split('; ')
+                                .find((c) => c.startsWith('XSRF-TOKEN='))
+                                ?.split('=')[1] ?? '',
+                        ),
+                    },
+                });
+                if (transferRes.ok) {
+                    setTransferMessage(`✅ Batch ${batch.reference_code} received and delivered!`);
+                    setResult({ ...result, batch: { ...batch, status: 'DELIVERED' } });
+                } else {
+                    setTransferMessage('⚠️ Could not receive delivery.');
+                }
+            } catch {
+                setTransferMessage('⚠️ Network error. Try again.');
+            }
+        }
+
+        setState('result');
+    };
+
+    /** Declines the custody change — nothing is recorded or transferred. */
+    const reject = () => {
+        setTransferMessage(
+            `❌ Batch ${result?.batch.reference_code ?? ''} rejected — no custody was taken.`,
+        );
+        setState('rejected');
     };
 
     const scanAnother = () => {
@@ -220,6 +260,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             ref={scannerRef}
                             key={session}
                             flat
+                            autoStart
                             onScan={handleScan}
                         />
                     </Suspense>
@@ -232,6 +273,83 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     <p className="text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                         Checking batch...
                     </p>
+                </div>
+            )}
+
+            {state === 'confirm' && result && (
+                <div className="flex flex-col gap-4">
+                    {/* Batch summary */}
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                {result.batch.reference_code}
+                            </p>
+                            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                {result.batch.egg_grade} ·{' '}
+                                {result.batch.quantity_trays} trays ·{' '}
+                                {result.batch.farm?.name}
+                            </p>
+                        </div>
+                        <BatchStatusBadge
+                            status={result.batch.status}
+                        />
+                    </div>
+
+                    <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 dark:border-yellow-800 dark:bg-yellow-900/20">
+                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                            {role === 'RETAIL'
+                                ? 'Receive this batch?'
+                                : 'Take custody of this batch?'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            Approving records the transfer on the ledger.
+                            Rejecting leaves it with the current holder.
+                        </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={reject}
+                            size="sm"
+                            className="flex-1 rounded-lg border-red-200 font-semibold text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+                        >
+                            <XCircle className="size-3.5" />
+                            Reject
+                        </Button>
+                        <Button
+                            onClick={approve}
+                            size="sm"
+                            className="flex-1 rounded-lg font-semibold"
+                        >
+                            <CheckCircle2 className="size-3.5" />
+                            Approved
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            {state === 'rejected' && (
+                <div className="flex flex-col items-center gap-4 py-6 text-center">
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10">
+                        <XCircle className="size-6 text-red-500" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            Batch rejected
+                        </p>
+                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            No custody was taken. You can scan another batch.
+                        </p>
+                    </div>
+                    <Button
+                        onClick={scanAnother}
+                        size="sm"
+                        className="rounded-lg font-semibold"
+                    >
+                        <RotateCcw className="size-3.5" />
+                        Scan Another
+                    </Button>
                 </div>
             )}
 
@@ -403,6 +521,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         ref={scannerRef}
                                         key={session}
                                         fullScreen
+                                        autoStart={open}
                                         onScan={handleScan}
                                     />
                                 </Suspense>
@@ -441,6 +560,82 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         Checking batch...
                                     </p>
                                 </>
+                            )}
+
+                            {state === 'confirm' && result && (
+                                <div className="flex w-full max-w-sm flex-col gap-3">
+                                    <div className="rounded-xl bg-white p-4 dark:bg-zinc-800">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                    {result.batch.reference_code}
+                                                </p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                                    {result.batch.egg_grade} ·{' '}
+                                                    {result.batch.quantity_trays}{' '}
+                                                    trays
+                                                </p>
+                                            </div>
+                                            <BatchStatusBadge
+                                                status={result.batch.status}
+                                            />
+                                        </div>
+
+                                        <div className="mt-3 rounded-lg bg-yellow-50 p-3 dark:bg-yellow-900/20">
+                                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                                {role === 'RETAIL'
+                                                    ? 'Receive this batch?'
+                                                    : 'Take custody of this batch?'}
+                                            </p>
+                                            <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                                Approving records the transfer
+                                                on the ledger.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <Button
+                                            variant="outline"
+                                            onClick={reject}
+                                            size="sm"
+                                            className="flex-1 rounded-lg border-red-200 font-semibold text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
+                                        >
+                                            <XCircle className="size-3.5" />
+                                            Reject
+                                        </Button>
+                                        <Button
+                                            onClick={approve}
+                                            size="sm"
+                                            className="flex-1 rounded-lg font-semibold"
+                                        >
+                                            <CheckCircle2 className="size-3.5" />
+                                            Approved
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {state === 'rejected' && (
+                                <div className="flex flex-col items-center gap-3 text-center">
+                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-500/20">
+                                        <XCircle className="size-7 text-red-400" />
+                                    </span>
+                                    <p className="text-sm font-semibold text-white">
+                                        Batch rejected
+                                    </p>
+                                    <p className="text-xs text-white/60">
+                                        No custody was taken.
+                                    </p>
+                                    <Button
+                                        onClick={scanAnother}
+                                        size="sm"
+                                        className="mt-2 rounded-lg font-semibold"
+                                    >
+                                        <RotateCcw className="size-3.5" />
+                                        Scan Another
+                                    </Button>
+                                </div>
                             )}
 
                             {state === 'transferring' && (

@@ -58,7 +58,7 @@ export default function ConsumerLookup() {
                         </div>
                     }
                 >
-                    <CameraQrScanner onScan={handleScan} />
+                    <CameraQrScanner onScan={handleScan} autoStart />
                 </Suspense>
 
                 <p className="flex items-center gap-2 font-pixel text-base tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
