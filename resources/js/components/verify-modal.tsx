@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { CheckCircle2, History, RotateCcw, X, XCircle } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
@@ -222,6 +223,8 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 if (transferRes.ok) {
                     setTransferMessage(`✅ Batch ${batch.reference_code} is now in your custody!`);
                     setResult({ ...result, batch: { ...batch, status: 'IN_CUSTODY' } });
+                    // Refresh the dashboard so the inventory updates automatically.
+                    router.reload();
                 } else {
                     setTransferMessage('⚠️ Could not take custody. Batch may already be taken.');
                 }
@@ -250,6 +253,9 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                 if (transferRes.ok) {
                     setTransferMessage(`✅ Batch ${batch.reference_code} received and delivered!`);
                     setResult({ ...result, batch: { ...batch, status: 'DELIVERED' } });
+                    // Refresh the page so the retailer's incoming list and the
+                    // distributor's on-hand inventory deduct automatically.
+                    router.reload();
                 } else {
                     setTransferMessage('⚠️ Could not receive delivery.');
                 }

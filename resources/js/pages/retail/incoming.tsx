@@ -1,5 +1,10 @@
-import { Head, router } from '@inertiajs/react';
-import { Package, PackageCheck, QrCode, Search, ShoppingBasket } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import {
+    Package,
+    PackageCheck,
+    QrCode,
+    Search,
+} from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
@@ -8,7 +13,6 @@ import { VerifyModal } from '@/components/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
-import { receive } from '@/routes/retail/batches';
 import type { EggBatch, PaginationMeta } from '@/types';
 
 type Props = {
@@ -47,7 +51,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                 Incoming
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Scan a distributor's or farm's QR code to add batches here.
+                                Receiving is automatic — scan the QR label to move a batch straight to your shelf.
                             </p>
                         </div>
                         <Button
@@ -66,9 +70,6 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                         <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                             Incoming
                         </h1>
-                        <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
-                            Scan a distributor's or farm's QR code to add batches here.
-                        </p>
                         <div className="mt-2 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
                             <div className="flex items-start gap-4">
                                 <img
@@ -79,7 +80,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                 <div className="min-w-0 flex-1 pt-1">
                                     <p className="font-cartoon text-xl font-extrabold tracking-wide">Receive & Sell</p>
                                     <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                        {incoming.length} incoming batch{incoming.length !== 1 ? 'es' : ''} ready to receive
+                                        {incoming.length} incoming batch{incoming.length !== 1 ? 'es' : ''} awaiting scan
                                     </p>
                                 </div>
                             </div>
@@ -92,7 +93,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     <div className="mb-5 flex items-center gap-2">
                         <PackageCheck className="size-5 stroke-[2.5] text-orange-500" />
                         <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                            Ready to receive
+                            Available to receive
                         </h2>
                         <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-bold text-zinc-900">
                             {pagination.total}
@@ -101,8 +102,17 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 
                     {incoming.length === 0 ? (
                         <EmptyState
-                            title="No batches scanned yet"
-                            description="Scan a distributor's or farm's QR code to add their batch to your Incoming list."
+                            title="No batches to receive"
+                            description="Scan a distributor's or farm's QR code and the batch lands on your shelf instantly — no manual receive needed."
+                            action={
+                                <Button
+                                    onClick={() => setVerifyOpen(true)}
+                                    className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
+                                >
+                                    <QrCode className="size-4" />
+                                    Scan QR
+                                </Button>
+                            }
                         />
                     ) : (
                         <>
@@ -165,23 +175,10 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                                         )}
                                                     </p>
                                                 </div>
-                                                <Button
-                                                    size="sm"
-                                                    className="min-h-[44px] rounded-xl font-sans font-semibold tracking-normal sm:min-h-[36px]"
-                                                    onClick={() =>
-                                                        router.post(
-                                                            receive(batch.id)
-                                                                .url,
-                                                            {},
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        )
-                                                    }
-                                                >
-                                                    <PackageCheck className="size-4" />
-                                                    Receive
-                                                </Button>
+                                                <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-yellow-200 bg-yellow-50 px-3 py-2 text-[11px] font-semibold text-zinc-700 sm:text-xs dark:border-yellow-800 dark:bg-yellow-900/20 dark:text-zinc-200">
+                                                    <QrCode className="size-4 text-orange-500" />
+                                                    Scan to receive
+                                                </span>
                                             </li>
                                         ))
                                     )}

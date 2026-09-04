@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\TransferCustodyAction;
 use App\Http\Requests\TransferCustodyRequest;
 use App\Http\Resources\EggBatchResource;
+use App\Models\CustodyLog;
 use App\Models\EggBatch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,11 @@ class LogisticsController extends Controller
      */
     public function index(Request $request): Response
     {
+        $user = $request->user();
+
         $myCustody = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('current_owner_id', $request->user()->id)
+            ->where('current_owner_id', $user->id)
             ->where('status', EggBatch::STATUS_IN_CUSTODY)
             ->latest('created_at')
             ->get();
@@ -30,6 +33,92 @@ class LogisticsController extends Controller
         return Inertia::render('logistics/index', [
             'myCustody' => $myCustody->map(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->values()->all(),
         ]);
+    }
+
+    /**
+     * Distributor inventory: in / on hand / out, tracked automatically by scans.
+     *
+     * IN grows when the distributor scans a farm label (pickup), OUT grows when
+     * a retailer scans this distributor's label (delivery). No manual input.
+     */
+    public function inventory(Request $request): Response
+    {
+        $user = $request->user();
+
+        $inItems = $this->logItems(
+            CustodyLog::query()
+                ->where('to_user_id', $user->id)
+                ->where('action', CustodyLog::ACTION_ACCEPTED),
+            'from',
+        );
+
+        $outItems = $this->logItems(
+            CustodyLog::query()
+                ->where('from_user_id', $user->id)
+                ->where('action', CustodyLog::ACTION_ACCEPTED),
+            'to',
+        );
+
+        $onHandItems = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('current_owner_id', $user->id)
+            ->where('status', EggBatch::STATUS_IN_CUSTODY)
+            ->latest('created_at')
+            ->get()
+            ->map(function (EggBatch $batch) use ($user): array {
+                $log = CustodyLog::query()
+                    ->where('egg_batch_id', $batch->id)
+                    ->where('to_user_id', $user->id)
+                    ->where('action', CustodyLog::ACTION_ACCEPTED)
+                    ->latest('created_at')
+                    ->first();
+
+                return [
+                    'batch' => (new EggBatchResource($batch))->resolve(),
+                    'moved_at' => $log?->created_at?->toIso8601String(),
+                    'counterparty' => $log?->fromUser?->name ?? $batch->farm?->name,
+                ];
+            })
+            ->values()
+            ->all();
+
+        return Inertia::render('logistics/inventory', [
+            'inventory' => [
+                'in_count' => count($inItems),
+                'on_hand' => count($onHandItems),
+                'out_count' => count($outItems),
+            ],
+            'inItems' => $inItems,
+            'onHandItems' => $onHandItems,
+            'outItems' => $outItems,
+        ]);
+    }
+
+    /**
+     * Map custody logs into inventory items (batch + movement date + counterparty).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<CustodyLog>  $query
+     * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null}>
+     */
+    private function logItems($query, string $counterparty = 'from'): array
+    {
+        return $query
+            ->with(['batch.farm:id,name', 'batch.currentOwner:id,name', 'fromUser:id,name', 'toUser:id,name'])
+            ->latest('created_at')
+            ->get()
+            ->map(function (CustodyLog $log) use ($counterparty): array {
+                $batch = $log->batch;
+
+                return [
+                    'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
+                    'moved_at' => $log->created_at?->toIso8601String(),
+                    'counterparty' => $counterparty === 'from'
+                        ? $log->fromUser?->name
+                        : $log->toUser?->name,
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**

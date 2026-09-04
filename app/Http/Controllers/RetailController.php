@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\TransferCustodyAction;
 use App\Http\Resources\EggBatchResource;
+use App\Models\CustodyLog;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
 use Illuminate\Http\RedirectResponse;
@@ -53,6 +54,9 @@ class RetailController extends Controller
 
     /**
      * Incoming deliveries — batches that are IN_CUSTODY (with distributor) or CREATED (direct from farm).
+     *
+     * Receiving is scan-only: the incoming list is a passive directory, and the
+     * batch only moves to the shelf when the retailer scans the QR label.
      */
     public function incoming(): Response
     {
@@ -66,6 +70,75 @@ class RetailController extends Controller
         return Inertia::render('retail/incoming', [
             'incoming' => $incoming->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($incoming),
+        ]);
+    }
+
+    /**
+     * Retailer inventory: in / on shelf / out, tracked automatically by scans.
+     *
+     * IN grows when the retailer scans a distributor's label, ON SHELF is the
+     * sellable stock, OUT is what expired and was pulled from the shelf.
+     */
+    public function inventory(Request $request): Response
+    {
+        $user = $request->user();
+
+        $inItems = CustodyLog::query()
+            ->where('to_user_id', $user->id)
+            ->where('action', CustodyLog::ACTION_ACCEPTED)
+            ->with(['batch.farm:id,name', 'batch.currentOwner:id,name', 'fromUser:id,name'])
+            ->latest('created_at')
+            ->get()
+            ->map(function (CustodyLog $log): array {
+                $batch = $log->batch;
+
+                return [
+                    'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
+                    'moved_at' => $log->created_at?->toIso8601String(),
+                    'counterparty' => $log->fromUser?->name,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $onShelfItems = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('current_owner_id', $user->id)
+            ->where('status', EggBatch::STATUS_DELIVERED)
+            ->where('expiry_date', '>=', now()->toDateString())
+            ->latest('created_at')
+            ->get()
+            ->map(fn (EggBatch $batch): array => [
+                'batch' => (new EggBatchResource($batch))->resolve(),
+                'moved_at' => $batch->created_at?->toIso8601String(),
+                'counterparty' => $batch->farm?->name,
+            ])
+            ->values()
+            ->all();
+
+        $outItems = EggBatch::query()
+            ->with(['farm:id,name', 'currentOwner:id,name'])
+            ->where('current_owner_id', $user->id)
+            ->where('expiry_date', '<', now()->toDateString())
+            ->latest('created_at')
+            ->get()
+            ->map(fn (EggBatch $batch): array => [
+                'batch' => (new EggBatchResource($batch))->resolve(),
+                'moved_at' => $batch->expiry_date?->toDateString(),
+                'counterparty' => $batch->farm?->name,
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('retail/inventory', [
+            'inventory' => [
+                'in_count' => count($inItems),
+                'on_shelf' => count($onShelfItems),
+                'out_count' => count($outItems),
+            ],
+            'inItems' => $inItems,
+            'onShelfItems' => $onShelfItems,
+            'outItems' => $outItems,
         ]);
     }
 

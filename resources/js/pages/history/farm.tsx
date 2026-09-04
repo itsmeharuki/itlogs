@@ -45,9 +45,6 @@ export default function FarmHistory({ batches, pagination, stats }: Props) {
                     <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                         Farm History
                     </h1>
-                    <p className="mt-1 max-w-[280px] text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
-                        Track your batches from creation to delivery — who picked them up and where they went.
-                    </p>
                     <div className="mt-2 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
                         <div className="flex items-start gap-4">
                             <img

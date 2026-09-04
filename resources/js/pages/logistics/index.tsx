@@ -1,9 +1,8 @@
-import { Head, router } from '@inertiajs/react';
-import { Egg, Package, QrCode, Search, Truck } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Package, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch-status-badge';
 import { EmptyState } from '@/components/empty-state';
-import { VerifyModal } from '@/components/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
@@ -15,7 +14,6 @@ type Props = {
 
 export default function LogisticsIndex({ myCustody }: Props) {
     const [search, setSearch] = useState('');
-    const [verifyOpen, setVerifyOpen] = useState(false);
 
     const filtered = myCustody.filter((batch) => {
         if (!search.trim()) {
@@ -37,7 +35,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
 
             <div className="flex flex-col gap-8 lg:gap-10">
                 {/* ═══════════════════════════════════════════════════════════
-                    DESKTOP LAYOUT — untouched, hidden on mobile
+                    DESKTOP LAYOUT — hidden on mobile
                 ═══════════════════════════════════════════════════════════ */}
                 <div className="hidden flex-col gap-8 md:flex md:gap-10">
                     {/* ── Page header ── */}
@@ -47,16 +45,11 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                 Distributor
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Batches currently in your custody.
+                                Batches currently in your custody. Scan a farm's
+                                QR label to take custody — the sidebar's "Verify
+                                a Batch" opens the scanner.
                             </p>
                         </div>
-                        <Button
-                            onClick={() => setVerifyOpen(true)}
-                            className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                        >
-                            <QrCode className="size-4" />
-                            Scan QR
-                        </Button>
                     </div>
 
                     {/* ── In my custody ── */}
@@ -75,15 +68,6 @@ export default function LogisticsIndex({ myCustody }: Props) {
                             <EmptyState
                                 title="No batches in custody"
                                 description="Scan a farm's QR code to take custody of their batch."
-                                action={
-                                    <Button
-                                        onClick={() => setVerifyOpen(true)}
-                                        className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                                    >
-                                        <QrCode className="size-4" />
-                                        Scan QR
-                                    </Button>
-                                }
                             />
                         ) : (
                             <>
@@ -163,17 +147,14 @@ export default function LogisticsIndex({ myCustody }: Props) {
                 </div>
 
                 {/* ═══════════════════════════════════════════════════════════
-                    MOBILE LAYOUT — 6-Zone Structure (< 768px)
+                    MOBILE LAYOUT (< 768px)
                 ═══════════════════════════════════════════════════════════ */}
                 <div className="flex flex-col gap-4 md:hidden">
-                    {/* ── Zone 2: Hero Title & Banner Card ── */}
+                    {/* ── Hero Title & Banner Card ── */}
                     <div className="mt-1">
                         <h1 className="font-cartoon text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
                             Distributor
                         </h1>
-                        <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-zinc-900/50 dark:text-zinc-100/50">
-                            Batches currently in your custody.
-                        </p>
                         <div className="mt-2 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
                             <div className="flex items-start gap-4">
                                 <img
@@ -182,7 +163,9 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                     className="size-20 shrink-0 drop-shadow-md"
                                 />
                                 <div className="min-w-0 flex-1 pt-1">
-                                    <p className="font-cartoon text-xl font-extrabold tracking-wide">In Your Custody</p>
+                                    <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                        In Your Custody
+                                    </p>
                                     <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
                                         {myCustody.length} batch{myCustody.length !== 1 ? 'es' : ''} awaiting delivery
                                     </p>
@@ -191,43 +174,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                         </div>
                     </div>
 
-
-
-                    {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
-                                    <Truck className="size-[18px] text-orange-500" />
-                                </span>
-                                <div>
-                                    <p className="text-xl font-extrabold leading-tight text-zinc-900 dark:text-zinc-100">
-                                        {myCustody.length}
-                                    </p>
-                                    <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                                        In Custody
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
-                                    <Egg className="size-[18px] text-orange-500" />
-                                </span>
-                                <div>
-                                    <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                                        {filtered.length}
-                                    </p>
-                                    <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                                        Results
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
+                    {/* ── Custody list ── */}
                     {myCustody.length === 0 ? (
                         <EmptyState
                             title="No batches in custody"
@@ -293,9 +240,6 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     )}
                 </div>
             </div>
-
-            {/* Verify / Scan QR Modal — same as sidebar's "Verify a Batch" */}
-            <VerifyModal open={verifyOpen} onOpenChange={setVerifyOpen} />
         </>
     );
 }

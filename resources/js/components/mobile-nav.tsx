@@ -7,7 +7,16 @@ import { cn } from '@/lib/utils';
 import type { NavItem, UserRole } from '@/types';
 
 function shortLabel(title: string): string {
-    return title === 'Complete Profile' ? 'Profile' : title;
+    switch (title) {
+        case 'Complete Profile':
+            return 'Profile';
+        case 'Distributor':
+            return 'Home';
+        case 'Inventory':
+            return 'Stock';
+        default:
+            return title;
+    }
 }
 
 export function MobileNav() {
@@ -31,7 +40,9 @@ export function MobileNav() {
         return true;
     });
 
-    const midIndex = isFarm ? 1 : 1;
+    // Split the nav items evenly around the center FAB so the bar stays
+    // balanced as roles gain more entries (e.g. Inventory).
+    const midIndex = Math.ceil(mobileItems.length / 2);
     const leftItems = mobileItems.slice(0, midIndex);
     const rightItems = mobileItems.slice(midIndex);
 
@@ -42,7 +53,7 @@ export function MobileNav() {
                 key={item.title}
                 href={item.href}
                 className={cn(
-                    'group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all active:scale-[0.96]',
+                    'group flex min-h-[52px] min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-all active:scale-[0.96]',
                     active
                         ? 'text-zinc-900 dark:text-zinc-100'
                         : 'text-zinc-900/45 hover:text-zinc-900 dark:text-zinc-100/45 dark:hover:text-zinc-100',
@@ -50,7 +61,7 @@ export function MobileNav() {
             >
                 <span
                     className={cn(
-                        'flex size-8 items-center justify-center rounded-lg transition-colors',
+                        'flex size-7 items-center justify-center rounded-lg transition-colors',
                         active && 'bg-orange-500',
                     )}
                 >
@@ -65,7 +76,7 @@ export function MobileNav() {
                         />
                     )}
                 </span>
-                <span className="max-w-full truncate text-[11px] font-semibold">
+                <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-semibold">
                     {shortLabel(item.title)}
                 </span>
             </Link>
@@ -86,12 +97,12 @@ export function MobileNav() {
 
                 <Link
                     href="/chat"
-                    className="group flex min-h-[52px] flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-1 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
+                    className="group flex min-h-[52px] min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-zinc-900/45 transition-all hover:text-zinc-900 active:scale-[0.96] dark:text-zinc-100/45 dark:hover:text-zinc-100"
                 >
-                    <span className="flex size-8 items-center justify-center rounded-lg transition-colors">
+                    <span className="flex size-7 items-center justify-center rounded-lg transition-colors">
                         <MessageSquare className="size-5 stroke-[2.5] text-zinc-900/45 group-hover:text-zinc-900 dark:text-zinc-100/45 dark:group-hover:text-zinc-100" />
                     </span>
-                    <span className="max-w-full truncate text-[11px] font-semibold">
+                    <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-semibold">
                         Assistant
                     </span>
                 </Link>

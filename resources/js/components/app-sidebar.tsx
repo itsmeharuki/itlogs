@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Boxes,
     ChevronLeft,
     Egg,
     KeyRound,
@@ -89,6 +90,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     icon: Truck,
                 },
                 {
+                    title: 'Inventory',
+                    href: '/logistics/inventory',
+                    icon: Boxes,
+                },
+                {
                     title: 'History',
                     href: '/logistics/history',
                     icon: Truck,
@@ -101,6 +107,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     title: 'Incoming',
                     href: '/retail/incoming',
                     icon: PackageCheck,
+                },
+                {
+                    title: 'Inventory',
+                    href: '/retail/inventory',
+                    icon: Boxes,
                 },
                 {
                     title: 'History',
