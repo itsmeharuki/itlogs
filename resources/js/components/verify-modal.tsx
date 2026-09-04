@@ -309,31 +309,71 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
             {state === 'confirm' && result && (
                 <div className="flex flex-col gap-4">
-                    {/* Full origin farm credentials */}
-                    <div>
-                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                    {/* Section label */}
+                    <div className="flex items-center gap-2">
+                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
                             {role === 'RETAIL'
                                 ? 'Delivered From'
                                 : 'Taking Custody From'}
-                        </p>
-                        <FarmOriginCard farm={result.batch.farm} />
+                        </span>
+                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
                     </div>
 
-                    {/* Batch summary */}
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                            <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {result.batch.reference_code}
-                            </p>
-                            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                {result.batch.egg_grade} ·{' '}
-                                {result.batch.quantity_trays} trays ·{' '}
-                                {formatDate(result.batch.laying_date)}
-                            </p>
-                        </div>
-                        <BatchStatusBadge
-                            status={result.batch.status}
-                        />
+                    {/* Full origin farm profile (expanded, labeled rows) */}
+                    <FarmOriginCard
+                        farm={result.batch.farm}
+                        defaultExpanded
+                    />
+
+                    {/* Section label */}
+                    <div className="flex items-center gap-2">
+                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                            Batch Details
+                        </span>
+                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
+                    </div>
+
+                    {/* Batch summary as labeled rows */}
+                    <div className="rounded-2xl border-2 border-zinc-900 bg-brand-white px-4 py-2 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                        <dl className="divide-y divide-dashed divide-zinc-900/15 dark:divide-zinc-100/15">
+                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                    Reference
+                                </dt>
+                                <dd className="flex items-center gap-2">
+                                    <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                        {result.batch.reference_code}
+                                    </span>
+                                    <BatchStatusBadge
+                                        status={result.batch.status}
+                                    />
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                    Egg Grade
+                                </dt>
+                                <dd className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {result.batch.egg_grade}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                    Quantity
+                                </dt>
+                                <dd className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {result.batch.quantity_trays} trays
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                    Laying Date
+                                </dt>
+                                <dd className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {formatDate(result.batch.laying_date)}
+                                </dd>
+                            </div>
+                        </dl>
                     </div>
 
                     <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 dark:border-yellow-800 dark:bg-yellow-900/20">
@@ -617,52 +657,80 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                             {state === 'confirm' && result && (
                                 <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto">
-                                    {/* Origin farm — who is handing this over */}
-                                    <div>
-                                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
+                                    {/* Section label */}
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-cartoon text-xs font-bold tracking-widest text-white/60 uppercase">
                                             {role === 'RETAIL'
                                                 ? 'Delivered From'
                                                 : 'Taking Custody From'}
-                                        </p>
-                                        <FarmOriginCard
-                                            farm={result.batch.farm}
-                                        />
+                                        </span>
+                                        <span className="h-px flex-1 bg-white/20" />
                                     </div>
 
-                                    <div className="rounded-2xl bg-white p-4 shadow-cartoon-sm dark:bg-zinc-800">
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                                    {result.batch.reference_code}
-                                                </p>
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                                    {result.batch.egg_grade} ·{' '}
-                                                    {result.batch.quantity_trays}{' '}
-                                                    trays ·{' '}
-                                                    {formatDate(result.batch.laying_date)}
-                                                </p>
+                                    {/* Full farm profile — expanded with labeled rows */}
+                                    <FarmOriginCard
+                                        farm={result.batch.farm}
+                                        defaultExpanded
+                                    />
+
+                                    {/* Batch summary as labeled rows */}
+                                    <div className="rounded-2xl border-2 border-zinc-900 bg-white px-4 py-2 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                        <dl className="divide-y divide-dashed divide-zinc-900/15 dark:divide-zinc-100/15">
+                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                    Reference
+                                                </dt>
+                                                <dd className="flex flex-wrap items-center justify-end gap-2">
+                                                    <span className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                        {result.batch.reference_code}
+                                                    </span>
+                                                    <BatchStatusBadge
+                                                        status={result.batch.status}
+                                                    />
+                                                </dd>
                                             </div>
-                                            <BatchStatusBadge
-                                                status={result.batch.status}
-                                            />
-                                        </div>
-
-                                        <div className="mt-3 rounded-lg bg-yellow-50 p-3 dark:bg-yellow-900/20">
-                                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                                                {role === 'RETAIL'
-                                                    ? 'Receive this batch?'
-                                                    : 'Take custody of this batch?'}
-                                            </p>
-                                            <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                                                Approving records the transfer
-                                                on the permanent record.
-                                                Rejecting leaves it with the
-                                                current holder.
-                                            </p>
-                                        </div>
+                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                    Egg Grade
+                                                </dt>
+                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {result.batch.egg_grade}
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                    Quantity
+                                                </dt>
+                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {result.batch.quantity_trays}{' '}
+                                                    trays
+                                                </dd>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-4 py-2.5">
+                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                    Laying Date
+                                                </dt>
+                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                    {formatDate(result.batch.laying_date)}
+                                                </dd>
+                                            </div>
+                                        </dl>
                                     </div>
 
-                                    <div className="flex gap-2">
+                                    <div className="rounded-xl bg-yellow-400 p-3 shadow-cartoon-sm dark:bg-yellow-400/90">
+                                        <p className="text-xs font-semibold text-zinc-900">
+                                            {role === 'RETAIL'
+                                                ? 'Receive this batch?'
+                                                : 'Take custody of this batch?'}
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] leading-relaxed font-medium text-zinc-800">
+                                            Approving records the transfer on the
+                                            permanent record. Rejecting leaves it
+                                            with the current holder.
+                                        </p>
+                                    </div>
+
+                                    <div className="flex gap-2 pb-2">
                                         <Button
                                             variant="outline"
                                             onClick={reject}

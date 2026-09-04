@@ -4,11 +4,11 @@ import { cn } from '@/lib/utils';
 import type { FarmProfile } from '@/types';
 
 /**
- * Expandable origin-farm card. Collapsed by default so the scan result
- * stays clean; expanding reveals the farm's full credentials.
+ * Origin-farm credentials card.
  *
- * Used when a distributor/retailer scans a batch so they can see exactly
- * which farm the eggs came from before taking custody.
+ * Collapsed it shows a clean summary row. Tapping it expands into a full
+ * profile listing every field the farm filled up during profile completion
+ * (business name, owner, complete address, contact details).
  */
 export function FarmOriginCard({
     farm,
@@ -27,20 +27,55 @@ export function FarmOriginCard({
         return null;
     }
 
-    const title = farm.business_name || farm.name || 'Registered Farm';
-    const owner = farm.name && farm.name !== title ? farm.name : null;
+    const business = farm.business_name?.trim();
+    const owner = farm.name?.trim();
+    const title = business || owner || 'Registered Farm';
 
-    const address = [
-        farm.barangay,
-        farm.city,
-        farm.province,
-        farm.region,
-    ].filter(Boolean).join(', ');
+    const rows: { label: string; value?: string | null; href?: string }[] = [];
+
+    // Business name (the label the user chose in profile completion)
+    if (business && business !== owner) {
+        rows.push({ label: 'Farm / Business Name', value: business });
+    }
+
+    if (owner) {
+        rows.push({ label: 'Owner', value: owner });
+    }
+
+    if (farm.barangay) {
+        rows.push({ label: 'Barangay', value: farm.barangay });
+    }
+
+    if (farm.city) {
+        rows.push({ label: 'City / Municipality', value: farm.city });
+    }
+
+    if (farm.province) {
+        rows.push({ label: 'Province', value: farm.province });
+    }
+
+    if (farm.region) {
+        rows.push({ label: 'Region', value: farm.region });
+    }
+
+    if (showContact && farm.mobile) {
+        rows.push({ label: 'Mobile', value: farm.mobile, href: `tel:${farm.mobile}` });
+    }
+
+    if (showContact && farm.business_email) {
+        rows.push({
+            label: 'Business Email',
+            value: farm.business_email,
+            href: `mailto:${farm.business_email}`,
+        });
+    }
+
+    const hasDetails = rows.length > 0;
 
     return (
         <div
             className={cn(
-                'w-full overflow-hidden rounded-2xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800',
+                'w-full overflow-hidden rounded-2xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800',
                 className,
             )}
         >
@@ -48,82 +83,84 @@ export function FarmOriginCard({
             <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
-                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-400/10"
+                className={cn(
+                    'flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-400/10',
+                    expanded && 'border-b-2 border-dashed border-zinc-900/15 dark:border-zinc-100/15',
+                )}
             >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-gradient-to-br from-yellow-400 to-orange-500 shadow-cartoon-sm">
                     <Factory className="size-5 stroke-[2.5] text-zinc-900" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex flex-wrap items-center gap-1.5">
                         <span className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
                             Origin Farm
                         </span>
                         <BadgeCheck className="size-3.5 text-orange-500" />
                     </span>
-                    <span className="block truncate font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
+                    <span className="block font-cartoon text-base leading-snug font-bold tracking-wide text-zinc-900 break-words uppercase dark:text-zinc-100">
                         {title}
                     </span>
-                    {!expanded && owner && (
-                        <span className="block truncate font-sans text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                            {owner}
-                        </span>
-                    )}
                 </span>
 
-                <span className="flex shrink-0 items-center gap-1 font-pixel text-xs tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                    {expanded ? 'LESS' : 'MORE'}
-                    <ChevronDown
-                        className={cn(
-                            'size-4 stroke-[2.5] transition-transform duration-200',
-                            expanded && 'rotate-180',
-                        )}
-                    />
-                </span>
+                {hasDetails && (
+                    <span className="flex shrink-0 flex-col items-center gap-0.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-2 py-1 font-pixel text-[10px] tracking-wide text-zinc-900/70 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100/70">
+                        {expanded ? 'LESS' : 'MORE'}
+                        <ChevronDown
+                            className={cn(
+                                'size-3.5 stroke-[2.5] transition-transform duration-200',
+                                expanded && 'rotate-180',
+                            )}
+                        />
+                    </span>
+                )}
             </button>
 
-            {/* Expandable details */}
-            {expanded && (
-                <div className="space-y-2.5 border-t-2 border-dashed border-zinc-900/15 px-4 py-3 dark:border-zinc-100/15">
-                    {owner && (
-                        <p className="flex items-start gap-2 font-sans text-xs leading-relaxed font-medium text-zinc-700 dark:text-zinc-300">
-                            <Factory className="mt-0.5 size-3.5 shrink-0 text-orange-500" />
-                            <span>
-                                <span className="font-semibold">Owner: </span>
-                                {owner}
+            {/* Expandable profile details */}
+            {expanded && hasDetails && (
+                <dl className="divide-y divide-dashed divide-zinc-900/15 px-4 dark:divide-zinc-100/15">
+                    {rows.map(({ label, value, href }, index) => {
+                        const Icon =
+                            label === 'Mobile'
+                                ? Phone
+                                : label === 'Business Email'
+                                  ? Mail
+                                  : label === 'Owner'
+                                    ? Factory
+                                    : MapPin;
+
+                        const content = (
+                            <span className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words dark:text-zinc-100">
+                                {value}
                             </span>
-                        </p>
-                    )}
+                        );
 
-                    {address && (
-                        <p className="flex items-start gap-2 font-sans text-xs leading-relaxed font-medium text-zinc-700 dark:text-zinc-300">
-                            <MapPin className="mt-0.5 size-3.5 shrink-0 text-orange-500" />
-                            <span>{address}</span>
-                        </p>
-                    )}
-
-                    {showContact && farm.mobile && (
-                        <a
-                            href={`tel:${farm.mobile}`}
-                            className="flex items-center gap-2 font-sans text-xs font-semibold text-zinc-700 transition-colors hover:text-orange-600 dark:text-zinc-300 dark:hover:text-yellow-400"
-                        >
-                            <Phone className="size-3.5 shrink-0 text-orange-500" />
-                            {farm.mobile}
-                        </a>
-                    )}
-
-                    {showContact && farm.business_email && (
-                        <a
-                            href={`mailto:${farm.business_email}`}
-                            className="flex items-center gap-2 font-sans text-xs font-semibold text-zinc-700 transition-colors hover:text-orange-600 dark:text-zinc-300 dark:hover:text-yellow-400"
-                        >
-                            <Mail className="size-3.5 shrink-0 text-orange-500" />
-                            <span className="truncate">
-                                {farm.business_email}
-                            </span>
-                        </a>
-                    )}
-                </div>
+                        return (
+                            <div
+                                key={`${label}-${index}`}
+                                className="flex items-start gap-3 py-2.5"
+                            >
+                                <span className="flex w-36 shrink-0 items-center gap-1.5 pt-0.5">
+                                    <Icon className="size-3.5 shrink-0 text-orange-500" />
+                                    <dt className="font-cartoon text-[10px] leading-tight font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                        {label}
+                                    </dt>
+                                </span>
+                                {href ? (
+                                    <a
+                                        href={href}
+                                        className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words transition-colors hover:text-orange-600 dark:text-zinc-100 dark:hover:text-yellow-400"
+                                    >
+                                        {value}
+                                    </a>
+                                ) : (
+                                    content
+                                )}
+                            </div>
+                        );
+                    })}
+                </dl>
             )}
         </div>
     );
