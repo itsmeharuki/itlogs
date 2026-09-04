@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AntiDdos;
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -17,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Per-IP flood protection that applies to every request (web + api).
+        $middleware->append(AntiDdos::class);
+
         $middleware->encryptCookies(except: ['sidebar_state']);
         $middleware->validateCsrfTokens(except: [
             'api/*',

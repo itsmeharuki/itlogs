@@ -5,7 +5,10 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Services\AuthAbuseGuard;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -22,6 +25,19 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // Anti-abuse: every sign-up submission from this device / network is
+        // counted before validation so junk / bot traffic cannot probe freely.
+        // Once the threshold is hit the visitor is locked out for a while.
+        $request = app(Request::class);
+        $abuseGuard = app(AuthAbuseGuard::class);
+        $lockSeconds = $abuseGuard->registerAttempt($request);
+
+        if ($lockSeconds > 0) {
+            throw ValidationException::withMessages([
+                'email' => $abuseGuard->lockoutMessage($lockSeconds),
+            ]);
+        }
+
         Validator::make($input, [
             'email' => $this->emailRules(),
             'password' => $this->passwordRules(),

@@ -1,4 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
+import { Clock3 } from 'lucide-react';
+import {
+    formatLockoutTime,
+    useLockout,
+    type LockoutState,
+} from '@/components/auth-lockout';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { SocialAuthButtons } from '@/components/social-auth-buttons';
@@ -12,12 +18,16 @@ import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    lockout?: LockoutState;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, lockout }: Props) {
+    const { locked, remaining } = useLockout(lockout);
+
     return (
         <>
             <Head title="Create account" />
+
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -37,6 +47,7 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="email"
                                     name="email"
                                     placeholder="email@example.com"
+                                    disabled={locked}
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -51,6 +62,7 @@ export default function Register({ passwordRules }: Props) {
                                     name="password"
                                     placeholder="Password"
                                     passwordrules={passwordRules}
+                                    disabled={locked}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -67,6 +79,7 @@ export default function Register({ passwordRules }: Props) {
                                     name="password_confirmation"
                                     placeholder="Confirm password"
                                     passwordrules={passwordRules}
+                                    disabled={locked}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}
@@ -75,12 +88,32 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full h-[46px] min-h-0 text-base sm:h-auto sm:min-h-0 sm:text-sm"
+                                variant="default"
+                                className={`mt-2 w-full h-[46px] min-h-0 text-base disabled:opacity-100 sm:h-auto sm:min-h-0 sm:text-sm ${
+                                    locked
+                                        ? 'bg-orange-700 text-orange-50 border-orange-900 shadow-cartoon-sm hover:bg-orange-700 dark:bg-orange-800 dark:text-orange-100 dark:border-orange-950 dark:shadow-none dark:hover:bg-orange-800'
+                                        : ''
+                                }`}
                                 tabIndex={4}
+                                disabled={processing || locked}
                                 data-test="register-user-button"
                             >
-                                {processing && <Spinner />}
-                                Create account
+                                {locked ? (
+                                    <>
+                                        <Clock3 className="size-4 shrink-0" />
+                                        <span>
+                                            Retry in{' '}
+                                            <span className="tabular-nums">
+                                                {formatLockoutTime(remaining)}
+                                            </span>
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        {processing && <Spinner />}
+                                        Create account
+                                    </>
+                                )}
                             </Button>
                         </div>
 

@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Actions\Auth\AttemptToAuthenticateWithLockout;
+use App\Actions\Auth\ClearFailedLoginAttempts;
+use App\Actions\Auth\EnsureLoginIsNotLocked;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\RegisterResponse;
+use App\Services\AuthAbuseGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -53,6 +57,17 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Custom login pipeline: reject locked-out visitors before touching the
+        // credentials, record failures against the device / network fingerprint,
+        // and wipe the counters once authentication succeeds.
+        Fortify::authenticateThrough(function (Request $request) {
+            return [
+                EnsureLoginIsNotLocked::class,
+                AttemptToAuthenticateWithLockout::class,
+                ClearFailedLoginAttempts::class,
+            ];
+        });
     }
 
     /**
@@ -60,10 +75,13 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            return Inertia::render('auth/login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'status' => $request->session()->get('status'),
+                'lockout' => $this->lockoutState($request, 'login'),
+            ]);
+        });
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,
@@ -75,10 +93,28 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn () => Inertia::render('auth/register', [
+        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'lockout' => $this->lockoutState($request, 'register'),
         ]));
 
+    }
+
+    /**
+     * Lockout state shared with an auth page so the UI can disable the form
+     * and show a live countdown.
+     *
+     * @return array{locked: bool, secondsRemaining: int, maxAttempts: int}
+     */
+    private function lockoutState(Request $request, string $scope): array
+    {
+        $guard = app(AuthAbuseGuard::class);
+
+        return [
+            'locked' => $guard->isLocked($request, $scope),
+            'secondsRemaining' => $guard->remainingLockSeconds($request, $scope),
+            'maxAttempts' => $guard->maxAttempts($scope),
+        ];
     }
 
     /**

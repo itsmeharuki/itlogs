@@ -16,6 +16,11 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        // Keep the global anti-DDoS limiter out of the way unless a test
+        // explicitly enables it (see Security\AntiDdosTest).
+        config()->set('security.ddos.enabled', false);
+    })
     ->in('Feature');
 
 /*
