@@ -46,31 +46,36 @@ export function ShowBatchQr({ batch, title, description }: Props) {
             </Button>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="!max-w-sm sm:!max-w-md">
+                <DialogContent className="!max-w-sm sm:!max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="text-center sm:text-left">{title}</DialogTitle>
                         <DialogDescription className="text-center sm:text-left">
                             {description}
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="flex flex-col items-center gap-4 pt-1">
+                    <div className="flex flex-col gap-6 pt-2">
+                        {/* ── QR code ── */}
                         <div className="flex w-full justify-center">
-                            <QrCode value={batch.trace_url} size={220} />
+                            <QrCode value={batch.trace_url} size={240} />
                         </div>
-                        <div className="text-center w-full">
+
+                        {/* ── Batch info ── */}
+                        <div className="flex flex-col items-center gap-1.5 text-center">
                             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                 {batch.reference_code}
                             </p>
-                            <p className="mt-1 text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
+                            <p className="text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
                                 {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
                                 {formatDate(batch.laying_date)}
                             </p>
                         </div>
-                        <div className="w-full border-t border-zinc-100 pt-5 dark:border-white/10">
+
+                        {/* ── Download section ── */}
+                        <div className="flex flex-col gap-2.5 border-t border-zinc-100 pt-5 dark:border-white/10">
+                            <p className="text-center text-xs font-semibold uppercase tracking-wider text-zinc-900/50 dark:text-zinc-100/50">
+                                Download QR Label
+                            </p>
                             <div className="flex flex-col gap-2.5">
-                                <p className="text-center text-xs font-semibold uppercase tracking-wider text-zinc-900/50 dark:text-zinc-100/50">
-                                    Download QR Label
-                                </p>
                                 <QrDownload
                                     value={batch.trace_url}
                                     fileName={`itlogs-${batch.reference_code}.png`}
