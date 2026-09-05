@@ -2,7 +2,7 @@
 
 <img src="public/images/Itlogs.png" alt="ItLogs" width="110" />
 
-# ItLogs — Egg History Tracker
+# itLogs
 
 **Farm-to-shelf supply chain transparency on a tamper-proof blockchain ledger.**
 
@@ -22,26 +22,25 @@ Every batch of eggs is sealed the moment it leaves the farm, checked and signed 
 
 ## Table of Contents
 
-- [What is ItLogs?](#what-is-itlogs)
+- [What is itLogs?](#what-is-itlogs)
 - [The Business Flow](#the-business-flow)
 - [How Verification Works](#how-verification-works)
+- [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Blockchain & Data Integrity](#blockchain--data-integrity)
 - [Security](#security)
-- [Architecture](#architecture)
 - [Getting Started](#getting-started)
-- [Database](#database)
 - [Development Team](#development-team)
 
 ---
 
-## What is ItLogs?
+## What is itLogs?
 
 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 7.5-8 10-4.5-2.5-8-5-8-10V6l8-4z"/></svg> **A shared record of truth for the egg supply chain.**
 
-ItLogs connects four groups — **farms**, **distributors**, **retailers**, and **customers** — on one shared, tamper-evident record. Instead of relying on paper trails and trust, every handoff is anchored to a blockchain ledger, so anyone can independently confirm where a tray of eggs came from and how it was handled.
+itLogs connects four groups — **farms**, **distributors**, **retailers**, and **customers** — on one shared, tamper-evident record. Instead of relying on paper trails and trust, every handoff is anchored to a blockchain ledger, so anyone can independently confirm where a tray of eggs came from and how it was handled.
 
-**Why it exists:** food-borne illness outbreaks are hard to trace because supply chains are fragmented. When a farm, distributor, or retailer handles eggs, the moment of transfer is often recorded on paper — or not recorded at all. ItLogs replaces guesswork with cryptographic proof:
+**Why it exists:** food-borne illness outbreaks are hard to trace because supply chains are fragmented. When a farm, distributor, or retailer handles eggs, the moment of transfer is often recorded on paper — or not recorded at all. itLogs replaces guesswork with cryptographic proof:
 
 - **Farms** mint a batch and immediately anchor it to the ledger.
 - **Distributors** and **retailers** verify and sign every custody transfer.
@@ -55,32 +54,39 @@ ItLogs connects four groups — **farms**, **distributors**, **retailers**, and 
 
 ```
 FARM ──▶ DISTRIBUTOR ──▶ RETAILER ──▶ CUSTOMER
- │          │                │             │
- └─ mints   └─ scans &       └─ scans &    └─ scans QR
-    batch      takes            receives     to verify
-    on the     custody          & shelves    the journey
-    ledger     (auto IN)        (auto OUT)
+ │           │               │            │
+ └─ mints    └─ scans &      └─ scans &   └─ scans QR
+    batch       takes           receives    to verify
+    (CREATED)   custody         to shelf    the journey
+                (IN_CUSTODY)    (DELIVERED)
 ```
 
-| Step | Actor | What happens |
-|---|---|---|
-| **1. Harvest** | **Farm** | Creates a batch (flock, coop, grade, tray count, health certificate, expiry). A QR label is generated and the batch is **minted on the blockchain** immediately. |
-| **2. Distribution** | **Distributor** | Scans the farm's QR label, verifies the eggs, and takes custody. The transfer is **signed and anchored to the ledger**. Inventory auto-increments (`IN`). |
-| **3. Retail** | **Retailer** | Scans the distributor's label, verifies again, and receives the batch. Another signed transfer is anchored. Inventory auto-decrements from the distributor (`OUT`) and increments at the retailer (`IN`). |
-| **4. Verification** | **Customer** | Scans the QR on the tray label. One scan shows the **complete journey** — origin farm, handlers, timestamps, and a human-readable blockchain confirmation. |
+### Step by step
 
-**Batch lifecycle statuses:** `CREATED` → `IN_CUSTODY` → `DELIVERED`
+| Step | Actor | What happens | Batch status |
+|---|---|---|---|
+| **1. Harvest** | **Farm** | Records a new batch (flock, coop, grade, tray count, total eggs, health certificate, expiry date). The batch is **minted on the blockchain** and a QR label is generated. | `CREATED` |
+| **2. Pickup** | **Distributor** | Scans the farm's QR label and **takes custody** of the batch — or **rejects** it (rejection is recorded on the ledger with a reason). Accepting moves the batch to the distributor's custody and grows their inventory (`IN`). | `IN_CUSTODY` / `REJECTED` |
+| **3. Delivery** | **Retailer** | Scans the distributor's label and **receives the batch to the shelf**. The batch leaves the distributor's inventory (`OUT`) and lands on the retailer's shelf (`IN`). | `DELIVERED` |
+| **4. Verification** | **Customer** | Scans the QR on the tray label. One scan shows the **complete journey** — origin farm, every handler, timestamps, and a human-readable blockchain confirmation. | — |
 
-Every role has live **inventory tracking** (in / out / on-hand) and a **history page** documenting every custody event with its blockchain transaction.
+**Batch lifecycle:** `CREATED` → `IN_CUSTODY` → `DELIVERED` (or `REJECTED` at pickup)
 
-### What the chat assistant can do
+### How custody & inventory really work
+
+- **Custody transfers are scan-only.** A distributor takes custody by scanning the farm's QR; a retailer receives by scanning the distributor's QR. There is no manual "transfer" button — the scan IS the action.
+- **Inventory is automatic.** The distributor's `IN` grows on pickup and their `OUT` grows the moment a retailer scans their label. The retailer's `IN` grows on receiving and their `OUT` reflects batches that expired and were pulled from the shelf.
+- **Retailers can also receive directly from a farm.** If a batch is `CREATED` (still at the farm), a retailer can scan it straight to the shelf without a distributor in between.
+- **Every transfer is ledger-anchored.** Each accepted or rejected handoff is hashed and committed to the blockchain, with the transaction hash stored on the custody log.
+
+### The chat assistant
 
 Each role gets a built-in AI assistant (ItLogs Assistant) with real-time access to their own data:
 
-- `my batches`, `expiry`, `stats`, `grades` — farm commands
-- `my custody`, `available`, `stats` — distributor commands
-- `my inventory`, `incoming`, `expiry`, `grades` — retailer commands
-- `help` — instant role-aware command list
+- **Farm:** `my batches`, `expiry`, `stats`, `grades`
+- **Distributor:** `my custody`, `available`, `stats`
+- **Retailer:** `my inventory`, `incoming`, `expiry`, `grades`
+- **Anyone:** `help` — instant role-aware command list
 - Anything else — answered conversationally by the LLM, grounded in live database context
 
 ---
@@ -95,6 +101,21 @@ Each role gets a built-in AI assistant (ItLogs Assistant) with real-time access 
 4. If they match, the batch is genuine and untampered — shown in plain language, no technical jargon required. If anyone modified a single field (grade, quantity, owner, expiry...), the hashes diverge and the tamper is exposed.
 
 The full farm credentials (business name, region, certifications) and every custody event are shown in an expandable, mobile-friendly format so any consumer can understand the batch's history.
+
+---
+
+## Features
+
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> **What the system actually does.**
+
+- **QR batch labels** — every batch gets a scannable label generated on creation
+- **Scan-to-act workflows** — pickup, delivery, and public verification are all scan-driven
+- **Automatic inventory** — per-role `IN` / on-hand / `OUT` tracking with zero manual entry
+- **Blockchain verification** — dynamic hashing against a Hyperledger Besu ledger anchor
+- **Role-based workspaces** — separate dashboards, history, and inventory for `farm`, `distributor`, and `retailer`
+- **AI chat assistant** — role-aware commands plus conversational LLM answers with real DB context
+- **Email OTP verification** — 6-digit codes that expire in ~60 seconds
+- **Anti-DDoS & auth lockout** — rate limiting plus a 3-strike, 10-minute IP-based login lockout
 
 ---
 
@@ -116,7 +137,7 @@ The full farm credentials (business name, region, certifications) and every cust
 
 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> **Hyperledger Besu — a permissioned Ethereum-compatible network.**
 
-ItLogs is built to anchor every batch event on **Hyperledger Besu**, an enterprise-grade, Ethereum-compatible blockchain known for its privacy controls and throughput in permissioned supply-chain deployments.
+itLogs anchors every batch event on **Hyperledger Besu**, an enterprise-grade, Ethereum-compatible blockchain known for its privacy controls and throughput in permissioned supply-chain deployments.
 
 ### How anchoring works today
 
@@ -145,35 +166,6 @@ ItLogs is built to anchor every batch event on **Hyperledger Besu**, an enterpri
 | **Profile gating** | Workspaces require a completed business profile before access |
 | **CSRF + verified emails** | Laravel defaults + email verification on all protected routes |
 | **Production password policy** | 12+ chars, mixed case, symbols, numbers, uncompromised check |
-
----
-
-## Architecture
-
-The codebase follows a pragmatic layered architecture — thin controllers, reusable business logic, single source of truth for every business rule.
-
-```
-app/
-├── Actions/          # Reusable business operations
-│   ├── Auth/         #   login lockout, failed-attempt tracking
-│   ├── Batch/        #   create batch, transfer custody
-│   └── Fortify/      #   custom Fortify registration
-├── Contracts/        # Interfaces (BesuBlockchainInterface)
-├── Concerns/         # Shared validation rules
-├── Http/
-│   ├── Controllers/  # Thin HTTP layer
-│   ├── Requests/     # Form request validation
-│   ├── Resources/    # API response shaping
-│   └── Responses/    # Auth redirect responses
-├── Middleware/       # role:, profile, anti-abuse
-├── Models/           # Eloquent + domain scopes (freshness, search, custody trail)
-└── Services/         # Domain services
-    ├── Auth/         #   OTP, social auth, abuse guard
-    ├── Blockchain/   #   dynamic hashing, Besu ledger, QR generation
-    └── Chat/         #   assistant logic, OpenRouter LLM
-```
-
-Frontend (`resources/js`) mirrors the same discipline: pages grouped by domain (`farm/`, `retail/`, `history/`, `settings/`, `chat/`), and components categorized into `layout/`, `batch/`, `verification/`, `auth/`, `chat/`, `common/`, and `ui/` (shadcn primitives).
 
 ---
 
@@ -210,47 +202,23 @@ npm run dev
 php artisan serve
 ```
 
-### Production database (Hostinger)
-
-The app ships with **two named connections** — local SQLite (default) and a remote `hostinger` MySQL connection:
-
-```bash
-php artisan migrate                       # local
-php artisan migrate --database=hostinger  # production (Hostinger)
-```
-
-Connection credentials live under `HOSTINGER_DB_*` in `.env` (documented in `.env.example`).
-
----
-
-## Database
-
-| Table | Purpose |
-|---|---|
-| `users` | Accounts, roles (`farm` / `distributor` / `retailer`), business profile, region |
-| `egg_batches` | Harvest records: flock, coop, grade, quantities, expiry, status, ledger anchor |
-| `custody_logs` | Every custody handoff with the transaction hash that sealed it |
-| `batch_shares` / `retail_shares` | Scan receipts proving distributors/retailers handled a batch |
-| `otp_codes` | Email verification codes |
-
 ---
 
 ## Development Team
+
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> **The people behind itLogs — building supply chain transparency from farm to shelf.**
 
 <div align="center">
 
 | | | | |
 |---|---|---|---|
-| <img src="public/images/josh%20(2).png" alt="Josh" width="110" style="border-radius:50%" /> | <img src="public/images/jem-Photoroom.png" alt="Jem" width="110" style="border-radius:50%" /> | <img src="public/images/ks-Photoroom.png" alt="Keizy" width="110" style="border-radius:50%" /> | <img src="public/images/lorence.jpg" alt="Lorence" width="110" style="border-radius:50%" /> |
-| **Josh**<br/>Lead Developer &<br/>Blockchain Engineer | **Jem**<br/>QA Engineer | **Keizy**<br/>Founder & Product Lead<br/>Project Manager | **Lorence**<br/>Frontend UI/UX Designer |
-| [Facebook](https://www.facebook.com/Jashesc/) · [GitHub](https://github.com/itsmeharuki) · [LinkedIn](https://www.linkedin.com/in/joshuaesc/) | [Facebook](https://www.facebook.com/jemzzkid) · [GitHub](https://github.com/jemzztone) | [Facebook](https://www.facebook.com/keizy.aala.06) | [Facebook](https://www.facebook.com/Renzo.Renzlo) |
+| [<img src="public/images/josh%20(2).png" alt="Josh" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://github.com/itsmeharuki)<br/>**Josh** | [<img src="public/images/jem-Photoroom.png" alt="Jem" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://github.com/jemzztone)<br/>**Jem** | [<img src="public/images/ks-Photoroom.png" alt="Keizy" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://www.facebook.com/keizy.aala.06)<br/>**Keizy** | [<img src="public/images/lorence.jpg" alt="Lorence" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://www.facebook.com/Renzo.Renzlo)<br/>**Lorence** |
+| Lead Developer & Blockchain Engineer | QA Engineer | Founder & Product Lead / Project Manager | Frontend UI/UX Designer |
 
 </div>
 
----
-
 <div align="center">
 
-**ItLogs** — building supply chain transparency from farm to shelf.
+**itLogs** — building supply chain transparency from farm to shelf.
 
 </div>
