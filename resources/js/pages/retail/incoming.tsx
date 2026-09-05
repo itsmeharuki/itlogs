@@ -26,6 +26,7 @@ type Props = {
 export default function RetailIncoming({ incoming, pagination }: Props) {
     const [search, setSearch] = useState('');
     const [verifyOpen, setVerifyOpen] = useState(false);
+    const [qrBatch, setQrBatch] = useState<EggBatch | null>(null);
 
     const filtered = incoming.filter((item) => {
         if (!search.trim()) {
@@ -148,6 +149,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                         <ExpandableDeliveryCard
                                             key={`${item.batch_id}-${item.moved_at ?? item.batch_id}`}
                                             item={item}
+                                            onShowQr={setQrBatch}
                                         />
                                     ))
                                 )}
@@ -160,6 +162,15 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 
             {/* Verify / Scan QR Modal — same as sidebar's "Verify a Batch" */}
             <VerifyModal open={verifyOpen} onOpenChange={setVerifyOpen} />
+
+            {/* Show QR modal (from expandable card View QR button) */}
+            {qrBatch && (
+                <ShowBatchQr
+                    batch={qrBatch}
+                    title="Show QR to customer"
+                    description="Display this QR on your screen or download it as a PNG. When a customer scans it, they see the batch's farm-to-shelf history — scanning doesn't change your stock."
+                />
+            )}
         </>
     );
 }

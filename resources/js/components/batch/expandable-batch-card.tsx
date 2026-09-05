@@ -189,46 +189,6 @@ export function ExpandableDeliveryCard({ item, onShowQr }: Props) {
                                 </ul>
                             </div>
                         )}
-
-                        {/* Blockchain info */}
-                        {batch.besu_tx_hash && (
-                            <div className="rounded-lg border border-zinc-100 bg-zinc-50/50 px-3 py-2.5 dark:bg-zinc-800/40">
-                                <p className="text-[11px] uppercase tracking-widest font-semibold text-zinc-900/40 dark:text-zinc-100/40">
-                                    Blockchain record
-                                </p>
-                                <p className="mt-1 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100 break-all">
-                                    {batch.besu_tx_hash}
-                                </p>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onShowQr?.(batch);
-                                    }}
-                                    className="mt-2 shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
-                                >
-                                    <svg
-                                        width="14"
-                                        height="14"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        aria-hidden="true"
-                                    >
-                                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                                        <path d="M14 14h3v3" />
-                                    </svg>
-                                    View QR
-                                </Button>
-                            </div>
-                        )}
                     </div>
                 </div>
             )}
