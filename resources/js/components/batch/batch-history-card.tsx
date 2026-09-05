@@ -101,18 +101,18 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                             </div>
                         )}
 
-                        {/* ── Batch metadata (detailed) ── */}
+                        {/* ── Batch metadata — same card style as custody timeline ── */}
                         <div className="grid grid-cols-2 gap-3">
-                            <DetailMeta label="Egg Grade" value={batch.egg_grade} />
-                            <DetailMeta label="Shell Quality" value={batch.shell_quality} />
-                            <DetailMeta label="Quantity" value={`${batch.quantity_trays} trays · ${batch.total_egg_count} eggs`} />
-                            <DetailMeta label="Laying Date" value={formatDate(batch.laying_date)} />
-                            <DetailMeta label="Laying Time" value={batch.laying_time_batch} />
-                            <DetailMeta label="Expires" value={formatDate(batch.expiry_date)} />
-                            <DetailMeta label="Shelf Life" value={`${batch.shelf_life_days} days`} />
-                            <DetailMeta label="Farm" value={batch.farm?.name ?? 'Unknown'} />
-                            <DetailMeta label="Flock ID" value={batch.flock_id} />
-                            <DetailMeta label="Coop No." value={batch.coop_number} />
+                            <MetadataBadge label="Egg Grade" value={batch.egg_grade} />
+                            <MetadataBadge label="Shell Quality" value={batch.shell_quality} />
+                            <MetadataBadge label="Quantity" value={`${batch.quantity_trays} trays · ${batch.total_egg_count} eggs`} />
+                            <MetadataBadge label="Laying Date" value={formatDate(batch.laying_date)} />
+                            <MetadataBadge label="Laying Time" value={batch.laying_time_batch} />
+                            <MetadataBadge label="Expires" value={formatDate(batch.expiry_date)} />
+                            <MetadataBadge label="Shelf Life" value={`${batch.shelf_life_days} days`} />
+                            <MetadataBadge label="Farm" value={batch.farm?.name ?? 'Unknown'} />
+                            <MetadataBadge label="Flock ID" value={batch.flock_id} />
+                            <MetadataBadge label="Coop No." value={batch.coop_number} />
                         </div>
 
                         {/* ── Show QR action ── */}
@@ -130,8 +130,12 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     );
 }
 
-/** Single metadata row inside the expanded card. */
-function DetailMeta({
+/**
+ * Metadata badge — same card-like style as custody timeline nodes so the
+ * expanded history section reads as one consistent surface, not two separate
+ * components glued together.
+ */
+function MetadataBadge({
     label,
     value,
 }: {
@@ -139,11 +143,11 @@ function DetailMeta({
     value: string;
 }) {
     return (
-        <div className="flex flex-col gap-0.5">
-            <p className="text-[10px] uppercase tracking-wider font-semibold text-zinc-900/40 dark:text-zinc-100/40">
+        <div className="flex flex-col gap-1 rounded-xl border-2 border-zinc-900 bg-brand-white px-3 py-2.5 dark:border-zinc-100/25 dark:bg-zinc-800/60">
+            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
                 {label}
             </p>
-            <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+            <p className="text-sm font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
                 {value}
             </p>
         </div>
