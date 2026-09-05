@@ -23,6 +23,8 @@ export type InventoryTab = {
     subtitle: (item: InventoryItem) => string;
     /** Short date line, e.g. "Received June 23, 2026" */
     dateLabel: (item: InventoryItem) => string;
+    /** Optional per-row action rendered at the end of each item card. */
+    itemAction?: (item: InventoryItem) => React.ReactNode;
 };
 
 type Props = {
@@ -193,6 +195,7 @@ export function InventoryView({
                                                 {active.dateLabel(item)}
                                             </p>
                                         </div>
+                                        {active.itemAction?.(item)}
                                     </div>
                                 </div>
                             );
