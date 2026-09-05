@@ -204,18 +204,17 @@ php artisan serve
 
 ---
 
+
+
 ## Development Team
 
-<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> **The people behind itLogs — building supply chain transparency from farm to shelf.**
+**The team behind itLogs — building supply chain transparency from farm to shelf.**
 
-<div align="center">
+* **Josh** – Lead Developer & Blockchain Engineer | [GitHub](https://github.com/itsmeharuki)
+* **Jem** – QA Engineer | [GitHub](https://github.com/jemzztone)
+* **Keizy** – Founder & Product Lead / Project Manager | [Facebook](https://www.facebook.com/keizy.aala.06)
+* **Lorence** – Frontend UI/UX Designer | [Facebook](https://www.facebook.com/Renzo.Renzlo)
 
-| | | | |
-|---|---|---|---|
-| [<img src="public/images/josh%20(2).png" alt="Josh" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://github.com/itsmeharuki)<br/>**Josh** | [<img src="public/images/jem-Photoroom.png" alt="Jem" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://github.com/jemzztone)<br/>**Jem** | [<img src="public/images/ks-Photoroom.png" alt="Keizy" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://www.facebook.com/keizy.aala.06)<br/>**Keizy** | [<img src="public/images/lorence.jpg" alt="Lorence" width="90" height="90" style="border-radius:50%; object-fit:cover" />](https://www.facebook.com/Renzo.Renzlo)<br/>**Lorence** |
-| Lead Developer & Blockchain Engineer | QA Engineer | Founder & Product Lead / Project Manager | Frontend UI/UX Designer |
-
-</div>
 
 <div align="center">
 
