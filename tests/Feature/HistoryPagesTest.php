@@ -40,7 +40,7 @@ test('distributor history counts handled batches', function () {
             ->has('pagination'));
 });
 
-test('retailer history counts shelf freshness', function () {
+test('retailer history shows received batches with custody trail', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
     $retail = itlogsUser(User::ROLE_RETAIL);
@@ -58,9 +58,7 @@ test('retailer history counts shelf freshness', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('history/retailer')
             ->has('batches', 2)
-            ->where('stats.total', 2)
-            ->where('stats.fresh', 1)
-            ->where('stats.nearExpiry', 0)
-            ->where('stats.expired', 1)
+            ->where('batches.0.id', $fresh->id)
+            ->where('batches.1.id', $expired->id)
             ->has('pagination'));
 });

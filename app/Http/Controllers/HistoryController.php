@@ -75,7 +75,10 @@ class HistoryController extends Controller
     }
 
     /**
-     * Retailer: batches I've received — stats + custody trail.
+     * Retailer: batches I've received — full custody trail.
+     *
+     * Detail lives inside each BatchHistoryCard's expandable section
+     * (custody timeline + batch metadata + Show QR action).
      */
     public function retailer(Request $request): Response
     {
@@ -90,20 +93,9 @@ class HistoryController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Stats — base: batches currently on this retailer's shelf
-        $shelf = EggBatch::where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_DELIVERED);
-        $total = (clone $shelf)->count();
-        $fresh = (clone $shelf)->farFromExpiry()->count();
-        $nearExpiry = (clone $shelf)->nearExpiry()->count();
-        $expired = EggBatch::where('current_owner_id', $user->id)
-            ->expired()
-            ->count();
-
         return Inertia::render('history/retailer', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($batches),
-            'stats' => compact('total', 'fresh', 'nearExpiry', 'expired'),
         ]);
     }
 }
