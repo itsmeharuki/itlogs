@@ -163,12 +163,20 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
             {/* Verify / Scan QR Modal — same as sidebar's "Verify a Batch" */}
             <VerifyModal open={verifyOpen} onOpenChange={setVerifyOpen} />
 
-            {/* Show QR modal (from expandable card View QR button) */}
+            {/* Show QR modal (from expandable card Show QR button) — controlled
+                mode: the button that opens this dialog lives inside the card,
+                so suppress the inline button and drive open/close from here. */}
             {qrBatch && (
                 <ShowBatchQr
                     batch={qrBatch}
                     title="Show QR to customer"
                     description="Display this QR on your screen or download it as a PNG. When a customer scans it, they see the batch's farm-to-shelf history — scanning doesn't change your stock."
+                    open={true}
+                    onOpenChange={(newOpen) => {
+                        if (!newOpen) {
+                            setQrBatch(null);
+                        }
+                    }}
                 />
             )}
         </>

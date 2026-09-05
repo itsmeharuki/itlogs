@@ -19,6 +19,11 @@ type Props = {
     title: string;
     /** Explains who should scan and what happens (read-only note). */
     description: string;
+    /** When controlled (passed), the dialog uses parent-driven open state and
+     *  does NOT render its own Show QR button — useful when the trigger button
+     *  already lives elsewhere (e.g. inside an expandable card). */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 /**
@@ -28,24 +33,42 @@ type Props = {
  * read-only trace URL, so scanning alone never deducts stock or writes a
  * custody history entry; custody only changes when the receiving actor
  * approves the transfer through their own scanner flow.
+ *
+ * Controlled mode: pass `open` + `onOpenChange` to suppress the inline button
+ * and let the parent drive the dialog (e.g. from an expandable card's "View
+ * QR" action). Uncontrolled mode: the component renders its own button.
  */
-export function ShowBatchQr({ batch, title, description }: Props) {
-    const [open, setOpen] = useState(false);
+export function ShowBatchQr({
+    batch,
+    title,
+    description,
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+}: Props) {
+    const [internalOpen, setInternalOpen] = useState(false);
+
+    const isControlled = controlledOpen !== undefined;
+    const open = isControlled ? controlledOpen : internalOpen;
+    const onOpenChange = isControlled
+        ? controlledOnOpenChange
+        : setInternalOpen;
 
     return (
         <>
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setOpen(true)}
-                className="shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
-            >
-                <QrCodeIcon className="size-3.5" />
-                Show QR
-            </Button>
+            {!isControlled && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setInternalOpen(true)}
+                    className="shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
+                >
+                    <QrCodeIcon className="size-3.5" />
+                    Show QR
+                </Button>
+            )}
 
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent className="!max-w-sm sm:!max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="text-center sm:text-left">{title}</DialogTitle>
