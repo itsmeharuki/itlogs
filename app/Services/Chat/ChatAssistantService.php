@@ -91,7 +91,7 @@ class ChatAssistantService
             if (preg_match('/^(my\s*inventory|on\s*shelf|my\s*stock|shelf|my\s*eggs|stored|my\s*store|display)$/i', $lower)) {
                 return $this->retailInventory($user);
             }
-            if (preg_match('/^(incoming|deliveries|coming\s*in|on\s*the\s*way|transit|shipping)$/i', $lower)) {
+            if (preg_match('/^(receive|received|incoming|deliveries|coming\s*in|on\s*the\s*way|transit|shipping)$/i', $lower)) {
                 return $this->retailIncoming();
             }
             if (preg_match('/^(expir|near\s*expiry|about\s*to\s*expire|old|stale)$/i', $lower)) {
@@ -588,7 +588,7 @@ PROMPT;
             $ownerName = $b->currentOwner?->name ?? 'Distributor';
             return "• **{$b->reference_code}** — From {$ownerName}, {$b->egg_grade}, {$b->quantity_trays} trays";
         })->implode("\n");
-        return ['reply' => "🚚 **Incoming Deliveries** ({$batches->count()})\n\n{$list}", 'type' => 'data'];
+        return ['reply' => "🚚 **Received Batches** ({$batches->count()})\n\n{$list}", 'type' => 'data'];
     }
 
     private function retailExpiry(User $user): array

@@ -103,7 +103,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
         case 'retailer':
             return [
                 {
-                    title: 'Incoming',
+                    title: 'Receive',
                     href: '/retail/incoming',
                     icon: PackageCheck,
                 },

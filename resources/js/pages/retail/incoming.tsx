@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
+import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { VerifyModal } from '@/components/verification/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,7 +44,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 
     return (
         <>
-            <Head title="Incoming Deliveries" />
+            <Head title="Receive" />
 
             <div className="flex flex-col gap-8 lg:gap-10">
                 {/* ── Desktop header ── */}
@@ -51,10 +52,10 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                                Incoming
+                                Receive
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Deliveries you've received. A delivery only shows
+                                Batches you've received. A delivery only shows
                                 here after you scan its QR label — scan a new one
                                 to bring in another batch.
                             </p>
@@ -81,7 +82,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                 />
                                 <div className="min-w-0 flex-1 pt-1">
                                     <p className="font-cartoon text-xl font-extrabold tracking-wide">
-                                        Incoming
+                                        Receive
                                     </p>
                                     <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
                                         {pagination.total} delivery
@@ -99,7 +100,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     <div className="mb-5 flex items-center gap-2">
                         <PackageCheck className="size-5 stroke-[2.5] text-orange-500" />
                         <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                            Received deliveries
+                            Received batches
                         </h2>
                         <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-bold text-zinc-900">
                             {pagination.total}
@@ -184,6 +185,13 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                                                 : formatDate(batch.created_at)}
                                                         </p>
                                                     </div>
+                                                    <div className="shrink-0">
+                                                        <ShowBatchQr
+                                                            batch={batch}
+                                                            title="Show QR to customer"
+                                                            description="Display this QR on your screen or download it as a PNG. When a customer scans it, they see the batch's farm-to-shelf history — scanning doesn't change your stock."
+                                                        />
+                                                    </div>
                                                 </li>
                                             );
                                         })
@@ -205,7 +213,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 RetailIncoming.layout = {
     breadcrumbs: [
         {
-            title: 'Incoming',
+            title: 'Receive',
             href: '/retail/incoming',
         },
     ],
