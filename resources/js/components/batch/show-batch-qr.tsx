@@ -70,7 +70,7 @@ export function ShowBatchQr({
 
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent
-                    className="!max-w-sm sm:!max-w-lg overflow-hidden"
+                    className="max-w-[calc(100%-2rem)] mx-auto sm:!max-w-sm sm:max-w-sm overflow-hidden"
                     style={{
                         backgroundColor: '#FFFFFF',
                         borderRadius: 'var(--radius-lg, 0.5rem)',
