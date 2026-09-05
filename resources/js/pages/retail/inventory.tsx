@@ -1,23 +1,13 @@
 import {
     ArrowDownToLine,
     ArrowUpFromLine,
-    QrCode as QrCodeIcon,
     ShoppingBasket,
 } from 'lucide-react';
-import { useState } from 'react';
 import {
     InventoryView,
     type InventoryItem,
 } from '@/components/batch/inventory-view';
-import { QrCode } from '@/components/verification/qr-code';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { formatDate, formatDateTime } from '@/lib/utils';
 
 type Props = {
@@ -37,8 +27,6 @@ export default function RetailInventory({
     onShelfItems,
     outItems,
 }: Props) {
-    const [qrItem, setQrItem] = useState<InventoryItem | null>(null);
-
     const subtitle = (item: InventoryItem): string => {
         const batch = item.batch;
 
@@ -53,26 +41,14 @@ export default function RetailInventory({
 
     // Lets customers scan this batch with their phone — read-only, never
     // deducts stock or records anything on the custody history.
-    const showQrAction = (item: InventoryItem) => {
-        const batch = item.batch;
-
-        if (!batch) {
-            return null;
-        }
-
-        return (
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setQrItem(item)}
-                className="shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
-            >
-                <QrCodeIcon className="size-3.5" />
-                Show QR
-            </Button>
-        );
-    };
+    const showQrAction = (item: InventoryItem) =>
+        item.batch ? (
+            <ShowBatchQr
+                batch={item.batch}
+                title="Scan to Verify"
+                description="Show this to your customer — a quick phone scan opens the batch's full journey. Scanning is read-only and doesn't affect your stock."
+            />
+        ) : null;
 
     return (
         <>
@@ -121,7 +97,6 @@ export default function RetailInventory({
                             item.moved_at
                                 ? `Received ${formatDateTime(item.moved_at)}`
                                 : 'Received',
-                        itemAction: showQrAction,
                     },
                     {
                         key: 'on_shelf',
@@ -160,44 +135,6 @@ export default function RetailInventory({
                     },
                 ]}
             />
-
-            {/* Show QR — for customers to scan & verify (read-only). */}
-            <Dialog
-                open={qrItem !== null}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setQrItem(null);
-                    }
-                }}
-            >
-                <DialogContent className="!max-w-sm">
-                    <DialogHeader>
-                        <DialogTitle>Scan to Verify</DialogTitle>
-                        <DialogDescription>
-                            Show this to your customer — a quick phone scan
-                            opens the batch's full journey. Scanning is
-                            read-only and doesn't affect your stock.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="flex flex-col items-center gap-4 pt-1">
-                        {qrItem?.batch?.trace_url ? (
-                            <QrCode value={qrItem.batch.trace_url} size={220} />
-                        ) : null}
-                        {qrItem?.batch && (
-                            <div className="text-center">
-                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                    {qrItem.batch.reference_code}
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
-                                    {qrItem.batch.egg_grade} ·{' '}
-                                    {qrItem.batch.quantity_trays} trays ·{' '}
-                                    {formatDate(qrItem.batch.laying_date)}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
         </>
     );
 }

@@ -3,7 +3,7 @@ import { Package, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
-import { Button } from '@/components/ui/button';
+import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
 import type { EggBatch } from '@/types';
@@ -135,6 +135,11 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                                         <span className="hidden text-xs font-medium text-zinc-900/50 sm:inline dark:text-zinc-100/50">
                                                             Awaiting retailer
                                                         </span>
+                                                        <ShowBatchQr
+                                                            batch={batch}
+                                                            title="Scan to Receive"
+                                                            description="Show this to the retailer — they scan it with their itLogs scanner to receive the delivery. The batch only leaves your stock when they approve."
+                                                        />
                                                     </div>
                                                 </li>
                                             ))
@@ -229,6 +234,11 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                                     </div>
                                                 </div>
                                             </div>
+                                            <ShowBatchQr
+                                                batch={batch}
+                                                title="Scan to Receive"
+                                                description="Show this to the retailer — they scan it with their itLogs scanner to receive the delivery. The batch only leaves your stock when they approve."
+                                            />
                                         </div>
                                     ))
                                 )}

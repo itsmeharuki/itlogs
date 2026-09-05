@@ -1,0 +1,69 @@
+import { QrCode as QrCodeIcon } from 'lucide-react';
+import { useState } from 'react';
+import { QrCode } from '@/components/verification/qr-code';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { formatDate } from '@/lib/utils';
+import type { EggBatch } from '@/types';
+
+type Props = {
+    batch: EggBatch;
+    /** Short dialog heading, e.g. "Scan to Verify". */
+    title: string;
+    /** Explains who should scan and what happens (read-only note). */
+    description: string;
+};
+
+/**
+ * Inventory row action that shows a batch's trace QR on screen so the next
+ * actor in the chain can scan it — a customer verifying from the shelf, or a
+ * retailer receiving from a distributor. The QR always points at the public
+ * read-only trace URL, so scanning alone never deducts stock or writes a
+ * custody history entry; custody only changes when the receiving actor
+ * approves the transfer through their own scanner flow.
+ */
+export function ShowBatchQr({ batch, title, description }: Props) {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setOpen(true)}
+                className="shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
+            >
+                <QrCodeIcon className="size-3.5" />
+                Show QR
+            </Button>
+
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="!max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>{title}</DialogTitle>
+                        <DialogDescription>{description}</DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col items-center gap-4 pt-1">
+                        <QrCode value={batch.trace_url} size={220} />
+                        <div className="text-center">
+                            <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                {batch.reference_code}
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
+                                {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
+                                {formatDate(batch.laying_date)}
+                            </p>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}

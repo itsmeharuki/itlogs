@@ -7,6 +7,7 @@ import {
     InventoryView,
     type InventoryItem,
 } from '@/components/batch/inventory-view';
+import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { formatDateTime } from '@/lib/utils';
 
 type Props = {
@@ -37,6 +38,17 @@ export default function LogisticsInventory({
             .filter(Boolean)
             .join(' · ');
     };
+
+    // Lets a retailer scan this batch to receive it into their stock — the
+    // batch moves out of your stock only when they approve the transfer.
+    const showQrAction = (item: InventoryItem) =>
+        item.batch ? (
+            <ShowBatchQr
+                batch={item.batch}
+                title="Scan to Receive"
+                description="Show this to the retailer — they scan it with their itLogs scanner to receive the delivery. The batch only leaves your stock when they approve."
+            />
+        ) : null;
 
     return (
         <InventoryView
@@ -79,12 +91,11 @@ export default function LogisticsInventory({
                     emptyTitle: 'Nothing received yet',
                     emptyDescription:
                         "Scan a farm's QR label to take custody of a batch — it lands here automatically.",
-                    subtitle,
-                    dateLabel: (item) =>
-                        item.moved_at
-                            ? `Received ${formatDateTime(item.moved_at)}`
-                            : 'Received',
-                },
+                    subtitle,                        dateLabel: (item) =>
+                            item.moved_at
+                                ? `Received ${formatDateTime(item.moved_at)}`
+                                : 'Received',
+                    },
                 {
                     key: 'on_hand',
                     label: 'On Hand',
@@ -98,6 +109,7 @@ export default function LogisticsInventory({
                         item.moved_at
                             ? `In custody since ${formatDateTime(item.moved_at)}`
                             : 'In your custody',
+                    itemAction: showQrAction,
                 },
                 {
                     key: 'out',

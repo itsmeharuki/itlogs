@@ -172,28 +172,30 @@ export function InventoryView({
                                     key={batch?.id ?? `${active.key}-${item.moved_at}`}
                                     className="rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50"
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
-                                            <Package className="size-5 text-orange-500" />
-                                        </span>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                                    {batch?.reference_code ??
-                                                        'Unknown batch'}
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
+                                                <Package className="size-5 text-orange-500" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                                        {batch?.reference_code ??
+                                                            'Unknown batch'}
+                                                    </p>
+                                                    {batch && (
+                                                        <BatchStatusBadge
+                                                            status={batch.status}
+                                                        />
+                                                    )}
+                                                </div>
+                                                <p className="mt-0.5 truncate text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                                    {active.subtitle(item)}
                                                 </p>
-                                                {batch && (
-                                                    <BatchStatusBadge
-                                                        status={batch.status}
-                                                    />
-                                                )}
+                                                <p className="mt-0.5 text-[11px] font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                                    {active.dateLabel(item)}
+                                                </p>
                                             </div>
-                                            <p className="mt-0.5 truncate text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                                {active.subtitle(item)}
-                                            </p>
-                                            <p className="mt-0.5 text-[11px] font-medium text-zinc-900/40 dark:text-zinc-100/40">
-                                                {active.dateLabel(item)}
-                                            </p>
                                         </div>
                                         {active.itemAction?.(item)}
                                     </div>
