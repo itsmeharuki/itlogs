@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -390,6 +391,13 @@ export default function CreateBatch({ createdBatch }: Props) {
                                     Print this label and attach it to the tray.
                                     Scanners update the batch as it moves.
                                 </p>
+                            </div>
+                            <div className="w-full">
+                                <QrDownload
+                                    value={createdBatch.trace_url}
+                                    fileName={`itlogs-${createdBatch.reference_code}.png`}
+                                    withLogo
+                                />
                             </div>
                             <div className="flex w-full flex-col gap-2 sm:flex-row">
                                 <Button

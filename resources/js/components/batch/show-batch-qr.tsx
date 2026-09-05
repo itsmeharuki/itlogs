@@ -1,6 +1,7 @@
 import { QrCode as QrCodeIcon } from 'lucide-react';
 import { useState } from 'react';
 import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -60,6 +61,13 @@ export function ShowBatchQr({ batch, title, description }: Props) {
                                 {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
                                 {formatDate(batch.laying_date)}
                             </p>
+                        </div>
+                        <div className="w-full border-t border-zinc-100 pt-4 dark:border-white/10">
+                            <QrDownload
+                                value={batch.trace_url}
+                                fileName={`itlogs-${batch.reference_code}.png`}
+                                withLogo
+                            />
                         </div>
                     </div>
                 </DialogContent>

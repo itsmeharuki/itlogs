@@ -1,6 +1,5 @@
 import { Head, router } from '@inertiajs/react';
 import {
-    ArrowLeft,
     CheckCircle2,
     Copy,
     Printer,
@@ -11,6 +10,7 @@ import { useState } from 'react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import { index as batchesIndex } from '@/routes/farm/batches';
 import type { EggBatch } from '@/types';
@@ -157,6 +157,17 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                         <p className="text-center text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
                             Scan this QR to see the batch history
                         </p>
+
+                        <div className="w-full border-t border-dashed border-zinc-200 pt-4 dark:border-white/10">
+                            <p className="mb-2 text-center font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                Download Label
+                            </p>
+                            <QrDownload
+                                value={batch.trace_url}
+                                fileName={`itlogs-${batch.reference_code}.png`}
+                                withLogo
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
