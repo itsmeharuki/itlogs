@@ -52,6 +52,11 @@ class ChatAssistantService
         $role = $user->role ?? '';
         $lower = strtolower(trim($message));
 
+        // ── HELP — always available, no LLM needed ──
+        if (preg_match('/^(help|commands|command\s*list|menu|options|\?|ano\s*ang\s*pwede|paano)$/i', $lower)) {
+            return ['reply' => $this->helpText($role), 'type' => 'info'];
+        }
+
         // ── FARM commands ──
         if ($role === User::ROLE_FARM) {
             if (preg_match('/^(my\s*batches|show\s*batches|list\s*batches|batches|batch\s*list|my\s*harvest|harvest|my\s*eggs)$/i', $lower)) {
@@ -352,6 +357,43 @@ PROMPT;
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Role-aware command list shown by the "help" shortcut.
+     */
+    private function helpText(string $role): string
+    {
+        $commands = match ($role) {
+            User::ROLE_FARM => [
+                'my batches / harvest' => 'List your recorded batches',
+                'expiry / freshness' => 'Batches near expiry or already expired',
+                'stats / summary' => 'Farm statistics overview',
+                'grades' => 'Egg grade breakdown',
+            ],
+            User::ROLE_LOGISTICS => [
+                'my custody / in transit' => 'Batches currently in your custody',
+                'available / pickup' => 'Batches waiting at farms',
+                'stats' => 'Distributor statistics',
+            ],
+            User::ROLE_RETAIL => [
+                'my inventory / shelf' => 'Your current shelf stock',
+                'incoming / deliveries' => 'Batches on the way to you',
+                'expiry / old / stale' => 'Shelf items near expiry',
+                'stats' => 'Retail statistics',
+                'grades' => 'Shelf grade breakdown',
+            ],
+            default => [
+                'hello / kamusta' => 'Talk to the assistant',
+                'help' => 'Show this command list',
+            ],
+        };
+
+        $list = collect($commands)
+            ->map(fn ($desc, $cmd) => "• **{$cmd}** — {$desc}")
+            ->implode("\n");
+
+        return "🛠️ **ItLogs Assistant Commands**\n\n{$list}\n\nYou can also just chat normally — pwede kang magtanong kahit ano!";
     }
 
     private function farmBatches(User $user): array

@@ -12,12 +12,17 @@ class OpenRouterService
 
     /**
      * Free models — ordered fastest→slowest, most reliable first.
+     *
+     * These are verified against the live OpenRouter /models endpoint; a
+     * stale slug returns 404 ("No endpoints found"), which used to silently
+     * kill the streaming path. Keep the list in sync with the models that
+     * actually exist: `php artisan tinker` + GET /api/v1/models#:free.
      */
     protected array $freeModels = [
-        'nvidia/nemotron-nano-9b-v2:free',
-        'google/gemma-4-26b-a4b-it:free',
-        'google/gemma-4-31b-it:free',
+        'nvidia/nemotron-3.5-lightning:free',
         'nvidia/nemotron-3-super-120b-a12b:free',
+        'google/gemma-4-26b-a4b-it:free',
+        'minimax/minimax-m3:free',
     ];
 
     public function __construct()
@@ -159,8 +164,11 @@ class OpenRouterService
         $httpCode = \curl_getinfo($ch, \CURLINFO_HTTP_CODE);
         \curl_close($ch);
 
-        // If rate limited, try next model
-        if ($httpCode === 429 || $httpCode >= 500) {
+        // Model unusable (404 = no longer exists, 429 = rate limited,
+        // 5xx = provider error) — try the next model. 4xx errors like
+        // 401/403 are request-level and repeat for every model, so they
+        // are intentionally not retried.
+        if ($httpCode === 404 || $httpCode === 429 || $httpCode >= 500) {
             $currentIndex = array_search($currentModel, $this->freeModels);
             $nextIndex = $currentIndex !== false ? $currentIndex + 1 : -1;
 
