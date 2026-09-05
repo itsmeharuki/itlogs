@@ -40,10 +40,22 @@ class EggBatchResource extends JsonResource
                 'temperature_celsius' => $log->temperature_celsius,
                 'humidity_percentage' => $log->humidity_percentage,
                 'breakage_count' => $log->breakage_count,
+                'quantity_trays' => $log->quantity_trays,
                 'vehicle_plate_no' => $log->vehicle_plate_no,
                 'rejection_reason' => $log->rejection_reason,
                 'created_at' => $log->created_at->toIso8601String(),
             ])
+            : [];
+
+        // Holdings are only serialized when eager-loaded (avoids N+1 for pages
+        // that only need the lot metadata).
+        $holdings = $batch->relationLoaded('holdings')
+            ? $batch->holdings->map(fn ($holding) => [
+                'user_id' => $holding->user_id,
+                'name' => $holding->user?->name,
+                'role' => $holding->user?->role,
+                'quantity_trays' => (int) $holding->quantity_trays,
+            ])->values()->all()
             : [];
 
         return [
@@ -82,6 +94,7 @@ class EggBatchResource extends JsonResource
             'trace_url' => app(QrCodeGeneratorService::class)->traceUrl($batch),
             'days_remaining' => $batch->days_remaining,
             'created_at' => $batch->created_at->toIso8601String(),
+            'holdings' => $holdings,
         ];
     }
 }

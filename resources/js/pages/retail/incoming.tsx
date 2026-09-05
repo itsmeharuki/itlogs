@@ -1,10 +1,5 @@
 import { Head } from '@inertiajs/react';
-import {
-    Package,
-    PackageCheck,
-    QrCode,
-    Search,
-} from 'lucide-react';
+import { Package, PackageCheck, QrCode, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
@@ -15,8 +10,15 @@ import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
 import type { EggBatch, PaginationMeta } from '@/types';
 
+type DeliveryItem = {
+    batch: EggBatch | null;
+    moved_at: string | null;
+    counterparty: string | null;
+    quantity_trays: number;
+};
+
 type Props = {
-    incoming: EggBatch[];
+    incoming: DeliveryItem[];
     pagination: PaginationMeta;
 };
 
@@ -24,17 +26,18 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
     const [search, setSearch] = useState('');
     const [verifyOpen, setVerifyOpen] = useState(false);
 
-    const filtered = incoming.filter((batch) => {
+    const filtered = incoming.filter((item) => {
         if (!search.trim()) {
             return true;
         }
 
         const q = search.toLowerCase();
+        const batch = item.batch;
 
         return (
-            batch.reference_code.toLowerCase().includes(q) ||
-            batch.current_owner?.name?.toLowerCase().includes(q) ||
-            batch.egg_grade?.toLowerCase().includes(q)
+            batch?.reference_code.toLowerCase().includes(q) ||
+            batch?.egg_grade?.toLowerCase().includes(q) ||
+            item.counterparty?.toLowerCase().includes(q)
         );
     });
 
@@ -51,7 +54,9 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                 Incoming
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Receiving is automatic — scan the QR label to move a batch straight to your shelf.
+                                Deliveries you've received. A delivery only shows
+                                here after you scan its QR label — scan a new one
+                                to bring in another batch.
                             </p>
                         </div>
                         <Button
@@ -75,9 +80,13 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                     className="size-20 shrink-0 drop-shadow-md"
                                 />
                                 <div className="min-w-0 flex-1 pt-1">
-                                    <p className="font-cartoon text-xl font-extrabold tracking-wide">Receive & Sell</p>
+                                    <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                        Incoming
+                                    </p>
                                     <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                        {incoming.length} incoming batch{incoming.length !== 1 ? 'es' : ''} awaiting scan
+                                        {pagination.total} delivery
+                                        {pagination.total !== 1 ? 'ies' : ''} received
+                                        {pagination.total === 0 ? ' — scan a QR to receive' : ''}
                                     </p>
                                 </div>
                             </div>
@@ -85,12 +94,12 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                     </div>
                 </div>
 
-                {/* ── Incoming list ── */}
+                {/* ── Deliveries list ── */}
                 <section>
                     <div className="mb-5 flex items-center gap-2">
                         <PackageCheck className="size-5 stroke-[2.5] text-orange-500" />
                         <h2 className="font-cartoon text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-                            Available to receive
+                            Received deliveries
                         </h2>
                         <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-bold text-zinc-900">
                             {pagination.total}
@@ -99,8 +108,8 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
 
                     {incoming.length === 0 ? (
                         <EmptyState
-                            title="No batches to receive"
-                            description="Scan a distributor's or farm's QR code and the batch lands on your shelf instantly — no manual receive needed."
+                            title="No deliveries received yet"
+                            description="Scan a supplier's QR code and the batch lands on your shelf instantly — no manual receive needed."
                             action={
                                 <Button
                                     onClick={() => setVerifyOpen(true)}
@@ -122,7 +131,7 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                         onChange={(e) =>
                                             setSearch(e.target.value)
                                         }
-                                        placeholder="Search reference, distributor..."
+                                        placeholder="Search reference, supplier..."
                                         className="rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                     />
                                 </div>
@@ -137,47 +146,47 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                             </p>
                                         </li>
                                     ) : (
-                                        filtered.map((batch) => (
-                                            <li
-                                                key={batch.id}
-                                                className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
-                                            >
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                                                            <Package className="size-3.5 text-zinc-900" />
-                                                        </span>
-                                                        <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                            {
-                                                                batch.reference_code
-                                                            }
+                                        filtered.map((item) => {
+                                            const batch = item.batch;
+
+                                            if (!batch) {
+                                                return null;
+                                            }
+
+                                            return (
+                                                <li
+                                                    key={`${batch.id}-${item.moved_at ?? batch.id}`}
+                                                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
+                                                >
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                                                                <Package className="size-3.5 text-zinc-900" />
+                                                            </span>
+                                                            <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                                {batch.reference_code}
+                                                            </p>
+                                                            <BatchStatusBadge status={batch.status} />
+                                                        </div>
+                                                        <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
+                                                            {item.counterparty
+                                                                ? `From ${item.counterparty}`
+                                                                : 'From the farm'}{' '}
+                                                            · {batch.egg_grade} ·{' '}
+                                                            {item.quantity_trays} trays · Expires{' '}
+                                                            {formatDate(batch.expiry_date)}
                                                         </p>
-                                                        <BatchStatusBadge
-                                                            status={
-                                                                batch.status
-                                                            }
-                                                        />
+                                                        <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-900/40 dark:text-zinc-100/40">
+                                                            <Truck className="size-3" />
+                                                            Received{' '}
+                                                            {item.moved_at
+                                                                ? formatDate(item.moved_at)
+                                                                : formatDate(batch.created_at)}
+                                                        </p>
                                                     </div>
-                                                    <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
-                                                        From{' '}
-                                                        {
-                                                            batch.current_owner
-                                                                ?.name
-                                                        }{' '}
-                                                        · {batch.egg_grade} ·{' '}
-                                                        {batch.quantity_trays}{' '}
-                                                        trays · Expires{' '}
-                                                        {formatDate(
-                                                            batch.expiry_date,
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-yellow-200 bg-yellow-50 px-3 py-2 text-[11px] font-semibold text-zinc-700 sm:text-xs dark:border-yellow-800 dark:bg-yellow-900/20 dark:text-zinc-200">
-                                                    <QrCode className="size-4 text-orange-500" />
-                                                    Scan to receive
-                                                </span>
-                                            </li>
-                                        ))
+                                                </li>
+                                            );
+                                        })
                                     )}
                                 </ul>
                             </div>

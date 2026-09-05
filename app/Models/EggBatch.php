@@ -253,6 +253,32 @@ class EggBatch extends Model
     }
 
     /**
+     * Current quantity positions — one row per (batch, holder).
+     *
+     * @return HasMany<BatchInventory, $this>
+     */
+    public function holdings(): HasMany
+    {
+        return $this->hasMany(BatchInventory::class, 'egg_batch_id');
+    }
+
+    /**
+     * The quantity of this lot the given user currently holds.
+     */
+    public function quantityHeldBy(int $userId): int
+    {
+        return (int) $this->holdings()->where('user_id', $userId)->value('quantity_trays');
+    }
+
+    /**
+     * Total trays currently held across all holders (conservation check).
+     */
+    public function totalHeldQuantity(): int
+    {
+        return (int) $this->holdings()->sum('quantity_trays');
+    }
+
+    /**
      * @return HasMany<BatchShare, $this>
      */
     public function shares(): HasMany

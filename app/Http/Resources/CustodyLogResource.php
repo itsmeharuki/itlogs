@@ -39,6 +39,7 @@ class CustodyLogResource extends JsonResource
                 ? (float) $log->humidity_percentage
                 : null,
             'breakage_count' => $log->breakage_count,
+            'quantity_trays' => $log->quantity_trays,
             'vehicle_plate_no' => $log->vehicle_plate_no,
             'rejection_reason' => $log->rejection_reason,
             'besu_tx_hash' => $log->besu_tx_hash,

@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Batch\TransferCustodyAction;
+use App\Exceptions\BatchTransferException;
 use App\Http\Requests\TransferCustodyRequest;
 use App\Http\Resources\EggBatchResource;
-use App\Models\CustodyLog;
+use App\Models\BatchInventory;
 use App\Models\EggBatch;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
@@ -21,21 +22,28 @@ class LogisticsController extends Controller
     ) {}
 
     /**
-     * Distributor dashboard: batches currently in custody.
+     * Distributor dashboard: trays currently in this distributor's custody.
+     *
+     * Derived from holdings (not batch status), so partial deliveries keep
+     * the remaining trays visible until they are fully handed off.
      */
     public function index(Request $request): Response
     {
         $user = $request->user();
 
-        $myCustody = EggBatch::query()
-            ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_IN_CUSTODY)
-            ->latest('created_at')
-            ->get();
+        $myCustody = BatchInventory::query()
+            ->where('user_id', $user->id)
+            ->where('quantity_trays', '>', 0)
+            ->whereHas('batch', fn ($q) => $q->whereNotIn('status', [EggBatch::STATUS_REJECTED, EggBatch::STATUS_RECALLED]))
+            ->with(['batch.farm:id,name', 'batch.currentOwner:id,name'])
+            ->latest('updated_at')
+            ->get()
+            ->map(fn (BatchInventory $holding): array => (new EggBatchResource($holding->batch))->resolve())
+            ->values()
+            ->all();
 
         return Inertia::render('logistics/index', [
-            'myCustody' => $myCustody->map(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->values()->all(),
+            'myCustody' => $myCustody,
         ]);
     }
 
@@ -51,29 +59,7 @@ class LogisticsController extends Controller
 
         $inItems = $this->inventory->incomingItems($user);
         $outItems = $this->inventory->outgoingItems($user);
-
-        $onHandItems = EggBatch::query()
-            ->with(['farm:id,name', 'currentOwner:id,name'])
-            ->where('current_owner_id', $user->id)
-            ->where('status', EggBatch::STATUS_IN_CUSTODY)
-            ->latest('created_at')
-            ->get()
-            ->map(function (EggBatch $batch) use ($user): array {
-                $log = CustodyLog::query()
-                    ->where('egg_batch_id', $batch->id)
-                    ->where('to_user_id', $user->id)
-                    ->where('action', CustodyLog::ACTION_ACCEPTED)
-                    ->latest('created_at')
-                    ->first();
-
-                return [
-                    'batch' => (new EggBatchResource($batch))->resolve(),
-                    'moved_at' => $log?->created_at?->toIso8601String(),
-                    'counterparty' => $log?->fromUser?->name ?? $batch->farm?->name,
-                ];
-            })
-            ->values()
-            ->all();
+        $onHandItems = $this->inventory->distributorOnHand($user);
 
         return Inertia::render('logistics/inventory', [
             'inventory' => [
@@ -92,13 +78,22 @@ class LogisticsController extends Controller
      */
     public function pickup(EggBatch $batch, Request $request): RedirectResponse
     {
-        if ($batch->status !== EggBatch::STATUS_CREATED) {
+        if ($this->isTerminal($batch)) {
             Inertia::flash('toast', ['type' => 'warning', 'message' => "Batch {$batch->reference_code} is not available for pickup."]);
 
             return back();
         }
 
-        $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, []);
+        $quantity = $request->integer('quantity_trays') ?: null;
+        $sourceUserId = $request->filled('source_user_id') ? (int) $request->input('source_user_id') : null;
+
+        try {
+            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, [], $quantity, $sourceUserId);
+        } catch (BatchTransferException $exception) {
+            Inertia::flash('toast', ['type' => 'warning', 'message' => $exception->getMessage()]);
+
+            return back();
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} is now in your custody."]);
 
@@ -106,11 +101,15 @@ class LogisticsController extends Controller
     }
 
     /**
-     * Driver accepts or rejects custody of a batch.
+     * Driver accepts or rejects custody of a batch (with transport metrics).
      */
     public function transfer(EggBatch $batch, TransferCustodyRequest $request): RedirectResponse
     {
-        $this->assertActionable($batch, $request);
+        if ($this->isTerminal($batch)) {
+            Inertia::flash('toast', ['type' => 'warning', 'message' => 'This batch can no longer be transferred.']);
+
+            return back();
+        }
 
         $data = $request->validated();
 
@@ -118,24 +117,31 @@ class LogisticsController extends Controller
             $this->transfer->reject($batch, $request->user(), $data['rejection_reason'], $data);
 
             Inertia::flash('toast', ['type' => 'warning', 'message' => 'Batch rejected and rejection recorded on the ledger.']);
-        } else {
-            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, $data);
 
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'Custody accepted. Batch is now IN TRANSIT.']);
+            return back();
         }
+
+        $quantity = $request->integer('quantity_trays') ?: null;
+        $sourceUserId = $request->filled('source_user_id') ? (int) $request->input('source_user_id') : null;
+
+        try {
+            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, $data, $quantity, $sourceUserId);
+        } catch (BatchTransferException $exception) {
+            Inertia::flash('toast', ['type' => 'warning', 'message' => $exception->getMessage()]);
+
+            return back();
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Custody accepted. Batch is now IN TRANSIT.']);
 
         return back();
     }
 
-    private function assertActionable(EggBatch $batch, Request $request): void
+    /**
+     * Rejected and recalled lots are terminal — no further custody movement.
+     */
+    private function isTerminal(EggBatch $batch): bool
     {
-        abort_if($batch->status === EggBatch::STATUS_RECALLED, 422, 'This batch is under an active RECALL and cannot be transferred.');
-        abort_if($batch->status === EggBatch::STATUS_REJECTED, 422, 'This batch was already rejected.');
-
-        $isPickup = $batch->status === EggBatch::STATUS_CREATED;
-        $isOwnInCustody = $batch->status === EggBatch::STATUS_IN_CUSTODY
-            && $batch->current_owner_id === $request->user()->id;
-
-        abort_unless($isPickup || $isOwnInCustody, 403, 'This batch is not available for pickup.');
+        return in_array($batch->status, [EggBatch::STATUS_REJECTED, EggBatch::STATUS_RECALLED], true);
     }
 }

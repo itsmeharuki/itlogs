@@ -3,6 +3,7 @@
 namespace App\Actions\Batch;
 
 use App\Contracts\BesuBlockchainInterface;
+use App\Models\BatchInventory;
 use App\Models\CustodyLog;
 use App\Models\EggBatch;
 use App\Models\User;
@@ -49,6 +50,13 @@ final class CreateEggBatchAction
                 'status' => EggBatch::STATUS_CREATED,
             ]);
 
+            // The farm holds the full quantity at origin.
+            BatchInventory::create([
+                'egg_batch_id' => $batch->id,
+                'user_id' => $farmer->id,
+                'quantity_trays' => $quantityTrays,
+            ]);
+
             // Dynamic hash of live fields -> anchored to the mock Besu ledger.
             $stateHash = $this->hashService->computeBatchHash($batch);
             $txHash = $this->besu->recordBatchCreation($batch->id, $stateHash, [
@@ -66,13 +74,14 @@ final class CreateEggBatchAction
                 'from_user_id' => null,
                 'to_user_id' => $farmer->id,
                 'action' => CustodyLog::ACTION_MINTED,
+                'quantity_trays' => $quantityTrays,
                 'breakage_count' => 0,
                 'besu_tx_hash' => $txHash,
                 'ip_address' => request()->ip(),
                 'user_agent' => substr((string) request()->userAgent(), 0, 500) ?: null,
             ]);
 
-            return $batch->fresh(['farm', 'currentOwner', 'custodyLogs']);
+            return $batch->fresh(['farm', 'currentOwner', 'holdings.user:id,name,role', 'custodyLogs']);
         });
     }
 }

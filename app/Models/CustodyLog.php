@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $humidity_percentage
  * @property int $breakage_count
  * @property string|null $vehicle_plate_no
+ * @property int $quantity_trays
  * @property string|null $rejection_reason
  * @property string|null $besu_tx_hash
  * @property string|null $ip_address
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
     'from_user_id',
     'to_user_id',
     'action',
+    'quantity_trays',
     'temperature_celsius',
     'humidity_percentage',
     'breakage_count',
@@ -76,6 +78,7 @@ class CustodyLog extends Model
         return [
             'created_at' => 'datetime',
             'breakage_count' => 'integer',
+            'quantity_trays' => 'integer',
             'temperature_celsius' => 'decimal:2',
             'humidity_percentage' => 'decimal:2',
         ];
