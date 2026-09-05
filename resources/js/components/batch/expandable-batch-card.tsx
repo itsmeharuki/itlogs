@@ -70,45 +70,13 @@ export function ExpandableDeliveryCard({ item, onShowQr }: Props) {
                     </div>
                 </div>
 
-                {/* Right: Show QR button + chevron */}
-                <div className="shrink-0 flex items-center gap-2">
-                    {onShowQr && batch && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onShowQr(batch);
-                            }}
-                            className="shrink-0 rounded-xl border-orange-200 px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
-                        >
-                            <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <rect x="3" y="3" width="7" height="7" rx="1" />
-                                <rect x="14" y="3" width="7" height="7" rx="1" />
-                                <rect x="3" y="14" width="7" height="7" rx="1" />
-                                <path d="M14 14h3v3" />
-                            </svg>
-                            Show QR
-                        </Button>
-                    )}
-                    <ChevronDown
+                {/* Right: chevron only */}
+                <ChevronDown
                     className={`size-5 shrink-0 stroke-[2.5] text-zinc-900/50 transition-transform duration-200 ${
                         expanded ? 'rotate-180' : ''
                     } dark:text-zinc-100/50`}
                     aria-hidden="true"
                 />
-                </div>
             </button>
 
             {/* ── Expanded section (arrow-down reveals) ── */}
@@ -146,6 +114,38 @@ export function ExpandableDeliveryCard({ item, onShowQr }: Props) {
                             <DetailLabel label="Hen age" value={`${batch.hen_age_weeks} weeks`} />
                             <DetailLabel label="Health cert" value={batch.health_cert_no} />
                             <DetailLabel label="Status" value={batch.status} />
+                        </div>
+
+                        {/* Show QR action */}
+                        <div className="flex justify-end">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onShowQr?.(batch);
+                                }}
+                                className="shrink-0 rounded-xl border-orange-200 px-3 py-1.5 text-xs font-semibold text-orange-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 dark:border-orange-500/30 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:hover:text-orange-300"
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                                    <path d="M14 14h3v3" />
+                                </svg>
+                                Show QR
+                            </Button>
                         </div>
 
                         {/* Custody log / history */}
