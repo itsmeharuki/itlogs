@@ -44,11 +44,20 @@ export type EggBatch = {
     coop_number: string;
     hen_age_weeks: number;
     health_cert_no: string;
+    farm_id: string;
     status: BatchStatus;
     besu_tx_hash: string | null;
     trace_url: string;
     days_remaining: number | null;
     created_at: string;
+};
+
+export type DeliveryItem = {
+    batch: EggBatch | null;
+    batch_id: string;
+    moved_at: string | null;
+    counterparty: string | null;
+    quantity_trays: number;
 };
 
 export type CustodyLog = {
@@ -61,6 +70,7 @@ export type CustodyLog = {
     breakage_count: number;
     vehicle_plate_no: string | null;
     rejection_reason: string | null;
+    quantity_trays: number;
     besu_tx_hash: string | null;
     created_at: string;
 };

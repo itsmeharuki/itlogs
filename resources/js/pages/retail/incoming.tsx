@@ -1,18 +1,18 @@
 import { Head } from '@inertiajs/react';
-import { Package, PackageCheck, QrCode, Search, Truck } from 'lucide-react';
+import { PackageCheck, QrCode, Search } from 'lucide-react';
 import { useState } from 'react';
-import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
+import { ExpandableDeliveryCard } from '@/components/batch/expandable-batch-card';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { VerifyModal } from '@/components/verification/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/lib/utils';
 import type { EggBatch, PaginationMeta } from '@/types';
 
 type DeliveryItem = {
     batch: EggBatch | null;
+    batch_id: string;
     moved_at: string | null;
     counterparty: string | null;
     quantity_trays: number;
@@ -136,67 +136,21 @@ export default function RetailIncoming({ incoming, pagination }: Props) {
                                         className="rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
                                     />
                                 </div>
-                            </div>
-
-                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
-                                <ul className="divide-y divide-zinc-100 dark:divide-white/5">
-                                    {filtered.length === 0 ? (
-                                        <li className="px-5 py-10 text-center">
-                                            <p className="text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                                No deliveries match "{search}"
-                                            </p>
-                                        </li>
-                                    ) : (
-                                        filtered.map((item) => {
-                                            const batch = item.batch;
-
-                                            if (!batch) {
-                                                return null;
-                                            }
-
-                                            return (
-                                                <li
-                                                    key={`${batch.id}-${item.moved_at ?? batch.id}`}
-                                                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 transition-colors hover:bg-yellow-100/60 dark:hover:bg-yellow-400/10"
-                                                >
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
-                                                                <Package className="size-3.5 text-zinc-900" />
-                                                            </span>
-                                                            <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                                {batch.reference_code}
-                                                            </p>
-                                                            <BatchStatusBadge status={batch.status} />
-                                                        </div>
-                                                        <p className="mt-1.5 truncate text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
-                                                            {item.counterparty
-                                                                ? `From ${item.counterparty}`
-                                                                : 'From the farm'}{' '}
-                                                            · {batch.egg_grade} ·{' '}
-                                                            {item.quantity_trays} trays · Expires{' '}
-                                                            {formatDate(batch.expiry_date)}
-                                                        </p>
-                                                        <p className="mt-1 flex items-center gap-1 text-[11px] text-zinc-900/40 dark:text-zinc-100/40">
-                                                            <Truck className="size-3" />
-                                                            Received{' '}
-                                                            {item.moved_at
-                                                                ? formatDate(item.moved_at)
-                                                                : formatDate(batch.created_at)}
-                                                        </p>
-                                                    </div>
-                                                    <div className="shrink-0">
-                                                        <ShowBatchQr
-                                                            batch={batch}
-                                                            title="Show QR to customer"
-                                                            description="Display this QR on your screen or download it as a PNG. When a customer scans it, they see the batch's farm-to-shelf history — scanning doesn't change your stock."
-                                                        />
-                                                    </div>
-                                                </li>
-                                            );
-                                        })
-                                    )}
-                                </ul>
+                            </div>                                <div className="flex flex-col gap-3">
+                                {filtered.length === 0 ? (
+                                    <li className="flex items-center justify-center py-10">
+                                        <p className="text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                                            No deliveries match "{search}"
+                                        </p>
+                                    </li>
+                                ) : (
+                                    filtered.map((item) => (
+                                        <ExpandableDeliveryCard
+                                            key={`${item.batch_id}-${item.moved_at ?? item.batch_id}`}
+                                            item={item}
+                                        />
+                                    ))
+                                )}
                             </div>
                             <Pagination meta={pagination} />
                         </>

@@ -66,12 +66,18 @@ export function ShowBatchQr({ batch, title, description }: Props) {
                                 {formatDate(batch.laying_date)}
                             </p>
                         </div>
-                        <div className="w-full border-t border-zinc-100 pt-4 dark:border-white/10">
-                            <QrDownload
-                                value={batch.trace_url}
-                                fileName={`itlogs-${batch.reference_code}.png`}
-                                withLogo
-                            />
+                        <div className="w-full border-t border-zinc-100 pt-5 dark:border-white/10">
+                            <div className="flex flex-col gap-2.5">
+                                <p className="text-center text-xs font-semibold uppercase tracking-wider text-zinc-900/50 dark:text-zinc-100/50">
+                                    Download QR Label
+                                </p>
+                                <QrDownload
+                                    value={batch.trace_url}
+                                    fileName={`itlogs-${batch.reference_code}.png`}
+                                    withLogo
+                                    className="w-full"
+                                />
+                            </div>
                         </div>
                     </div>
                 </DialogContent>

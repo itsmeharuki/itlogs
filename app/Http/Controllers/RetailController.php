@@ -45,6 +45,7 @@ class RetailController extends Controller
 
             return [
                 'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
+                'batch_id' => $batch?->id ?? '',
                 'moved_at' => $log->created_at?->toIso8601String(),
                 'counterparty' => $log->fromUser?->name ?? $batch?->farm?->name,
                 'quantity_trays' => (int) $log->quantity_trays,
