@@ -107,12 +107,11 @@ export function ShowBatchQr({
 
                         {/* ── Download section — button right-aligned ── */}
                         <div className="flex flex-col gap-2.5 border-t border-zinc-100 pt-4 dark:border-white/10">
-                            <div className="flex flex-col gap-2.5 w-full items-start justify-end">
+                            <div className="flex flex-row items-center justify-end">
                                 <QrDownload
                                     value={batch.trace_url}
                                     fileName={`itlogs-${batch.reference_code}.png`}
                                     withLogo
-                                    className="w-full sm:w-auto"
                                 />
                             </div>
                         </div>

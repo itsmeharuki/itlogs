@@ -46,7 +46,7 @@ export function QrDownload({
                 variant="secondary"
                 size="lg"
                 onClick={download}
-                className="h-12 w-full min-w-0 rounded-xl px-4 font-sans text-sm font-semibold tracking-normal"
+                className="h-12 min-w-0 rounded-xl px-4 font-sans text-sm font-semibold tracking-normal"
             >
                 <Download className="size-4" />
                 Download PNG
