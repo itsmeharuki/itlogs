@@ -54,14 +54,14 @@ export function QrDownload({
     };
 
     return (
-        <div className={`flex flex-col gap-2 ${className ?? ''}`}>
-            <div className="flex w-full items-center gap-2">
+        <div className={`flex flex-col gap-2.5 ${className ?? ''}`}>
+            <div className="flex flex-col gap-2.5 w-full sm:flex-row sm:items-center">
                 <Select
                     value={String(size)}
                     onValueChange={(value) => setSize(Number(value))}
                 >
                     <SelectTrigger
-                        className="h-10 w-full min-w-0 flex-[2] rounded-xl border-zinc-200 font-sans text-xs font-semibold shadow-none dark:border-white/10 dark:text-zinc-100"
+                        className="h-10 w-full min-w-0 rounded-xl border-zinc-200 font-sans text-xs font-semibold shadow-none dark:border-white/10 dark:text-zinc-100 sm:w-auto"
                         aria-label="QR code size"
                     >
                         <SelectValue />
@@ -83,7 +83,7 @@ export function QrDownload({
                     variant="secondary"
                     size="lg"
                     onClick={download}
-                    className="h-10 min-h-0 flex-[3] rounded-xl px-3 font-sans text-xs font-semibold tracking-normal sm:text-sm"
+                    className="h-10 w-full min-w-0 rounded-xl px-3 font-sans text-xs font-semibold tracking-normal sm:text-sm sm:w-auto"
                 >
                     <Download className="size-4" />
                     Download PNG

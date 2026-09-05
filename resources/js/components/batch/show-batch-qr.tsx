@@ -46,14 +46,18 @@ export function ShowBatchQr({ batch, title, description }: Props) {
             </Button>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="!max-w-sm">
+                <DialogContent className="!max-w-sm sm:!max-w-md">
                     <DialogHeader>
-                        <DialogTitle>{title}</DialogTitle>
-                        <DialogDescription>{description}</DialogDescription>
+                        <DialogTitle className="text-center sm:text-left">{title}</DialogTitle>
+                        <DialogDescription className="text-center sm:text-left">
+                            {description}
+                        </DialogDescription>
                     </DialogHeader>
                     <div className="flex flex-col items-center gap-4 pt-1">
-                        <QrCode value={batch.trace_url} size={220} />
-                        <div className="text-center">
+                        <div className="flex w-full justify-center">
+                            <QrCode value={batch.trace_url} size={220} />
+                        </div>
+                        <div className="text-center w-full">
                             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                 {batch.reference_code}
                             </p>
