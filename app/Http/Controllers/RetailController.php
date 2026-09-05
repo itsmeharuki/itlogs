@@ -7,7 +7,6 @@ use App\Exceptions\BatchTransferException;
 use App\Http\Resources\EggBatchResource;
 use App\Models\CustodyLog;
 use App\Models\EggBatch;
-use App\Services\InventoryService;
 use App\Support\PaginationMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +17,6 @@ class RetailController extends Controller
 {
     public function __construct(
         private readonly TransferCustodyAction $transfer,
-        private readonly InventoryService $inventory,
     ) {}
 
     /**
@@ -58,32 +56,6 @@ class RetailController extends Controller
         ]);
     }
 
-    /**
-     * Retailer inventory: in / on shelf / out, tracked automatically by scans.
-     *
-     * IN grows when the retailer scans a distributor's (or farm's) label,
-     * ON SHELF is the current sellable stock, OUT is what expired and should
-     * be pulled from the shelf. Quantities come from the holdings table.
-     */
-    public function inventory(Request $request): Response
-    {
-        $user = $request->user();
-
-        $inItems = $this->inventory->incomingItems($user);
-        $onShelfItems = $this->inventory->retailerOnShelf($user);
-        $outItems = $this->inventory->retailerExpired($user);
-
-        return Inertia::render('retail/inventory', [
-            'inventory' => [
-                'in_count' => count($inItems),
-                'on_shelf' => count($onShelfItems),
-                'out_count' => count($outItems),
-            ],
-            'inItems' => $inItems,
-            'onShelfItems' => $onShelfItems,
-            'outItems' => $outItems,
-        ]);
-    }
 
     /**
      * Scan-to-receive: scan the QR code to receive the batch directly to shelf.

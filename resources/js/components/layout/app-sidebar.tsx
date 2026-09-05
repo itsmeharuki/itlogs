@@ -108,11 +108,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     icon: PackageCheck,
                 },
                 {
-                    title: 'Inventory',
-                    href: '/retail/inventory',
-                    icon: Boxes,
-                },
-                {
                     title: 'History',
                     href: '/retail/history',
                     icon: Truck,

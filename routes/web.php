@@ -106,7 +106,6 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
         Route::post('/batches/{batch}/receive', [RetailController::class, 'receive'])
             ->middleware('throttle:30,1')
             ->name('batches.receive');
-        Route::get('/inventory', [RetailController::class, 'inventory'])->name('inventory');
         Route::get('/history', [HistoryController::class, 'retailer'])->name('history');
     });
 

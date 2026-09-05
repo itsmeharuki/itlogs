@@ -49,7 +49,34 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+use App\Actions\Batch\CreateEggBatchAction;
+use App\Models\EggBatch;
+use App\Models\User;
+
+/**
+ * Create a test user with a complete profile for the given role.
+ */
+function itlogsUser(string $role): User
 {
-    // ..
+    return User::factory()->withCompleteProfile($role)->create();
+}
+
+/**
+ * Mint a test ItLogs batch for the given farm.
+ */
+function mintItlogsBatch(User $farm, array $overrides = []): EggBatch
+{
+    $payload = array_merge([
+        'laying_date' => now()->subDay()->toDateString(),
+        'laying_time_batch' => '07:00',
+        'quantity_trays' => 30,
+        'egg_grade' => 'LARGE',
+        'shell_quality' => 'GRADE_A',
+        'flock_id' => 'F-TEST',
+        'coop_number' => 'A-1',
+        'hen_age_weeks' => 30,
+        'health_cert_no' => 'VC-TEST-001',
+    ], $overrides);
+
+    return app(CreateEggBatchAction::class)->handle($payload, $farm);
 }
