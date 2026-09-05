@@ -6,7 +6,7 @@ import {
 import {
     InventoryView,
     type InventoryItem,
-} from '@/components/inventory-view';
+} from '@/components/batch/inventory-view';
 import { formatDate, formatDateTime } from '@/lib/utils';
 
 type Props = {

@@ -50,4 +50,21 @@ class UserFactory extends Factory
     {
         return $this;
     }
+
+    /**
+     * Give the user a fully completed profile (role + identity fields) so
+     * they pass the EnsureProfileIsComplete middleware.
+     */
+    public function withCompleteProfile(?string $role = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => $role ?? User::ROLE_FARM,
+            'region' => 'MIMAROPA',
+            'city' => 'Victoria',
+            'province' => 'Oriental Mindoro',
+            'barangay' => 'Alcate',
+            'mobile' => '09171234567',
+            'business_name' => 'Hillside Poultry Farm',
+        ]);
+    }
 }

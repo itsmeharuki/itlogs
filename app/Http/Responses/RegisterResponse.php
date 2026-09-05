@@ -3,7 +3,7 @@
 namespace App\Http\Responses;
 
 use App\Models\OtpCode;
-use App\Services\OtpService;
+use App\Services\Auth\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;

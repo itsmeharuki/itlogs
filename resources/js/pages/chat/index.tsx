@@ -16,17 +16,16 @@ type ChatMessage = {
 type ChatState = 'idle' | 'loading';
 
 const QUICK_ACTIONS: Record<string, string[]> = {
-    FARM: ['my batches', 'expiring soon', 'stats'],
-    LOGISTICS: ['my custody', 'available', 'stats'],
-    RETAIL: ['my inventory', 'incoming', 'expiring'],
-    AUDITOR: ['help'],
+    farm: ['my batches', 'expiring soon', 'stats'],
+    distributor: ['my custody', 'available', 'stats'],
+    retailer: ['my inventory', 'incoming', 'expiring'],
+    help: ['help'],
 };
 
 const ROLE_LABELS: Record<string, string> = {
-    FARM: 'Farm',
-    LOGISTICS: 'Distributor',
-    RETAIL: 'Retailer',
-    AUDITOR: 'Auditor',
+    farm: 'Farm',
+    distributor: 'Distributor',
+    retailer: 'Retailer',
 };
 
 export default function ChatPage() {
@@ -34,9 +33,9 @@ export default function ChatPage() {
     const auth = pageProps.auth as
         | { user?: { name?: string; role?: string } }
         | undefined;
-    const role: UserRole = (auth?.user?.role as UserRole) || 'AUDITOR';
+    const role = auth?.user?.role as UserRole | undefined;
     const [messages, setMessages] = useState<ChatMessage[]>(() => {
-        const roleLabel = ROLE_LABELS[role] || 'User';
+        const roleLabel = (role && ROLE_LABELS[role]) || 'User';
 
         return [
             {
@@ -275,7 +274,7 @@ export default function ChatPage() {
                 {!hasAsked && (
                     <div className="shrink-0 px-3 pb-1">
                         <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-1.5">
-                            {(QUICK_ACTIONS[role] || QUICK_ACTIONS['AUDITOR']).map(
+                            {((role && QUICK_ACTIONS[role]) || QUICK_ACTIONS.help).map(
                                 (action) => (
                                     <button
                                         key={action}

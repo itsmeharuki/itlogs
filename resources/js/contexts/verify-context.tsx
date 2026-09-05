@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
-import { VerifyModal } from '@/components/verify-modal';
+import { VerifyModal } from '@/components/verification/verify-modal';
 
 type VerifyContextValue = {
     openVerify: () => void;

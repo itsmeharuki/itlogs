@@ -7,9 +7,9 @@ import {
     ShoppingBasket,
     Truck,
 } from 'lucide-react';
-import { BatchHistoryCard } from '@/components/batch-history-card';
-import { EmptyState } from '@/components/empty-state';
-import { Pagination } from '@/components/pagination';
+import { BatchHistoryCard } from '@/components/batch/batch-history-card';
+import { EmptyState } from '@/components/common/empty-state';
+import { Pagination } from '@/components/common/pagination';
 import type { EggBatch, PaginationMeta } from '@/types';
 
 type Stats = {

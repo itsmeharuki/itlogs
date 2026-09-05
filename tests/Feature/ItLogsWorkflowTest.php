@@ -1,16 +1,16 @@
 <?php
 
-use App\Actions\CreateEggBatchAction;
+use App\Actions\Batch\CreateEggBatchAction;
 use App\Models\CustodyLog;
 use App\Models\EggBatch;
 use App\Models\User;
-use App\Services\DynamicHashService;
-use App\Services\QrCodeGeneratorService;
+use App\Services\Blockchain\DynamicHashService;
+use App\Services\Blockchain\QrCodeGeneratorService;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function itlogsUser(string $role): User
 {
-    return User::factory()->create(['role' => $role]);
+    return User::factory()->withCompleteProfile($role)->create();
 }
 
 function mintItlogsBatch(User $farm, array $overrides = []): EggBatch
@@ -99,14 +99,16 @@ test('resource props are passed flat (not wrapped in data)', function () {
     $batch = mintItlogsBatch($farm);
     $signature = app(QrCodeGeneratorService::class)->signatureFor($batch->id);
 
+    $this->actingAs($driver)->post(route('logistics.batches.pickup', $batch));
+
     $this->actingAs($driver)
         ->get(route('logistics.index'))
         ->assertStatus(200)
         ->assertInertia(fn (Assert $page) => $page
             ->component('logistics/index')
-            ->has('available', 1)
-            ->where('available.0.id', $batch->id)
-            ->where('available.0.reference_code', $batch->reference_code));
+            ->has('myCustody', 1)
+            ->where('myCustody.0.id', $batch->id)
+            ->where('myCustody.0.reference_code', $batch->reference_code));
 
     $this->get(route('trace.show', $batch).'?signature='.$signature)
         ->assertOk()
@@ -127,7 +129,7 @@ test('driver takes custody of a batch by scanning', function () {
 
     $fresh = $batch->fresh();
 
-    expect($fresh->status)->toBe(EggBatch::STATUS_IN_TRANSIT);
+    expect($fresh->status)->toBe(EggBatch::STATUS_IN_CUSTODY);
     expect($fresh->current_owner_id)->toBe($driver->id);
     expect(CustodyLog::where('egg_batch_id', $batch->id)->where('action', CustodyLog::ACTION_ACCEPTED)->exists())->toBeTrue();
 });
@@ -164,7 +166,7 @@ test('driver can accept custody of a created batch', function () {
 
     $fresh = $batch->fresh();
 
-    expect($fresh->status)->toBe(EggBatch::STATUS_IN_TRANSIT);
+    expect($fresh->status)->toBe(EggBatch::STATUS_IN_CUSTODY);
     expect($fresh->current_owner_id)->toBe($driver->id);
 
     $log = CustodyLog::where('egg_batch_id', $batch->id)->where('action', CustodyLog::ACTION_ACCEPTED)->firstOrFail();
@@ -236,44 +238,9 @@ test('retail can receive an in-transit batch onto the shelf', function () {
 
     $fresh = $batch->fresh();
 
-    expect($fresh->status)->toBe(EggBatch::STATUS_ON_SHELF);
+    expect($fresh->status)->toBe(EggBatch::STATUS_DELIVERED);
     expect($fresh->current_owner_id)->toBe($retail->id);
     expect(CustodyLog::where('egg_batch_id', $batch->id)->count())->toBe(3);
-});
-
-test('auditor can initiate an emergency recall and block transfers', function () {
-    $farm = itlogsUser(User::ROLE_FARM);
-    $driver = itlogsUser(User::ROLE_LOGISTICS);
-    $auditor = itlogsUser(User::ROLE_AUDITOR);
-    $batch = mintItlogsBatch($farm);
-
-    $this->actingAs($driver)->post(route('logistics.batches.transfer', $batch), [
-        'decision' => 'accept',
-        'temperature_celsius' => 18.0,
-        'humidity_percentage' => 60,
-        'breakage_count' => 0,
-        'vehicle_plate_no' => 'NBC-4521',
-    ]);
-
-    $this->actingAs($auditor)
-        ->post(route('admin.recalls.store'), [
-            'batch_id' => $batch->id,
-            'reason' => 'Suspected contamination',
-        ])
-        ->assertRedirect();
-
-    expect($batch->fresh()->status)->toBe(EggBatch::STATUS_RECALLED);
-    expect(CustodyLog::where('egg_batch_id', $batch->id)->where('action', CustodyLog::ACTION_RECALLED)->exists())->toBeTrue();
-
-    // Recalled batches are locked for further transfers
-    $this->actingAs($driver)
-        ->post(route('logistics.batches.transfer', $batch), [
-            'decision' => 'accept',
-            'temperature_celsius' => 18.0,
-            'humidity_percentage' => 60,
-            'breakage_count' => 0,
-        ])
-        ->assertStatus(422);
 });
 
 test('inspect endpoint returns the verification payload as json', function () {

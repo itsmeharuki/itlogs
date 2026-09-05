@@ -3,7 +3,7 @@
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Notifications\OtpVerification;
-use App\Services\OtpService;
+use App\Services\Auth\OtpService;
 use Illuminate\Support\Facades\Notification;
 
 function otpCodeFor(User $user): string

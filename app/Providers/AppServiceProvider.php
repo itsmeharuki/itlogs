@@ -5,7 +5,7 @@ namespace App\Providers;
 use App\Contracts\BesuBlockchainInterface;
 use App\Models\EggBatch;
 use App\Models\User;
-use App\Services\MockBesuBlockchainService;
+use App\Services\Blockchain\MockBesuBlockchainService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;

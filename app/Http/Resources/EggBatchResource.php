@@ -3,7 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\EggBatch;
-use App\Services\QrCodeGeneratorService;
+use App\Services\Blockchain\QrCodeGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -80,7 +80,7 @@ class EggBatchResource extends JsonResource
             'status' => $batch->status,
             'besu_tx_hash' => $batch->besu_tx_hash,
             'trace_url' => app(QrCodeGeneratorService::class)->traceUrl($batch),
-            'days_remaining' => (int) now()->startOfDay()->diffInDays($batch->expiry_date, false),
+            'days_remaining' => $batch->days_remaining,
             'created_at' => $batch->created_at->toIso8601String(),
         ];
     }

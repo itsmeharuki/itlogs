@@ -8,6 +8,7 @@ test('profile completion store accepts valid data', function () {
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
         'role' => User::ROLE_FARM,
+        'region' => 'Cagayan Valley',
         'city' => 'Solano',
         'province' => 'Nueva Vizcaya',
         'barangay' => 'Bintawan Norte',
@@ -48,6 +49,7 @@ test('users can complete their profile', function () {
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
         'role' => User::ROLE_FARM,
+        'region' => 'Cagayan Valley',
         'city' => 'Solano',
         'province' => 'Nueva Vizcaya',
         'barangay' => 'Bintawan Norte',
@@ -72,7 +74,7 @@ test('profile completion rejects non-selectable roles', function () {
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
-        'role' => User::ROLE_AUDITOR,
+        'role' => 'auditor',
         'city' => 'Solano',
         'province' => 'Nueva Vizcaya',
         'barangay' => 'Bintawan Norte',

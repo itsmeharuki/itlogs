@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\SocialAuthService;
+use App\Services\Auth\SocialAuthService;
 
 test('unsupported social providers return 404', function () {
     $this->get(route('oauth.redirect', ['provider' => 'github']))

@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { AlertTriangle, CalendarDays, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { BatchDetail } from '@/components/batch-detail';
-import { CustodyTimeline } from '@/components/custody-timeline';
-import { FarmOriginCard } from '@/components/farm-origin-card';
-import { SignatureNote, TamperBadge } from '@/components/tamper-badge';
+import { BatchDetail } from '@/components/batch/batch-detail';
+import { CustodyTimeline } from '@/components/batch/custody-timeline';
+import { FarmOriginCard } from '@/components/batch/farm-origin-card';
+import { SignatureNote, TamperBadge } from '@/components/verification/tamper-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate } from '@/lib/utils';
 import type { CustodyLog, EggBatch, Verification } from '@/types';

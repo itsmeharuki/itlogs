@@ -1,4 +1,4 @@
-export type UserRole = 'FARM' | 'LOGISTICS' | 'RETAIL' | 'AUDITOR';
+export type UserRole = 'farm' | 'distributor' | 'retailer';
 
 export type User = {
     id: number;

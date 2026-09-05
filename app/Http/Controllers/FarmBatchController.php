@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\CreateEggBatchAction;
+use App\Actions\Batch\CreateEggBatchAction;
 use App\Http\Requests\StoreBatchRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
@@ -33,13 +33,10 @@ class FarmBatchController extends Controller
         $batches = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
             ->where('farm_id', $request->user()->id)
-            ->when($request->filled('search'), fn ($q) => $q->where(function ($qq) use ($request): void {
-                $search = $request->string('search')->toString();
-                $qq->where('id', 'LIKE', "%{$search}%")
-                    ->orWhere('flock_id', 'LIKE', "%{$search}%")
-                    ->orWhere('coop_number', 'LIKE', "%{$search}%")
-                    ->orWhere('health_cert_no', 'LIKE', "%{$search}%");
-            }))
+            ->when($request->filled('search'), fn ($q) => $q->search(
+                $request->string('search')->toString(),
+                ['id', 'flock_id', 'coop_number', 'health_cert_no'],
+            ))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->latest('created_at')
             ->paginate($perPage)

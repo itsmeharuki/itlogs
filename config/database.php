@@ -84,6 +84,39 @@ return [
             ]) : [],
         ],
 
+        /*
+        |--------------------------------------------------------------------------
+        | Hostinger Production Connection
+        |--------------------------------------------------------------------------
+        |
+        | Remote MySQL database hosted on Hostinger. Kept as a separate named
+        | connection so the local SQLite database stays the default while this
+        | connection remains available for deployments / manual migrations.
+        |
+        | Run migrations against it explicitly:
+        |     php artisan migrate --database=hostinger
+        |
+        */
+        'hostinger' => [
+            'driver' => 'mysql',
+            'url' => env('HOSTINGER_DB_URL'),
+            'host' => env('HOSTINGER_DB_HOST', 'srv2094.hstgr.io'),
+            'port' => env('HOSTINGER_DB_PORT', '3306'),
+            'database' => env('HOSTINGER_DB_DATABASE', 'u337314102_itlogs'),
+            'username' => env('HOSTINGER_DB_USERNAME', 'u337314102_itlogs'),
+            'password' => env('HOSTINGER_DB_PASSWORD', ''),
+            'unix_socket' => env('HOSTINGER_DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),

@@ -57,24 +57,20 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public const ROLE_FARM = 'FARM';
+    public const ROLE_FARM = 'farm';
 
-    public const ROLE_LOGISTICS = 'LOGISTICS';
+    public const ROLE_LOGISTICS = 'distributor';
 
-    public const ROLE_RETAIL = 'RETAIL';
-
-    public const ROLE_AUDITOR = 'AUDITOR';
+    public const ROLE_RETAIL = 'retailer';
 
     public const ROLES = [
         self::ROLE_FARM,
         self::ROLE_LOGISTICS,
         self::ROLE_RETAIL,
-        self::ROLE_AUDITOR,
     ];
 
     /**
-     * Roles a user may select during profile completion (auditor is
-     * reserved for platform administrators).
+     * Roles a user may select during profile completion.
      *
      * @var array<string, string>
      */

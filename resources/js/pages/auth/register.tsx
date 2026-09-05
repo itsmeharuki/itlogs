@@ -4,11 +4,11 @@ import {
     formatLockoutTime,
     useLockout,
     type LockoutState,
-} from '@/components/auth-lockout';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { SocialAuthButtons } from '@/components/social-auth-buttons';
-import TextLink from '@/components/text-link';
+} from '@/components/auth/auth-lockout';
+import InputError from '@/components/common/input-error';
+import PasswordInput from '@/components/auth/password-input';
+import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
+import TextLink from '@/components/common/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

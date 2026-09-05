@@ -2,7 +2,7 @@
 
 namespace App\Actions\Auth;
 
-use App\Services\AuthAbuseGuard;
+use App\Services\Auth\AuthAbuseGuard;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

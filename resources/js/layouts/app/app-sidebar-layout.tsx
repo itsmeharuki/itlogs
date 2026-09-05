@@ -1,9 +1,9 @@
-import { AppContent } from '@/components/app-content';
-import { AppShell } from '@/components/app-shell';
-import { AppSidebar } from '@/components/app-sidebar';
-import { ChatBot } from '@/components/chat-bot';
-import { MobileHeader } from '@/components/mobile-header';
-import { MobileNav } from '@/components/mobile-nav';
+import { AppContent } from '@/components/layout/app-content';
+import { AppShell } from '@/components/layout/app-shell';
+import { AppSidebar } from '@/components/layout/app-sidebar';
+import { ChatBot } from '@/components/chat/chat-bot';
+import { MobileHeader } from '@/components/layout/mobile-header';
+import { MobileNav } from '@/components/layout/mobile-nav';
 import { useChat } from '@/contexts/chat-context';
 import type { AppLayoutProps } from '@/types';
 

@@ -5,7 +5,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -15,7 +15,7 @@ test('profile page is displayed', function () {
 });
 
 test('profile information can be updated', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -36,7 +36,7 @@ test('profile information can be updated', function () {
 });
 
 test('profile picture can be uploaded and stored', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -57,7 +57,7 @@ test('profile picture can be uploaded and stored', function () {
 });
 
 test('profile picture rejects non-image uploads', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -69,7 +69,7 @@ test('profile picture rejects non-image uploads', function () {
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -86,7 +86,7 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)
@@ -103,7 +103,7 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withCompleteProfile()->create();
 
     $response = $this
         ->actingAs($user)

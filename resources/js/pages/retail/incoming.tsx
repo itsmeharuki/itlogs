@@ -6,10 +6,10 @@ import {
     Search,
 } from 'lucide-react';
 import { useState } from 'react';
-import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { EmptyState } from '@/components/empty-state';
-import { Pagination } from '@/components/pagination';
-import { VerifyModal } from '@/components/verify-modal';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { EmptyState } from '@/components/common/empty-state';
+import { Pagination } from '@/components/common/pagination';
+import { VerifyModal } from '@/components/verification/verify-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';

@@ -10,10 +10,10 @@ import {
     Tag,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { BatchForm } from '@/components/batch-form';
-import { EmptyState } from '@/components/empty-state';
-import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { Pagination } from '@/components/pagination';
+import { BatchForm } from '@/components/batch/batch-form';
+import { EmptyState } from '@/components/common/empty-state';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -176,18 +176,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Batch list ── */}
                     {batches.length === 0 ? (
+                        /* Desktop keeps only the header "New Batch" button — the
+                           empty-state one would duplicate it (redundant). */
                         <EmptyState
                             title="No batches yet"
                             description="Record your first batch to get a tracking label."
-                            action={
-                                <Button
-                                    onClick={() => setShowCreateModal(true)}
-                                    className="rounded-xl border border-zinc-200 font-sans font-semibold tracking-normal dark:border-zinc-100/25"
-                                >
-                                    <CirclePlus className="size-5" />
-                                    Record a Batch
-                                </Button>
-                            }
                         />
                     ) : (
                         <>

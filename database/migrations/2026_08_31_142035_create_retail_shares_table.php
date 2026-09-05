@@ -10,7 +10,9 @@ return new class extends Migration
     {
         Schema::create('retail_shares', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('egg_batch_id')->constrained()->cascadeOnDelete();
+            // egg_batches.id is a UUID — must match the column type or MySQL
+            // rejects the foreign key (errno 150). SQLite never enforces this.
+            $table->foreignUuid('egg_batch_id')->constrained()->cascadeOnDelete();
             $table->foreignId('retailer_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('scanned_at');
             $table->timestamps();

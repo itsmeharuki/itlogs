@@ -2,7 +2,7 @@
 
 namespace App\Actions\Auth;
 
-use App\Services\AuthAbuseGuard;
+use App\Services\Auth\AuthAbuseGuard;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;

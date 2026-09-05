@@ -8,9 +8,9 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
-import { BatchDetail } from '@/components/batch-detail';
-import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { QrCode } from '@/components/qr-code';
+import { BatchDetail } from '@/components/batch/batch-detail';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { QrCode } from '@/components/verification/qr-code';
 import { Button } from '@/components/ui/button';
 import { index as batchesIndex } from '@/routes/farm/batches';
 import type { EggBatch } from '@/types';

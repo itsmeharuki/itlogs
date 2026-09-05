@@ -19,12 +19,7 @@ class HistoryController extends Controller
         $user = $request->user();
 
         $batches = EggBatch::query()
-            ->with([
-                'farm:id,name',
-                'currentOwner:id,name',
-                'custodyLogs.fromUser:id,name,role',
-                'custodyLogs.toUser:id,name,role',
-            ])
+            ->withCustodyTrail()
             ->where('farm_id', $user->id)
             ->latest('created_at')
             ->paginate(15)
@@ -53,25 +48,14 @@ class HistoryController extends Controller
         $user = $request->user();
 
         $batches = EggBatch::query()
-            ->with([
-                'farm:id,name',
-                'currentOwner:id,name',
-                'custodyLogs.fromUser:id,name,role',
-                'custodyLogs.toUser:id,name,role',
-            ])
-            ->whereHas('custodyLogs', function ($q) use ($user) {
-                $q->where('from_user_id', $user->id)
-                    ->orWhere('to_user_id', $user->id);
-            })
+            ->withCustodyTrail()
+            ->handledBy($user->id)
             ->latest('created_at')
             ->paginate(15)
             ->withQueryString();
 
         // Stats
-        $handled = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
-            $q->where('from_user_id', $user->id)
-                ->orWhere('to_user_id', $user->id);
-        });
+        $handled = EggBatch::handledBy($user->id);
         $total = $handled->count();
         $pickedUp = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
             $q->where('to_user_id', $user->id);
@@ -98,12 +82,7 @@ class HistoryController extends Controller
         $user = $request->user();
 
         $batches = EggBatch::query()
-            ->with([
-                'farm:id,name',
-                'currentOwner:id,name',
-                'custodyLogs.fromUser:id,name,role',
-                'custodyLogs.toUser:id,name,role',
-            ])
+            ->withCustodyTrail()
             ->whereHas('custodyLogs', function ($q) use ($user) {
                 $q->where('to_user_id', $user->id);
             })
@@ -115,13 +94,11 @@ class HistoryController extends Controller
         $shelf = EggBatch::where('current_owner_id', $user->id)
             ->where('status', EggBatch::STATUS_DELIVERED);
         $total = (clone $shelf)->count();
-        $fresh = (clone $shelf)
-            ->where('expiry_date', '>=', now()->addDays(10)->toDateString())->count();
-        $nearExpiry = (clone $shelf)
-            ->where('expiry_date', '>=', now()->toDateString())
-            ->where('expiry_date', '<', now()->addDays(3)->toDateString())->count();
+        $fresh = (clone $shelf)->farFromExpiry()->count();
+        $nearExpiry = (clone $shelf)->nearExpiry()->count();
         $expired = EggBatch::where('current_owner_id', $user->id)
-            ->where('expiry_date', '<', now()->toDateString())->count();
+            ->expired()
+            ->count();
 
         return Inertia::render('history/retailer', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),

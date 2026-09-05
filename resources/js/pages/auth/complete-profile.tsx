@@ -2,7 +2,7 @@ import { Form, Head } from '@inertiajs/react';
 import { Store, Tractor, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import InputError from '@/components/input-error';
+import InputError from '@/components/common/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,21 +25,21 @@ type Props = {
 };
 
 const ROLE_ICONS: Record<string, LucideIcon> = {
-    FARM: Tractor,
-    LOGISTICS: Truck,
-    RETAIL: Store,
+    farm: Tractor,
+    distributor: Truck,
+    retailer: Store,
 };
 
 const ROLE_DESCRIPTIONS: Record<string, string> = {
-    FARM: 'I produce and mint egg batches',
-    LOGISTICS: 'I handle transport and delivery',
-    RETAIL: 'I sell eggs to consumers',
+    farm: 'I produce and mint egg batches',
+    distributor: 'I handle transport and delivery',
+    retailer: 'I sell eggs to consumers',
 };
 
 const BUSINESS_LABELS: Record<string, string> = {
-    FARM: 'Farm name',
-    LOGISTICS: 'Business name',
-    RETAIL: 'Store name',
+    farm: 'Farm name',
+    distributor: 'Business name',
+    retailer: 'Store name',
 };
 
 export default function CompleteProfile({ roles, user }: Props) {

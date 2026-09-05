@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -87,6 +88,14 @@ class EggBatch extends Model
     public const DEFAULT_SHELF_LIFE_DAYS = 30;
 
     /**
+     * Freshness windows (in days from today) used across the dashboard,
+     * shelf filters and history stats. One definition, everywhere.
+     */
+    public const FRESH_THRESHOLD_DAYS = 10;
+
+    public const NEAR_EXPIRY_DAYS = 3;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -120,6 +129,103 @@ class EggBatch extends Model
     private function displayCode(): string
     {
         return 'ITL-'.strtoupper(substr($this->id, -8));
+    }
+
+    /**
+     * Free-text search across the identifiers printed on the tray label.
+     *
+     * @param  array<int, string>  $columns
+     */
+    public function scopeSearch(Builder $query, string $term, array $columns = ['id', 'flock_id', 'health_cert_no']): Builder
+    {
+        return $query->where(function (Builder $q) use ($term, $columns): void {
+            foreach ($columns as $column) {
+                $q->orWhere($column, 'LIKE', "%{$term}%");
+            }
+        });
+    }
+
+    /**
+     * Batches far enough from expiry to be considered fresh. Named
+     * farFromExpiry (not fresh) to avoid colliding with Model::fresh().
+     */
+    public function scopeFarFromExpiry(Builder $query): Builder
+    {
+        return $query->where('expiry_date', '>=', now()->addDays(self::FRESH_THRESHOLD_DAYS)->toDateString());
+    }
+
+    /**
+     * Batches expiring within the near-expiry window but not yet expired.
+     */
+    public function scopeNearExpiry(Builder $query): Builder
+    {
+        return $query->where('expiry_date', '>=', now()->toDateString())
+            ->where('expiry_date', '<', now()->addDays(self::NEAR_EXPIRY_DAYS)->toDateString());
+    }
+
+    /**
+     * Batches already past their expiry date.
+     */
+    public function scopeExpired(Builder $query): Builder
+    {
+        return $query->where('expiry_date', '<', now()->toDateString());
+    }
+
+    /**
+     * Batches that are not yet expired (fresh or near expiry).
+     */
+    public function scopeNotExpired(Builder $query): Builder
+    {
+        return $query->where('expiry_date', '>=', now()->toDateString());
+    }
+
+    /**
+     * Batches expiring within a custom number of days (used by the chat
+     * assistant's role-specific expiry reports).
+     */
+    public function scopeExpiringWithin(Builder $query, int $days): Builder
+    {
+        return $query->where('expiry_date', '>=', now()->toDateString())
+            ->where('expiry_date', '<', now()->addDays($days)->toDateString());
+    }
+
+    /**
+     * Eager-load the relations needed to render a full custody trail.
+     */
+    public function scopeWithCustodyTrail(Builder $query): Builder
+    {
+        return $query->with([
+            'farm:id,name',
+            'currentOwner:id,name',
+            'custodyLogs.fromUser:id,name,role',
+            'custodyLogs.toUser:id,name,role',
+        ]);
+    }
+
+    /**
+     * Batches that passed through the given user's hands at any point.
+     */
+    public function scopeHandledBy(Builder $query, int $userId): Builder
+    {
+        return $query->whereHas('custodyLogs', function (Builder $q) use ($userId): void {
+            $q->where('from_user_id', $userId)
+                ->orWhere('to_user_id', $userId);
+        });
+    }
+
+    /**
+     * Whole days until expiry (negative once expired). Single source of
+     * truth for freshness counts used by the API resource and the chat
+     * assistant's inventory/expiry commands.
+     *
+     * @return Attribute<int|null, never>
+     */
+    protected function daysRemaining(): Attribute
+    {
+        return Attribute::get(fn (): ?int => $this->expiry_date !== null
+            ? (int) now()->startOfDay()->diffInDays($this->expiry_date, false)
+            : null,
+        );
     }
 
     /**

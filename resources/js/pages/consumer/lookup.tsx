@@ -5,7 +5,7 @@ import { show } from '@/routes/trace';
 
 // html5-qrcode ships a large decoder - load it only when this page needs it.
 const CameraQrScanner = lazy(() =>
-    import('@/components/camera-qr-scanner').then((module) => ({
+    import('@/components/verification/camera-qr-scanner').then((module) => ({
         default: module.CameraQrScanner,
     })),
 );

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\TransferCustodyAction;
+use App\Actions\Batch\TransferCustodyAction;
 use App\Http\Requests\TransferCustodyRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\CustodyLog;
 use App\Models\EggBatch;
+use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,7 +15,10 @@ use Inertia\Response;
 
 class LogisticsController extends Controller
 {
-    public function __construct(private readonly TransferCustodyAction $transfer) {}
+    public function __construct(
+        private readonly TransferCustodyAction $transfer,
+        private readonly InventoryService $inventory,
+    ) {}
 
     /**
      * Distributor dashboard: batches currently in custody.
@@ -45,19 +49,8 @@ class LogisticsController extends Controller
     {
         $user = $request->user();
 
-        $inItems = $this->logItems(
-            CustodyLog::query()
-                ->where('to_user_id', $user->id)
-                ->where('action', CustodyLog::ACTION_ACCEPTED),
-            'from',
-        );
-
-        $outItems = $this->logItems(
-            CustodyLog::query()
-                ->where('from_user_id', $user->id)
-                ->where('action', CustodyLog::ACTION_ACCEPTED),
-            'to',
-        );
+        $inItems = $this->inventory->incomingItems($user);
+        $outItems = $this->inventory->outgoingItems($user);
 
         $onHandItems = EggBatch::query()
             ->with(['farm:id,name', 'currentOwner:id,name'])
@@ -92,33 +85,6 @@ class LogisticsController extends Controller
             'onHandItems' => $onHandItems,
             'outItems' => $outItems,
         ]);
-    }
-
-    /**
-     * Map custody logs into inventory items (batch + movement date + counterparty).
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder<CustodyLog>  $query
-     * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null}>
-     */
-    private function logItems($query, string $counterparty = 'from'): array
-    {
-        return $query
-            ->with(['batch.farm:id,name', 'batch.currentOwner:id,name', 'fromUser:id,name', 'toUser:id,name'])
-            ->latest('created_at')
-            ->get()
-            ->map(function (CustodyLog $log) use ($counterparty): array {
-                $batch = $log->batch;
-
-                return [
-                    'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
-                    'moved_at' => $log->created_at?->toIso8601String(),
-                    'counterparty' => $counterparty === 'from'
-                        ? $log->fromUser?->name
-                        : $log->toUser?->name,
-                ];
-            })
-            ->values()
-            ->all();
     }
 
     /**

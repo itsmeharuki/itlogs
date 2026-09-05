@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { Package, Search, Truck } from 'lucide-react';
 import { useState } from 'react';
-import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { EmptyState } from '@/components/empty-state';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';

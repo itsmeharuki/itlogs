@@ -1,9 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import { CheckCircle2, Copy, Egg, Printer } from 'lucide-react';
 import { useState } from 'react';
-import { BatchDetail } from '@/components/batch-detail';
-import { BatchStatusBadge } from '@/components/batch-status-badge';
-import { QrCode } from '@/components/qr-code';
+import { BatchDetail } from '@/components/batch/batch-detail';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { QrCode } from '@/components/verification/qr-code';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
