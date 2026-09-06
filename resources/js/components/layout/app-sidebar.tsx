@@ -6,10 +6,8 @@ import {
     KeyRound,
     LayoutGrid,
     MapPin,
-    PackageCheck,
     ScanSearch,
     Settings,
-    ShoppingBasket,
     Trash2,
     Truck,
     UserRound,
@@ -17,6 +15,7 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/layout/app-logo';
 import { NavMain } from '@/components/layout/nav-main';
+import { UserMenuContent } from '@/components/layout/user-menu-content';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
@@ -35,8 +34,6 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { UserMenuContent } from '@/components/layout/user-menu-content';
-
 import { useChat } from '@/contexts/chat-context';
 import { useVerify } from '@/contexts/verify-context';
 import { useInitials } from '@/hooks/use-initials';
@@ -102,11 +99,6 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
             ];
         case 'retailer':
             return [
-                {
-                    title: 'Receive',
-                    href: '/retail/incoming',
-                    icon: PackageCheck,
-                },
                 {
                     title: 'History',
                     href: '/retail/history',
