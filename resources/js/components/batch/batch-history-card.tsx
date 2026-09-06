@@ -1,9 +1,9 @@
-import { ArrowRight, ChevronDown, CheckCircle2, QrCode, Truck } from 'lucide-react';
+import { ChevronDown, QrCode, Truck } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { cn, formatDate } from '@/lib/utils';
-import type { CustodyLog, EggBatch, Holding } from '@/types';
+import type { EggBatch, Holding } from '@/types';
 
 type Props = {
     batch: EggBatch;
@@ -28,14 +28,6 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
             return () => clearTimeout(timer);
         }
     }, [expanded]);
-
-    const logs = batch.custody_logs ?? [];
-    const custodyLogs = logs.filter(
-        (log) =>
-            log.action === 'ACCEPTED' &&
-            Boolean(log.from_user) &&
-            Boolean(log.to_user),
-    );
 
     return (
         <div className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-[0_8px_30px_-18px_rgba(234,88,12,0.45)] dark:border-orange-400/15 dark:bg-zinc-800/50">
@@ -90,7 +82,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                 )}
                 <div ref={contentRef} className="bg-[linear-gradient(180deg,rgba(255,247,237,0.5),transparent_35%)] px-4 pb-5 pt-4 dark:bg-[linear-gradient(180deg,rgba(124,45,18,0.08),transparent_35%)]">
                     <div className="flex flex-col gap-4">
-                        <CustodyFlow logs={custodyLogs} />
+                        <TraceTree batch={batch} />
 
                         <div className="flex items-center justify-between gap-3 border-t border-orange-100 pt-3 dark:border-white/[0.06]">
                             <p className="text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
@@ -115,51 +107,70 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     );
 }
 
-function CustodyFlow({ logs }: { logs: CustodyLog[] }) {
-    if (logs.length === 0) {
-        return <EmptySection>No farm or distributor history available yet.</EmptySection>;
-    }
+function TraceTree({ batch }: { batch: EggBatch }) {
+    const distributorLogs = (batch.custody_logs ?? []).filter(
+        (log) =>
+            log.action === 'ACCEPTED' &&
+            log.from_user?.role === 'farm' &&
+            log.to_user?.role === 'logistics',
+    );
+    const distributor = batch.holdings?.find((holding) => holding.role === 'logistics');
 
     return (
         <div className="rounded-xl border border-orange-100 bg-white p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
-            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] text-orange-600 uppercase dark:text-orange-400">
-                <CheckCircle2 className="size-3.5" />
-                Farm & distributor history
-            </div>
-            <div className="flex flex-col">
-                {logs.map((log, index) => {
-                    const from = log.from_user
-                        ? `${log.from_user.role?.toUpperCase() ?? 'USER'} ${log.from_user.name}`
-                        : 'SYSTEM';
-                    const to = log.to_user
-                        ? `${log.to_user.role?.toUpperCase() ?? 'USER'} ${log.to_user.name}`
-                        : 'RECORDED';
+            <TreeNode icon={<FactoryIcon />} label="Farm origin" accent="orange">
+                {batch.farm ? (
+                    <FarmCredentials farm={batch.farm} batch={batch} />
+                ) : (
+                    <EmptySection>Farm profile not available.</EmptySection>
+                )}
+            </TreeNode>
 
-                    return (
-                        <div key={log.id} className="flex items-stretch gap-3">
-                            <div className="flex w-5 shrink-0 flex-col items-center">
-                                <span className="mt-1.5 size-3 rounded-full border-2 border-orange-500 bg-yellow-400" />
-                                {index < logs.length - 1 && <span className="w-px flex-1 bg-orange-200 dark:bg-orange-400/25" />}
-                            </div>
-                            <div className="flex min-w-0 flex-1 items-center gap-2 pb-3 last:pb-0">
-                                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                                    {from}
-                                </p>
-                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
-                                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                                    {to}
-                                </p>
-                                {log.quantity_trays > 0 && (
-                                    <span className="shrink-0 rounded-md bg-yellow-400 px-2 py-1 text-[9px] font-bold tracking-wide text-zinc-900">
-                                        {log.quantity_trays} TRAYS RECEIVED
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
+            <div className="ml-5 flex h-8 items-center border-l-2 border-dashed border-orange-300 pl-4 dark:border-orange-400/30">
+                <span className="text-[10px] font-bold tracking-widest text-orange-500 uppercase">
+                    handoff
+                </span>
             </div>
+
+            <TreeNode icon={<TruckIcon />} label="Distributor" accent="yellow">
+                <DistributorBlock distHolding={distributor} distLogs={distributorLogs} />
+            </TreeNode>
         </div>
+    );
+}
+
+function TreeNode({
+    icon,
+    label,
+    accent,
+    children,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    accent: 'orange' | 'yellow';
+    children: React.ReactNode;
+}) {
+    return (
+        <section className="relative">
+            <div className="mb-2 flex items-center gap-2.5">
+                <span
+                    className={cn(
+                        'flex size-9 shrink-0 items-center justify-center rounded-lg border text-zinc-900 shadow-sm',
+                        accent === 'orange'
+                            ? 'border-orange-500 bg-orange-500 text-white'
+                            : 'border-yellow-500 bg-yellow-400',
+                    )}
+                >
+                    {icon}
+                </span>
+                <h3 className="text-xs font-bold tracking-[0.16em] text-zinc-900 uppercase dark:text-zinc-100">
+                    {label}
+                </h3>
+            </div>
+            <div className="ml-4 border-l-2 border-orange-200 pl-5 dark:border-orange-400/20">
+                {children}
+            </div>
+        </section>
     );
 }
 
@@ -213,7 +224,6 @@ function EmptySection({ children }: { children: React.ReactNode }) {
     );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBatch }) {
     if (!farm) {
         return null;
@@ -345,7 +355,6 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
     );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function DistributorBlock({
     distHolding,
     distLogs,
@@ -353,7 +362,14 @@ function DistributorBlock({
     distHolding: Holding | undefined;
     distLogs: EggBatch['custody_logs'];
 }) {
-    if (!distHolding) {
+    const distributorUser = distLogs.find(
+        (log) => log.to_user?.role === 'logistics',
+    )?.to_user;
+    const distributorName = distHolding?.name ?? distributorUser?.name;
+    const distributorQuantity =
+        distHolding?.quantity_trays ?? distLogs[0]?.quantity_trays ?? 0;
+
+    if (!distributorName) {
         return (
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-orange-200 bg-orange-50/60 px-4 py-3 dark:border-orange-400/20 dark:bg-orange-500/5">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-zinc-900">
@@ -377,11 +393,11 @@ function DistributorBlock({
                     <div className="flex flex-wrap items-center gap-2">
                         <RoleBadge role="logistics" />
                         <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                            {distHolding.name}
+                            {distributorName}
                         </span>
                     </div>
                     <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                        {distHolding.quantity_trays} tray{distHolding.quantity_trays !== 1 ? 's' : ''} in custody
+                        {distributorQuantity} tray{distributorQuantity !== 1 ? 's' : ''} received
                     </p>
                     {distLogs.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -408,7 +424,6 @@ function DistributorBlock({
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FactoryIcon() {
     return (
         <svg
