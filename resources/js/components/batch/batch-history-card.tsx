@@ -132,7 +132,7 @@ function TraceTree({ batch }: { batch: EggBatch }) {
                 </span>
             </div>
 
-            <TreeNode icon={<TruckIcon />} label="Distributor" accent="yellow">
+            <TreeNode icon={<Truck className="size-4 stroke-[2.5]" />} label="Distributor" accent="yellow">
                 <DistributorBlock distHolding={distributor} distLogs={distributorLogs} />
             </TreeNode>
         </div>
@@ -219,7 +219,7 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
 
     return (
         <div className="rounded-xl border border-orange-100 bg-orange-50/30 p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [&>div]:rounded-lg [&>div]:border [&>div]:border-orange-100 [&>div]:bg-white [&>div]:p-3 dark:[&>div]:border-white/[0.06] dark:[&>div]:bg-zinc-900/30">
+            <div className="grid grid-cols-1 divide-y divide-orange-100 dark:divide-white/[0.06] [&>div]:flex [&>div]:items-center [&>div]:gap-3 [&>div]:py-2.5 [&>div>div]:flex [&>div>div]:min-w-0 [&>div>div]:flex-1 [&>div>div]:items-center [&>div>div]:justify-between [&>div>div]:gap-3 [&>div>div>p:last-child]:text-right [&>div>svg]:mt-0 [&>div>svg]:size-4 [&>div>svg]:shrink-0 [&>div>svg]:text-orange-500 [&_p:first-child]:shrink-0">
                 {/* Essential fields */}
                 <div className="flex items-start gap-2">
                     <BusinessIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
@@ -259,7 +259,7 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
                     </div>
                 </div>
                 {/* Detailed fields */}
-                <div className="col-span-full grid grid-cols-2 gap-2 border-t border-orange-100 pt-3 sm:grid-cols-3 dark:border-white/[0.06]">
+                <div className="col-span-full grid grid-cols-1 divide-y divide-orange-100 border-t border-orange-100 pt-2 dark:divide-white/[0.06] dark:border-white/[0.06] [&>div]:flex [&>div]:items-center [&>div]:gap-3 [&>div]:py-2.5 [&>div>div]:flex [&>div>div]:min-w-0 [&>div>div]:flex-1 [&>div>div]:items-center [&>div>div]:justify-between [&>div>div]:gap-3 [&>div>div>p:last-child]:text-right [&>div>svg]:mt-0 [&>div>svg]:size-4 [&>div>svg]:shrink-0 [&>div>svg]:text-orange-500 [&_p:first-child]:shrink-0">
                     <div className="flex items-start gap-2">
                         <PackageIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
                         <div className="min-w-0">
@@ -361,7 +361,7 @@ function DistributorBlock({
         return (
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-orange-200 bg-orange-50/60 px-4 py-3 dark:border-orange-400/20 dark:bg-orange-500/5">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-zinc-900">
-                    <TruckIcon />
+                    <Truck className="size-4 stroke-[2.5]" />
                 </span>
                 <div>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">No distributor custody yet</p>
@@ -375,7 +375,7 @@ function DistributorBlock({
         <div className="rounded-xl border border-yellow-200 bg-yellow-50/70 p-4 shadow-sm dark:border-yellow-400/20 dark:bg-yellow-400/5">
             <div className="flex items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900 shadow-sm">
-                    <TruckIcon />
+                    <Truck className="size-4 stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -391,7 +391,7 @@ function DistributorBlock({
                     </p>
                     {distLogs.length > 0 && (
                         <div className="mt-3 flex items-center gap-2 rounded-lg border border-yellow-200 bg-white/70 px-3 py-2 text-xs dark:border-yellow-400/15 dark:bg-zinc-900/20">
-                            <TruckIcon />
+                            <Truck className="size-4 shrink-0 stroke-[2.5] text-orange-500" />
                             {distLogs.map((log) => (
                                 <span
                                     key={log.id}
@@ -422,18 +422,6 @@ function FactoryIcon() {
             aria-hidden="true"
         >
             <path d="M2 20V8h20v12H2Zm2-2h16v-1H4v1Zm0-4h16v-1H4v1Zm0-4h16V9H4v1Z" />
-        </svg>
-    );
-}
-
-function TruckIcon() {
-    return (
-        <svg
-            className="size-4 stroke-[2.5] fill-none"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
-            <path d="M1M20 8h-4l-2-3H8l-2 3H4m10 4h4l-2 11h-8l-2-11h4M6 18h12v2H6v-2Z" />
         </svg>
     );
 }
