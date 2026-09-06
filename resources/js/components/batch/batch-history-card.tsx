@@ -31,7 +31,10 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
 
     const logs = batch.custody_logs ?? [];
     const custodyLogs = logs.filter(
-        (log) => log.action === 'MINTED' || log.action === 'ACCEPTED',
+        (log) =>
+            log.action === 'ACCEPTED' &&
+            Boolean(log.from_user) &&
+            Boolean(log.to_user),
     );
 
     return (
@@ -114,14 +117,14 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
 
 function CustodyFlow({ logs }: { logs: CustodyLog[] }) {
     if (logs.length === 0) {
-        return <EmptySection>No custody history available yet.</EmptySection>;
+        return <EmptySection>No farm or distributor history available yet.</EmptySection>;
     }
 
     return (
         <div className="rounded-xl border border-orange-100 bg-white p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
             <div className="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] text-orange-600 uppercase dark:text-orange-400">
                 <CheckCircle2 className="size-3.5" />
-                Custody history
+                Farm & distributor history
             </div>
             <div className="flex flex-col">
                 {logs.map((log, index) => {
