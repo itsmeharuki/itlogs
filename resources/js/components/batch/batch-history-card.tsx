@@ -89,7 +89,10 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                     <div className="flex flex-col gap-4">
                         {/* ── Custody timeline ── */}
                         {batch.custody_logs && batch.custody_logs.length > 0 ? (
-                            <CustodyTimeline logs={batch.custody_logs} />
+                            <CustodyTimeline
+                                logs={batch.custody_logs}
+                                farm={batch.farm ?? undefined}
+                            />
                         ) : (
                             <div className="py-5 text-center">
                                 <p className="text-xs font-medium uppercase tracking-widest text-zinc-900/40 dark:text-zinc-100/40">
