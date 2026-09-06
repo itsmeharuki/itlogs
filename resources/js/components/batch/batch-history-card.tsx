@@ -91,7 +91,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                 {expanded && (
                     <div className="border-t border-zinc-200 dark:border-zinc-700 my-4"/>
                 )}
-                <div ref={contentRef} className="px-4 pb-4 pt-3 bg-white dark:bg-zinc-800/50">
+                <div ref={contentRef} className="px-4 pb-4 pt-3">
                     <div className="flex flex-col gap-5">
                         {/* ════════════════════════════════════════════
                             SECTION 1 — FARM ORIGIN
@@ -368,7 +368,7 @@ function SectionHeader({
 }) {
     return (
         <div className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900">
+            <span className="flex size-9 shrink-0 items-center justify-center">
                 {icon}
             </span>
             <div>
