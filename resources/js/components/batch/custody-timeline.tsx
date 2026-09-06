@@ -64,6 +64,7 @@ function CredentialRow({
 export function CustodyTimeline({
     logs,
     farm,
+    hideTitle = false,
 }: {
     logs: CustodyLog[];
     farm?: {
@@ -75,6 +76,7 @@ export function CustodyTimeline({
         barangay?: string | null;
         mobile?: string | null;
     } | null;
+    hideTitle?: boolean;
 }) {
     if (logs.length === 0) {
         return (
@@ -119,14 +121,17 @@ export function CustodyTimeline({
 
                         <div className="min-w-0 flex-1">
                             {/* ── Title row ── */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <h4 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
-                                    {title}
-                                </h4>
-                                <span className="font-pixel text-sm tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
-                                    {formatDateTime(log.created_at)}
-                                </span>
-                            </div>
+                            {!hideTitle && (
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <h4 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
+                                        {title}
+                                    </h4>
+                                    <span className="font-pixel text-sm tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                                        {formatDateTime(log.created_at)}
+                                    </span>
+                                </div>
+                            )
+                            }
 
                             {/* ── Transfer direction + role badges ── */}
                             <div className="mt-0.5 flex flex-wrap items-center gap-2 font-sans text-sm">
@@ -142,7 +147,7 @@ export function CustodyTimeline({
                             </div>
 
                             {/* ── Farm Origin: full farm profile ── */}
-                            {log.action === 'MINTED' && farm && (
+                            {!hideTitle && log.action === 'MINTED' && farm && (
                                 <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1">
                                     <CredentialRow
                                         icon={Building}

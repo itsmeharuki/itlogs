@@ -197,7 +197,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                         {/* Farm custody events */}
                         {farmLogs.length > 0 && (
                             <div className="mt-3">
-                                <CustodyTimeline logs={farmLogs} farm={batch.farm} />
+                                <CustodyTimeline logs={farmLogs} farm={batch.farm} hideTitle={true} />
                             </div>
                         )}
 
