@@ -26,12 +26,20 @@ export type FarmProfile = Handler & {
     business_email: string | null;
 };
 
+export type Holding = {
+    user_id: number;
+    name: string | null;
+    role?: string;
+    quantity_trays: number;
+};
+
 export type EggBatch = {
     id: string;
     reference_code: string;
     farm: FarmProfile | null;
     current_owner: Handler | null;
     custody_logs: CustodyLog[];
+    holdings: Holding[];
     laying_date: string;
     laying_time_batch: string;
     shelf_life_days: number;
