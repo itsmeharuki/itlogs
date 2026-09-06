@@ -38,7 +38,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                 className="flex w-full items-center gap-3 border-b border-orange-100/80 bg-gradient-to-r from-orange-50/70 via-white to-yellow-50/50 p-4 text-left transition-colors hover:from-orange-100/70 hover:to-yellow-100/60 active:bg-orange-50 dark:border-white/[0.06] dark:from-orange-500/10 dark:via-zinc-800/50 dark:to-yellow-400/5 dark:hover:from-orange-500/15"
             >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-orange-500 text-white shadow-sm dark:border-orange-400/20 dark:bg-orange-500/20 dark:text-orange-300">
-                    <Truck className="size-5 stroke-[2.5] text-orange-600 dark:text-orange-400" />
+                    <Truck className="size-5 stroke-[2.5] text-white dark:text-orange-300" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2.5">
@@ -117,7 +117,7 @@ function TraceTree({ batch }: { batch: EggBatch }) {
     const distributor = batch.holdings?.find((holding) => holding.role === 'logistics');
 
     return (
-        <div className="rounded-xl border border-orange-100 bg-white p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
+        <div className="rounded-xl border border-orange-100 bg-white/80 p-4 shadow-sm dark:border-orange-400/15 dark:bg-zinc-900/20">
             <TreeNode icon={<FactoryIcon />} label="Farm origin" accent="orange">
                 {batch.farm ? (
                     <FarmCredentials farm={batch.farm} batch={batch} />
@@ -126,9 +126,9 @@ function TraceTree({ batch }: { batch: EggBatch }) {
                 )}
             </TreeNode>
 
-            <div className="ml-5 flex h-8 items-center border-l-2 border-dashed border-orange-300 pl-4 dark:border-orange-400/30">
-                <span className="text-[10px] font-bold tracking-widest text-orange-500 uppercase">
-                    handoff
+            <div className="ml-4 flex h-9 items-center border-l-2 border-dashed border-orange-300 pl-5 dark:border-orange-400/30">
+                <span className="rounded-full bg-yellow-100 px-2 py-1 text-[9px] font-bold tracking-[0.16em] text-orange-700 uppercase dark:bg-yellow-400/15 dark:text-yellow-300">
+                    handoff recorded
                 </span>
             </div>
 
@@ -204,18 +204,6 @@ function SectionHeader({
     );
 }
 
-function RoleBadge({ role }: { role?: string }) {
-    if (!role) {
-        return null;
-    }
-
-    return (
-        <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-orange-500 px-1.5 py-0.5 font-pixel text-[10px] font-bold tracking-widest text-zinc-900">
-            {role.toUpperCase()}
-        </span>
-    );
-}
-
 function EmptySection({ children }: { children: React.ReactNode }) {
     return (
         <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-zinc-50 py-3 font-pixel text-sm tracking-wide text-zinc-900/40 dark:border-zinc-100/25 dark:bg-zinc-800/40 dark:text-zinc-100/40">
@@ -230,8 +218,8 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
     }
 
     return (
-        <div className="rounded-xl border border-orange-100 bg-white p-4 dark:border-orange-400/15 dark:bg-zinc-900/20">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-orange-100 bg-orange-50/30 p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [&>div]:rounded-lg [&>div]:border [&>div]:border-orange-100 [&>div]:bg-white [&>div]:p-3 dark:[&>div]:border-white/[0.06] dark:[&>div]:bg-zinc-900/30">
                 {/* Essential fields */}
                 <div className="flex items-start gap-2">
                     <BusinessIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
@@ -271,7 +259,7 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
                     </div>
                 </div>
                 {/* Detailed fields */}
-                <div className="col-span-full grid grid-cols-2 gap-3 border-t border-orange-100 pt-3 sm:grid-cols-3 dark:border-white/[0.06]">
+                <div className="col-span-full grid grid-cols-2 gap-2 border-t border-orange-100 pt-3 sm:grid-cols-3 dark:border-white/[0.06]">
                     <div className="flex items-start gap-2">
                         <PackageIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
                         <div className="min-w-0">
@@ -384,32 +372,34 @@ function DistributorBlock({
     }
 
     return (
-        <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-4 dark:border-orange-400/20 dark:bg-orange-500/5">
+        <div className="rounded-xl border border-yellow-200 bg-yellow-50/70 p-4 shadow-sm dark:border-yellow-400/20 dark:bg-yellow-400/5">
             <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white dark:bg-orange-500/20">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-zinc-900 shadow-sm">
                     <TruckIcon />
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <RoleBadge role="logistics" />
+                        <span className="rounded-full bg-orange-500 px-2 py-1 text-[9px] font-bold tracking-[0.14em] text-white uppercase">
+                            logistics
+                        </span>
                         <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
                             {distributorName}
                         </span>
                     </div>
-                    <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                    <p className="mt-1 text-xs font-medium text-zinc-900/60 dark:text-zinc-100/60">
                         {distributorQuantity} tray{distributorQuantity !== 1 ? 's' : ''} received
                     </p>
                     {distLogs.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-3 flex items-center gap-2 rounded-lg border border-yellow-200 bg-white/70 px-3 py-2 text-xs dark:border-yellow-400/15 dark:bg-zinc-900/20">
+                            <TruckIcon />
                             {distLogs.map((log) => (
                                 <span
                                     key={log.id}
-                                    className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
+                                    className="min-w-0 truncate font-semibold text-zinc-900 dark:text-zinc-100"
                                 >
                                     {log.quantity_trays > 0 &&
                                         `${log.quantity_trays} TRAY${log.quantity_trays !== 1 ? 'S' : ''} `}
-                                    {log.from_user?.name} →
-                                    {log.to_user?.name}
+                                    {log.from_user?.name} to {log.to_user?.name}
                                 </span>
                             ))}
                         </div>
