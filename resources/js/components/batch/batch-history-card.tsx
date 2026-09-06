@@ -1,4 +1,4 @@
-import { ChevronDown, QrCode, Truck } from 'lucide-react';
+import { ChevronDown, ChevronRight, QrCode, Truck } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
@@ -20,13 +20,16 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
             return;
         }
 
-        if (expanded) {
-            setContentHeight(contentRef.current.scrollHeight);
-        } else {
-            const timer = setTimeout(() => setContentHeight(0), 200);
+        const updateHeight = () => {
+            setContentHeight(expanded ? contentRef.current?.scrollHeight ?? 0 : 0);
+        };
 
-            return () => clearTimeout(timer);
-        }
+        updateHeight();
+
+        const observer = new ResizeObserver(updateHeight);
+        observer.observe(contentRef.current);
+
+        return () => observer.disconnect();
     }, [expanded]);
 
     return (
@@ -118,7 +121,12 @@ function TraceTree({ batch }: { batch: EggBatch }) {
 
     return (
         <div className="rounded-xl border border-orange-100 bg-white/80 p-4 shadow-sm dark:border-orange-400/15 dark:bg-zinc-900/20">
-            <TreeNode icon={<FactoryIcon />} label="Farm origin" accent="orange">
+            <TreeNode
+                icon={<FactoryIcon />}
+                label="Farm origin"
+                summary={batch.farm?.name ?? 'Farm credentials'}
+                accent="orange"
+            >
                 {batch.farm ? (
                     <FarmCredentials farm={batch.farm} batch={batch} />
                 ) : (
@@ -132,7 +140,12 @@ function TraceTree({ batch }: { batch: EggBatch }) {
                 </span>
             </div>
 
-            <TreeNode icon={<Truck className="size-4 stroke-[2.5]" />} label="Distributor" accent="yellow">
+            <TreeNode
+                icon={<Truck className="size-4 stroke-[2.5]" />}
+                label="Distributor"
+                summary={distributor?.name ?? 'Distributor credentials'}
+                accent="yellow"
+            >
                 <DistributorBlock distHolding={distributor} distLogs={distributorLogs} />
             </TreeNode>
         </div>
@@ -142,17 +155,26 @@ function TraceTree({ batch }: { batch: EggBatch }) {
 function TreeNode({
     icon,
     label,
+    summary,
     accent,
     children,
 }: {
     icon: React.ReactNode;
     label: string;
+    summary: string;
     accent: 'orange' | 'yellow';
     children: React.ReactNode;
 }) {
+    const [open, setOpen] = useState(false);
+
     return (
         <section className="relative">
-            <div className="mb-2 flex items-center gap-2.5">
+            <button
+                type="button"
+                onClick={() => setOpen((current) => !current)}
+                className="mb-2 flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                aria-expanded={open}
+            >
                 <span
                     className={cn(
                         'flex size-9 shrink-0 items-center justify-center rounded-lg border text-zinc-900 shadow-sm',
@@ -163,13 +185,25 @@ function TreeNode({
                 >
                     {icon}
                 </span>
-                <h3 className="text-xs font-bold tracking-[0.16em] text-zinc-900 uppercase dark:text-zinc-100">
-                    {label}
-                </h3>
-            </div>
-            <div className="ml-4 border-l-2 border-orange-200 pl-5 dark:border-orange-400/20">
-                {children}
-            </div>
+                <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-bold tracking-[0.16em] text-zinc-900 uppercase dark:text-zinc-100">
+                        {label}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
+                        {summary}
+                    </span>
+                </span>
+                {open ? (
+                    <ChevronDown className="size-4 shrink-0 text-orange-500" />
+                ) : (
+                    <ChevronRight className="size-4 shrink-0 text-orange-500" />
+                )}
+            </button>
+            {open && (
+                <div className="ml-4 border-l-2 border-orange-200 pl-5 dark:border-orange-400/20">
+                    {children}
+                </div>
+            )}
         </section>
     );
 }
