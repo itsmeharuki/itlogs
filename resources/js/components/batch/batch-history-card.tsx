@@ -104,93 +104,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                         />
 
                         {batch.farm ? (
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                                <CredentialRow
-                                    icon={BusinessIcon}
-                                    label="Business Name"
-                                    value={batch.farm.business_name ?? '-'}
-                                />
-                                <CredentialRow
-                                    icon={UserIcon}
-                                    label="Farmer"
-                                    value={batch.farm.name ?? '-'}
-                                />
-                                <CredentialRow
-                                    icon={MapPinIcon}
-                                    label="Location"
-                                    value={[
-                                        batch.farm.region,
-                                        batch.farm.province,
-                                        batch.farm.city,
-                                        batch.farm.barangay,
-                                    ].filter(Boolean).join(', ') ?? '-'}
-                                />
-                                <CredentialRow
-                                    icon={PhoneIcon}
-                                    label="Mobile"
-                                    value={batch.farm.mobile ?? '-'}
-                                />
-                                <CredentialRow
-                                    icon={EnvelopeIcon}
-                                    label="Email"
-                                    value={batch.farm.business_email ?? '-'}
-                                />
-                                <CredentialRow
-                                    icon={PackageIcon}
-                                    label="Flock ID"
-                                    value={batch.flock_id}
-                                />
-                                <CredentialRow
-                                    icon={CoopIcon}
-                                    label="Coop No."
-                                    value={batch.coop_number}
-                                />
-                                <CredentialRow
-                                    icon={CalendarIcon}
-                                    label="Laying Date"
-                                    value={formatDate(batch.laying_date)}
-                                />
-                                <CredentialRow
-                                    icon={ClockIcon}
-                                    label="Laying Time"
-                                    value={batch.laying_time_batch}
-                                />
-                                <CredentialRow
-                                    icon={EggIcon}
-                                    label="Egg Grade"
-                                    value={batch.egg_grade}
-                                />
-                                <CredentialRow
-                                    icon={ShellIcon}
-                                    label="Shell Quality"
-                                    value={batch.shell_quality}
-                                />
-                                <CredentialRow
-                                    icon={CountIcon}
-                                    label="Quantity"
-                                    value={`${batch.quantity_trays} trays · ${batch.total_egg_count} eggs`}
-                                />
-                                <CredentialRow
-                                    icon={ClockIcon}
-                                    label="Expires"
-                                    value={formatDate(batch.expiry_date)}
-                                />
-                                <CredentialRow
-                                    icon={TimerIcon}
-                                    label="Shelf Life"
-                                    value={`${batch.shelf_life_days} days`}
-                                />
-                                <CredentialRow
-                                    icon={HenIcon}
-                                    label="Hen Age"
-                                    value={`${batch.hen_age_weeks} weeks`}
-                                />
-                                <CredentialRow
-                                    icon={CertificateIcon}
-                                    label="Health Cert No."
-                                    value={batch.health_cert_no}
-                                />
-                            </div>
+                            <FarmCredentials farm={batch.farm} batch={batch} />
                         ) : (
                             <EmptySection>Farm profile not available</EmptySection>
                         )}
@@ -215,56 +129,8 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                             }
                         />
 
-                        {/* Distributor credential card */}
-                        {distHolding ? (
-                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800/60">
-                                <div className="flex flex-wrap items-center gap-2 mb-2">
-                                    <RoleBadge role="logistics" />
-                                    <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                        {distHolding.name}
-                                    </span>
-                                </div>
-                                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                                    CURRENT CUSTODIAN
-                                </p>
-                                {distLogs.length > 0 && (
-                                    <div className="mt-2 flex flex-wrap gap-2">
-                                        {distLogs.map((log) => (
-                                            <span
-                                                key={log.id}
-                                                className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
-                                            >
-                                                {log.quantity_trays > 0 &&
-                                                    `${log.quantity_trays} TRAY{log.quantity_trays !== 1 ? 'S' : ''} `}
-                                                {log.from_user?.name} →
-                                                {log.to_user?.name}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ) : distLogs.length > 0 ? (
-                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800/60">
-                                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                                    LAST TRANSFER
-                                </p>
-                                <div className="mt-1 flex flex-wrap items-center gap-2">
-                                    <RoleBadge role={distLogs[distLogs.length - 1]?.to_user?.role} />
-                                    <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                        {distLogs[distLogs.length - 1]?.to_user?.name}
-                                    </span>
-                                    <span className="text-zinc-900/40 dark:text-zinc-100/40">-&gt;</span>
-                                    <RoleBadge
-                                        role={distLogs[distLogs.length - 1]?.from_user?.role ?? 'FARM'}
-                                    />
-                                    <span className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                        {distLogs[distLogs.length - 1]?.from_user?.name}
-                                    </span>
-                                </div>
-                            </div>
-                        ) : (
-                            <EmptySection>No distributor yet — scan QR to receive</EmptySection>
-                        )}
+                        <DistributorBlock distHolding={distHolding} distLogs={distLogs} />
+                        )
 
                         {distLogs.length > 0 && (
                             <div className="mt-3">
@@ -285,55 +151,8 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                             }
                         />
 
-                        {retailHolding ? (
-                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800/60">
-                                <div className="flex flex-wrap items-center gap-2 mb-2">
-                                    <RoleBadge role="retail" />
-                                    <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                        {retailHolding.name}
-                                    </span>
-                                </div>
-                                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                                    CURRENT STOCK
-                                </p>
-                                {retailLogs.length > 0 && (
-                                    <div className="mt-2 flex flex-wrap gap-2">
-                                        {retailLogs.map((log) => (
-                                            <span
-                                                key={log.id}
-                                                className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
-                                            >
-                                                {log.quantity_trays > 0 &&
-                                                    `${log.quantity_trays} TRAY{log.quantity_trays !== 1 ? 'S' : ''} `}
-                                                {log.from_user?.name} →
-                                                {log.to_user?.name}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ) : retailLogs.length > 0 ? (
-                            <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-3 dark:border-zinc-100/25 dark:bg-zinc-800/60">
-                                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                                    LAST TRANSFER
-                                </p>
-                                <div className="mt-1 flex flex-wrap items-center gap-2">
-                                    <RoleBadge role={retailLogs[retailLogs.length - 1]?.to_user?.role} />
-                                    <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                                        {retailLogs[retailLogs.length - 1]?.to_user?.name}
-                                    </span>
-                                    <span className="text-zinc-900/40 dark:text-zinc-100/40">-&gt;</span>
-                                    <RoleBadge
-                                        role={retailLogs[retailLogs.length - 1]?.from_user?.role ?? 'DISTRIBUTOR'}
-                                    />
-                                    <span className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                        {retailLogs[retailLogs.length - 1]?.from_user?.name}
-                                    </span>
-                                </div>
-                            </div>
-                        ) : (
-                            <EmptySection>No retailer yet — scan QR to receive</EmptySection>
-                        )}
+                        <RetailerBlock retailHolding={retailHolding} retailLogs={retailLogs} />
+                        )
 
                         {retailLogs.length > 0 && (
                             <div className="mt-3">
@@ -394,35 +213,231 @@ function RoleBadge({ role }: { role?: string }) {
     );
 }
 
-function CredentialRow({
-    icon: Icon,
-    label,
-    value,
-}: {
-    icon: React.ComponentType<{ className?: string }>;
-    label: string;
-    value: string;
-}) {
-    return (
-        <div className="flex items-start gap-2">
-            <Icon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
-            <div className="min-w-0">
-                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                    {label}
-                </p>
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {value}
-                </p>
-            </div>
-        </div>
-    );
-}
-
 function EmptySection({ children }: { children: React.ReactNode }) {
     return (
         <p className="rounded-xl border-2 border-dashed border-zinc-900 bg-zinc-50 py-3 font-pixel text-sm tracking-wide text-zinc-900/40 dark:border-zinc-100/25 dark:bg-zinc-800/40 dark:text-zinc-100/40">
             {children}
         </p>
+    );
+}
+
+function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBatch }) {
+    if (!farm) return null;
+    return (
+        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
+            <div className="grid grid-cols-1 gap-y-3">
+                {/* Essential fields */}
+                <div className="flex items-start gap-2">
+                    <BusinessIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">BUSINESS NAME</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{farm.business_name ?? '-'}</p>
+                    </div>
+                </div>
+                <div className="flex items-start gap-2">
+                    <UserIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">FARMER</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{farm.name ?? '-'}</p>
+                    </div>
+                </div>
+                <div className="flex items-start gap-2">
+                    <MapPinIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">LOCATION</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {[farm.region, farm.province, farm.city, farm.barangay].filter(Boolean).join(', ') ?? '-'}
+                        </p>
+                    </div>
+                </div>
+                <div className="flex items-start gap-2">
+                    <PhoneIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">MOBILE</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{farm.mobile ?? '-'}</p>
+                    </div>
+                </div>
+                <div className="flex items-start gap-2">
+                    <EnvelopeIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">EMAIL</p>
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{farm.business_email ?? '-'}</p>
+                    </div>
+                </div>
+                {/* Detailed fields */}
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="flex items-start gap-2">
+                        <PackageIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">FLOCK ID</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.flock_id}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <CoopIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">COOP NO.</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.coop_number}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <CalendarIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">LAYING DATE</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{formatDate(batch.laying_date)}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <ClockIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">LAYING TIME</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.laying_time_batch}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <EggIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">EGG GRADE</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.egg_grade}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <ShellIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">SHELL QUALITY</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.shell_quality}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <CountIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">QUANTITY</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.quantity_trays} trays · {batch.total_egg_count} eggs</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <ClockIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">EXPIRES</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{formatDate(batch.expiry_date)}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <TimerIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">SHELF LIFE</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.shelf_life_days} days</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <HenIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">HEN AGE</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.hen_age_weeks} weeks</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <CertificateIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                        <div className="min-w-0">
+                            <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">HEALTH CERT NO.</p>
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{batch.health_cert_no}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function DistributorBlock({
+    distHolding,
+    distLogs,
+}: {
+    distHolding: import('@/types').Holding | undefined;
+    distLogs: EggBatch['custody_logs'];
+}) {
+    return (
+        <div className="rounded-xl border-2 border-orange-500 bg-brand-white p-4 dark:border-orange-400/30 dark:bg-zinc-800/60">
+            <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white dark:bg-orange-500/20">
+                    <TruckIcon />
+                </div>
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <RoleBadge role="logistics" />
+                        <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
+                            {distHolding?.name ?? 'No distributor custody yet'}
+                        </span>
+                    </div>
+                    <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                        {distHolding
+                            ? `${distHolding.quantity_trays} tray${distHolding.quantity_trays !== 1 ? 's' : ''} in custody`
+                            : 'No distributor custody yet'}
+                    </p>
+                    {distLogs.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {distLogs.map((log) => (
+                                <span
+                                    key={log.id}
+                                    className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
+                                >
+                                    {log.quantity_trays > 0 &&
+                                        `${log.quantity_trays} TRAY${log.quantity_trays !== 1 ? 'S' : ''} `}
+                                    {log.from_user?.name} →
+                                    {log.to_user?.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function RetailerBlock({
+    retailHolding,
+    retailLogs,
+}: {
+    retailHolding: import('@/types').Holding | undefined;
+    retailLogs: EggBatch['custody_logs'];
+}) {
+    return (
+        <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-4 dark:border-zinc-100/25 dark:bg-zinc-800/60">
+            <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-zinc-900 dark:bg-yellow-400/20">
+                    <StoreIcon />
+                </div>
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <RoleBadge role="retail" />
+                        <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
+                            {retailHolding?.name ?? 'No retailer custody yet'}
+                        </span>
+                    </div>
+                    <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                        {retailHolding
+                            ? `${retailHolding.quantity_trays} tray${retailHolding.quantity_trays !== 1 ? 's' : ''} in stock`
+                            : 'No retailer custody yet'}
+                    </p>
+                    {retailLogs.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {retailLogs.map((log) => (
+                                <span
+                                    key={log.id}
+                                    className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
+                                >
+                                    {log.quantity_trays > 0 &&
+                                        `${log.quantity_trays} TRAY${log.quantity_trays !== 1 ? 'S' : ''} `}
+                                    {log.from_user?.name} →
+                                    {log.to_user?.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -443,7 +458,7 @@ function FactoryIcon() {
 function TruckIcon() {
     return (
         <svg
-            className="size-4.5 stroke-[2.5] fill-none"
+            className="size-4 stroke-[2.5] fill-none"
             viewBox="0 0 24 24"
             aria-hidden="true"
         >
@@ -455,7 +470,7 @@ function TruckIcon() {
 function StoreIcon() {
     return (
         <svg
-            className="size-4.5 stroke-[2.5] fill-none"
+            className="size-4 stroke-[2.5] fill-none"
             viewBox="0 0 24 24"
             aria-hidden="true"
         >
