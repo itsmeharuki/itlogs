@@ -1,7 +1,5 @@
 import { QrCode as QrCodeIcon } from 'lucide-react';
 import { useState } from 'react';
-import { QrCode } from '@/components/verification/qr-code';
-import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -10,6 +8,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { formatDate } from '@/lib/utils';
 import type { EggBatch } from '@/types';
 
@@ -24,6 +24,7 @@ type Props = {
      *  already lives elsewhere (e.g. inside an expandable card). */
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    trigger?: React.ReactNode;
 };
 
 /**
@@ -44,6 +45,7 @@ export function ShowBatchQr({
     description,
     open: controlledOpen,
     onOpenChange: controlledOnOpenChange,
+    trigger,
 }: Props) {
     const [internalOpen, setInternalOpen] = useState(false);
 
@@ -55,7 +57,11 @@ export function ShowBatchQr({
 
     return (
         <>
-            {!isControlled && (
+            {!isControlled && trigger ? (
+                <button type="button" onClick={() => setInternalOpen(true)}>
+                    {trigger}
+                </button>
+            ) : !isControlled ? (
                 <Button
                     type="button"
                     variant="outline"
@@ -66,7 +72,7 @@ export function ShowBatchQr({
                     <QrCodeIcon className="size-3.5" />
                     Show QR
                 </Button>
-            )}
+            ) : null}
 
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent

@@ -1,10 +1,9 @@
-import { ArrowRight, CheckCircle2, ChevronDown, Truck } from 'lucide-react';
+import { ArrowRight, ChevronDown, CheckCircle2, QrCode, Truck } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
-import { CustodyTimeline } from '@/components/batch/custody-timeline';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { cn, formatDate } from '@/lib/utils';
-import type { EggBatch, Holding } from '@/types';
+import type { CustodyLog, EggBatch, Holding } from '@/types';
 
 type Props = {
     batch: EggBatch;
@@ -31,12 +30,8 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     }, [expanded]);
 
     const logs = batch.custody_logs ?? [];
-    const farmLogs = logs.filter((l) => l.action === 'MINTED' || l.from_user?.role === 'farm' || l.to_user?.role === 'farm');
-    const distLogs = logs.filter((l) => l.from_user?.role === 'logistics' || l.to_user?.role === 'logistics');
-
-
-    const distHolding = batch.holdings?.find(
-        (h) => h.role === 'logistics' && h.quantity_trays > 0
+    const custodyLogs = logs.filter(
+        (log) => log.action === 'MINTED' || log.action === 'ACCEPTED',
     );
 
     return (
@@ -91,68 +86,23 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                     <div className="border-t border-orange-100 dark:border-white/[0.06]" />
                 )}
                 <div ref={contentRef} className="bg-[linear-gradient(180deg,rgba(255,247,237,0.5),transparent_35%)] px-4 pb-5 pt-4 dark:bg-[linear-gradient(180deg,rgba(124,45,18,0.08),transparent_35%)]">
-                    <div className="flex flex-col gap-5">
-                        <div className="flex items-center gap-2 rounded-xl border border-orange-100 bg-white px-3 py-2.5 dark:border-orange-400/15 dark:bg-zinc-900/30">
-                            <CheckCircle2 className="size-4 shrink-0 text-orange-500" />
-                            <div className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                                <span className="truncate">Farm</span>
-                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
-                                <span className="truncate">Distributor</span>
-                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
-                                <span className="truncate">Your shelf</span>
-                            </div>
-                            <span className="shrink-0 rounded-full bg-yellow-400 px-2 py-1 text-[9px] font-bold tracking-wide text-zinc-900">TRACEABLE</span>
-                        </div>
-                        {/* ════════════════════════════════════════════
-                            SECTION 1 — FARM ORIGIN
-                        ════════════════════════════════════════════ */}
-                        <SectionHeader
-                            icon={<FactoryIcon />}
-                            title="Farm Origin"
-                            subtitle={formatDate(batch.laying_date)}
-                        />
+                    <div className="flex flex-col gap-4">
+                        <CustodyFlow logs={custodyLogs} />
 
-                        {batch.farm ? (
-                            <FarmCredentials farm={batch.farm} batch={batch} />
-                        ) : (
-                            <EmptySection>Farm profile not available</EmptySection>
-                        )}
-
-                        {/* Farm custody events */}
-                        {farmLogs.length > 0 && (
-                            <div className="mt-3">
-                                <CustodyTimeline logs={farmLogs} farm={batch.farm} hideTitle={true} />
-                            </div>
-                        )}
-
-                        {/* ════════════════════════════════════════════
-                            SECTION 2 — DISTRIBUTOR
-                        ════════════════════════════════════════════ */}
-                        <SectionHeader
-                            icon={<TruckIcon />}
-                            title="Distributor"
-                            subtitle={
-                                distHolding
-                                    ? `${distHolding.name} · ${distHolding.quantity_trays} tray${distHolding.quantity_trays !== 1 ? 's' : ''} in custody`
-                                    : 'No distributor custody yet'
-                            }
-                        />
-
-                        <DistributorBlock distHolding={distHolding} distLogs={distLogs} />
-
-                        {distLogs.length > 0 && (
-                            <div className="mt-3">
-                                <CustodyTimeline logs={distLogs} />
-                            </div>
-                        )}
-
-
-                        {/* ── Show QR action ── */}
-                        <div className="flex justify-end border-t border-orange-100 pt-4 dark:border-white/[0.06]">
+                        <div className="flex items-center justify-between gap-3 border-t border-orange-100 pt-3 dark:border-white/[0.06]">
+                            <p className="text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
+                                Scan to verify this batch's farm-to-shelf record.
+                            </p>
                             <ShowBatchQr
                                 batch={batch}
-                                title="Show QR to customer"
-                                description="Display this QR on your screen or download it as a PNG. When a customer scans it, they see the batch's farm-to-shelf history — scanning doesn't change your stock."
+                                title="Show QR"
+                                description="Display this QR on your screen or download it as a PNG."
+                                trigger={
+                                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-orange-600">
+                                        <QrCode className="size-3.5" />
+                                        Show QR
+                                    </span>
+                                }
                             />
                         </div>
                     </div>
@@ -162,8 +112,58 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     );
 }
 
+function CustodyFlow({ logs }: { logs: CustodyLog[] }) {
+    if (logs.length === 0) {
+        return <EmptySection>No custody history available yet.</EmptySection>;
+    }
+
+    return (
+        <div className="rounded-xl border border-orange-100 bg-white p-3 dark:border-orange-400/15 dark:bg-zinc-900/20">
+            <div className="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] text-orange-600 uppercase dark:text-orange-400">
+                <CheckCircle2 className="size-3.5" />
+                Custody history
+            </div>
+            <div className="flex flex-col">
+                {logs.map((log, index) => {
+                    const from = log.from_user
+                        ? `${log.from_user.role?.toUpperCase() ?? 'USER'} ${log.from_user.name}`
+                        : 'SYSTEM';
+                    const to = log.to_user
+                        ? `${log.to_user.role?.toUpperCase() ?? 'USER'} ${log.to_user.name}`
+                        : 'RECORDED';
+
+                    return (
+                        <div key={log.id} className="flex items-stretch gap-3">
+                            <div className="flex w-5 shrink-0 flex-col items-center">
+                                <span className="mt-1.5 size-3 rounded-full border-2 border-orange-500 bg-yellow-400" />
+                                {index < logs.length - 1 && <span className="w-px flex-1 bg-orange-200 dark:bg-orange-400/25" />}
+                            </div>
+                            <div className="flex min-w-0 flex-1 items-center gap-2 pb-3 last:pb-0">
+                                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {from}
+                                </p>
+                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
+                                <p className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                    {to}
+                                </p>
+                                {log.quantity_trays > 0 && (
+                                    <span className="shrink-0 rounded-md bg-yellow-400 px-2 py-1 text-[9px] font-bold tracking-wide text-zinc-900">
+                                        {log.quantity_trays} TRAYS RECEIVED
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 // ── Sub-components ────────────────────────────────────────────────────────
 
+// Legacy detail helpers remain available for the farm/distributor history variants.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function SectionHeader({
     icon,
     title,
@@ -210,6 +210,7 @@ function EmptySection({ children }: { children: React.ReactNode }) {
     );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBatch }) {
     if (!farm) {
         return null;
@@ -341,6 +342,7 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
     );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function DistributorBlock({
     distHolding,
     distLogs,
@@ -403,6 +405,7 @@ function DistributorBlock({
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FactoryIcon() {
     return (
         <svg
