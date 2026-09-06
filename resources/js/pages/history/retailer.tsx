@@ -21,7 +21,7 @@ export default function RetailerHistory({ batches, pagination }: Props) {
             <div className="flex flex-col gap-4 md:gap-6 lg:gap-10">
                 {/* ── Mobile Header ── */}
                 <div className="md:hidden">
-                    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-4 text-white shadow-xl shadow-orange-500/25">
                         <div className="flex items-start gap-4">
                             <img
                                 src="/images/mascot.png"
@@ -29,8 +29,8 @@ export default function RetailerHistory({ batches, pagination }: Props) {
                                 className="size-20 shrink-0 drop-shadow-md"
                             />
                             <div className="min-w-0 flex-1 pt-1">
-                                <p className="font-cartoon text-xl font-extrabold tracking-wide">{batches.length} Batches Received</p>
-                                <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
+                                <p className="font-cartoon text-lg font-extrabold tracking-wide">{batches.length} Batches Received</p>
+                                <p className="mt-1 text-[12px] leading-snug font-medium text-white/80">
                                     Full trail from farm to your shelf — tap a batch to see details.
                                 </p>
                             </div>

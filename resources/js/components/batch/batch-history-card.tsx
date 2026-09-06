@@ -88,7 +88,10 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                 className="overflow-hidden transition-all duration-200 ease-out"
                 style={{ height: expanded ? `${contentHeight}px` : '0px' }}
             >
-                <div ref={contentRef} className="px-4 pb-4 pt-3">
+                {expanded && (
+                    <div className="border-t border-zinc-200 dark:border-zinc-700 my-4"/>
+                )}
+                <div ref={contentRef} className="px-4 pb-4 pt-3 bg-white dark:bg-zinc-800/50">
                     <div className="flex flex-col gap-5">
                         {/* ════════════════════════════════════════════
                             SECTION 1 — FARM ORIGIN
