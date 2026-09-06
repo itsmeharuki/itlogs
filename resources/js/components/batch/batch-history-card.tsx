@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, QrCode, Truck } from 'lucide-react';
+import { ChevronDown, ChevronRight, Factory, QrCode, Truck } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
@@ -122,7 +122,7 @@ function TraceTree({ batch }: { batch: EggBatch }) {
     return (
         <div className="rounded-xl border border-orange-100 bg-white/80 p-4 shadow-sm dark:border-orange-400/15 dark:bg-zinc-900/20">
             <TreeNode
-                icon={<FactoryIcon />}
+                icon={<Factory className="size-4 stroke-[2.5]" />}
                 label="Farm origin"
                 summary={batch.farm?.name ?? 'Farm credentials'}
                 accent="orange"
@@ -134,7 +134,7 @@ function TraceTree({ batch }: { batch: EggBatch }) {
                 )}
             </TreeNode>
 
-            <div className="ml-4 flex h-9 items-center border-l-2 border-dashed border-orange-300 pl-5 dark:border-orange-400/30">
+            <div className="ml-6 flex h-12 items-center border-l-2 border-dashed border-orange-300 pl-5 dark:border-orange-400/30">
                 <span className="rounded-full bg-yellow-100 px-2 py-1 text-[9px] font-bold tracking-[0.16em] text-orange-700 uppercase dark:bg-yellow-400/15 dark:text-yellow-300">
                     handoff recorded
                 </span>
@@ -172,7 +172,12 @@ function TreeNode({
             <button
                 type="button"
                 onClick={() => setOpen((current) => !current)}
-                className="mb-2 flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-orange-50 dark:hover:bg-orange-500/10"
+                className={cn(
+                    'mb-2 flex min-h-14 w-full items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left transition-colors',
+                    open
+                        ? 'border-orange-100 bg-orange-50/70 dark:border-orange-400/15 dark:bg-orange-500/10'
+                        : 'border-transparent hover:bg-orange-50 dark:hover:bg-orange-500/10',
+                )}
                 aria-expanded={open}
             >
                 <span
@@ -200,7 +205,7 @@ function TreeNode({
                 )}
             </button>
             {open && (
-                <div className="ml-4 border-l-2 border-orange-200 pl-5 dark:border-orange-400/20">
+                <div className="ml-6 border-l-2 border-orange-200 pl-5 pt-1 dark:border-orange-400/20">
                     {children}
                 </div>
             )}
@@ -498,18 +503,6 @@ function DistributorBlock({
 
 
 // ── Icons ──────────────────────────────────────────────────────────────────
-
-function FactoryIcon() {
-    return (
-        <svg
-            className="size-4.5 stroke-[2.5] fill-none"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
-            <path d="M2 20V8h20v12H2Zm2-2h16v-1H4v1Zm0-4h16v-1H4v1Zm0-4h16V9H4v1Z" />
-        </svg>
-    );
-}
 
 const BusinessIcon = (props: { className?: string }) => (
     <svg className={props.className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
