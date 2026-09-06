@@ -87,6 +87,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
             <div
                 className="overflow-hidden transition-all duration-200 ease-out"
                 style={{ height: expanded ? `${contentHeight}px` : '0px' }}
+                aria-hidden={!expanded}
             >
                 {expanded && (
                     <div className="border-t border-zinc-200 dark:border-zinc-700 my-4"/>
@@ -368,14 +369,14 @@ function SectionHeader({
 }) {
     return (
         <div className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-orange-500 bg-orange-500 text-white dark:border-orange-400 dark:bg-orange-500/20 dark:text-orange-400">
                 {icon}
             </span>
             <div>
-                <h3 className="font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
+                <h3 className="font-cartoon text-sm font-bold tracking-wide text-orange-600 uppercase dark:text-orange-400">
                     {title}
                 </h3>
-                <p className="text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
+                <p className="text-[10px] font-pixel tracking-wide text-orange-500 dark:text-orange-400/50">
                     {subtitle}
                 </p>
             </div>
