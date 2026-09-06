@@ -1,10 +1,10 @@
-import { ChevronDown, Truck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, Truck } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { CustodyTimeline } from '@/components/batch/custody-timeline';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
-import { cn, formatDate, formatDateTime } from '@/lib/utils';
-import type { EggBatch } from '@/types';
+import { cn, formatDate } from '@/lib/utils';
+import type { EggBatch, Holding } from '@/types';
 
 type Props = {
     batch: EggBatch;
@@ -17,11 +17,15 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
 
     useEffect(() => {
-        if (!contentRef.current) return;
+        if (!contentRef.current) {
+            return;
+        }
+
         if (expanded) {
             setContentHeight(contentRef.current.scrollHeight);
         } else {
             const timer = setTimeout(() => setContentHeight(0), 200);
+
             return () => clearTimeout(timer);
         }
     }, [expanded]);
@@ -36,14 +40,14 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     );
 
     return (
-        <div className="rounded-2xl border border-zinc-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50 overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-[0_8px_30px_-18px_rgba(234,88,12,0.45)] dark:border-orange-400/15 dark:bg-zinc-800/50">
             {/* ── Header ── */}
             <button
                 type="button"
                 onClick={() => setExpanded((p) => !p)}
-                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-zinc-50/70 active:bg-zinc-50 dark:hover:bg-zinc-800/30 dark:active:bg-zinc-800/40"
+                className="flex w-full items-center gap-3 border-b border-orange-100/80 bg-gradient-to-r from-orange-50/70 via-white to-yellow-50/50 p-4 text-left transition-colors hover:from-orange-100/70 hover:to-yellow-100/60 active:bg-orange-50 dark:border-white/[0.06] dark:from-orange-500/10 dark:via-zinc-800/50 dark:to-yellow-400/5 dark:hover:from-orange-500/15"
             >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-orange-500 text-white shadow-sm dark:border-orange-400/20 dark:bg-orange-500/20 dark:text-orange-300">
                     <Truck className="size-5 stroke-[2.5] text-orange-600 dark:text-orange-400" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -58,17 +62,17 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                             {subtitle}
                         </p>
                     )}
-                    <p className="mt-1 text-[10px] leading-snug text-zinc-900/40 dark:text-zinc-100/40">
-                        {batch.egg_grade} · {batch.quantity_trays} trays · Laid{' '}
+                    <p className="mt-1 text-[11px] leading-snug font-medium text-zinc-900/50 dark:text-zinc-100/50">
+                        {batch.egg_grade} grade <span className="text-orange-500">•</span> {batch.quantity_trays} trays <span className="text-orange-500">•</span> Laid{' '}
                         {formatDate(batch.laying_date)}
                     </p>
                 </div>
                 <span
                     className={cn(
-                        'flex size-8 shrink-0 items-center justify-center rounded-lg border-2 transition-transform duration-200',
+                        'flex size-9 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200',
                         expanded
-                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                            : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-100',
+                            ? 'border-orange-500 bg-orange-500 text-white dark:border-orange-400 dark:bg-orange-500/20 dark:text-orange-300'
+                            : 'border-orange-200 bg-white text-orange-500 dark:border-orange-400/20 dark:bg-zinc-800 dark:text-orange-300',
                     )}
                 >
                     <ChevronDown
@@ -84,10 +88,21 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                 aria-hidden={!expanded}
             >
                 {expanded && (
-                    <div className="border-t border-zinc-200 dark:border-zinc-700 my-4"/>
+                    <div className="border-t border-orange-100 dark:border-white/[0.06]" />
                 )}
-                <div ref={contentRef} className="px-4 pb-4 pt-3">
+                <div ref={contentRef} className="bg-[linear-gradient(180deg,rgba(255,247,237,0.5),transparent_35%)] px-4 pb-5 pt-4 dark:bg-[linear-gradient(180deg,rgba(124,45,18,0.08),transparent_35%)]">
                     <div className="flex flex-col gap-5">
+                        <div className="flex items-center gap-2 rounded-xl border border-orange-100 bg-white px-3 py-2.5 dark:border-orange-400/15 dark:bg-zinc-900/30">
+                            <CheckCircle2 className="size-4 shrink-0 text-orange-500" />
+                            <div className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                                <span className="truncate">Farm</span>
+                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
+                                <span className="truncate">Distributor</span>
+                                <ArrowRight className="size-3.5 shrink-0 text-orange-500" />
+                                <span className="truncate">Your shelf</span>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-yellow-400 px-2 py-1 text-[9px] font-bold tracking-wide text-zinc-900">TRACEABLE</span>
+                        </div>
                         {/* ════════════════════════════════════════════
                             SECTION 1 — FARM ORIGIN
                         ════════════════════════════════════════════ */}
@@ -124,7 +139,6 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                         />
 
                         <DistributorBlock distHolding={distHolding} distLogs={distLogs} />
-                        )
 
                         {distLogs.length > 0 && (
                             <div className="mt-3">
@@ -134,7 +148,7 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
 
 
                         {/* ── Show QR action ── */}
-                        <div className="flex justify-end pt-1">
+                        <div className="flex justify-end border-t border-orange-100 pt-4 dark:border-white/[0.06]">
                             <ShowBatchQr
                                 batch={batch}
                                 title="Show QR to customer"
@@ -160,8 +174,8 @@ function SectionHeader({
     subtitle: string;
 }) {
     return (
-        <div className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-orange-500 bg-orange-500 text-white dark:border-orange-400 dark:bg-orange-500/20 dark:text-orange-400">
+        <div className="flex items-center gap-2.5 border-b border-orange-100 pb-2 dark:border-white/[0.06]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-orange-500 bg-orange-500 text-white shadow-sm dark:border-orange-400 dark:bg-orange-500/20 dark:text-orange-400">
                 {icon}
             </span>
             <div>
@@ -177,7 +191,9 @@ function SectionHeader({
 }
 
 function RoleBadge({ role }: { role?: string }) {
-    if (!role) return null;
+    if (!role) {
+        return null;
+    }
 
     return (
         <span className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-orange-500 px-1.5 py-0.5 font-pixel text-[10px] font-bold tracking-widest text-zinc-900">
@@ -195,10 +211,13 @@ function EmptySection({ children }: { children: React.ReactNode }) {
 }
 
 function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBatch }) {
-    if (!farm) return null;
+    if (!farm) {
+        return null;
+    }
+
     return (
-        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
-            <div className="grid grid-cols-1 gap-y-3">
+        <div className="rounded-xl border border-orange-100 bg-white p-4 dark:border-orange-400/15 dark:bg-zinc-900/20">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Essential fields */}
                 <div className="flex items-start gap-2">
                     <BusinessIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
@@ -238,7 +257,7 @@ function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBa
                     </div>
                 </div>
                 {/* Detailed fields */}
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                <div className="col-span-full grid grid-cols-2 gap-3 border-t border-orange-100 pt-3 sm:grid-cols-3 dark:border-white/[0.06]">
                     <div className="flex items-start gap-2">
                         <PackageIcon className="mt-0.5 shrink-0 size-3.5 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
                         <div className="min-w-0">
@@ -326,12 +345,25 @@ function DistributorBlock({
     distHolding,
     distLogs,
 }: {
-    distHolding: import('@/types').Holding | undefined;
+    distHolding: Holding | undefined;
     distLogs: EggBatch['custody_logs'];
 }) {
-    if (!distHolding) return null;
+    if (!distHolding) {
+        return (
+            <div className="flex items-center gap-3 rounded-xl border border-dashed border-orange-200 bg-orange-50/60 px-4 py-3 dark:border-orange-400/20 dark:bg-orange-500/5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-zinc-900">
+                    <TruckIcon />
+                </span>
+                <div>
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">No distributor custody yet</p>
+                    <p className="text-xs text-zinc-900/55 dark:text-zinc-100/55">The handoff will appear here once recorded.</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="rounded-xl border-2 border-orange-500 bg-brand-white p-4 dark:border-orange-400/30 dark:bg-zinc-800/60">
+        <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-4 dark:border-orange-400/20 dark:bg-orange-500/5">
             <div className="flex items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white dark:bg-orange-500/20">
                     <TruckIcon />
@@ -391,18 +423,6 @@ function TruckIcon() {
             aria-hidden="true"
         >
             <path d="M1M20 8h-4l-2-3H8l-2 3H4m10 4h4l-2 11h-8l-2-11h4M6 18h12v2H6v-2Z" />
-        </svg>
-    );
-}
-
-function StoreIcon() {
-    return (
-        <svg
-            className="size-4 stroke-[2.5] fill-none"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
-            <path d="M3 8h18M5 8V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2M5 8v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M5 8h14M13 12v4M11 12v4" />
         </svg>
     );
 }
