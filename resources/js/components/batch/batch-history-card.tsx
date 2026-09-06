@@ -128,7 +128,7 @@ function TraceTree({ batch }: { batch: EggBatch }) {
                 accent="orange"
             >
                 {batch.farm ? (
-                    <FarmCredentials farm={batch.farm} batch={batch} />
+                    <FarmCredentialList farm={batch.farm} batch={batch} />
                 ) : (
                     <EmptySection>Farm profile not available.</EmptySection>
                 )}
@@ -208,6 +208,56 @@ function TreeNode({
     );
 }
 
+function FarmCredentialList({ farm, batch }: { farm: NonNullable<EggBatch['farm']>; batch: EggBatch }) {
+    const rows = [
+        { icon: <BusinessIcon />, label: 'Business name', value: farm.business_name ?? '-' },
+        { icon: <UserIcon />, label: 'Farmer', value: farm.name ?? '-' },
+        {
+            icon: <MapPinIcon />,
+            label: 'Location',
+            value: [farm.region, farm.province, farm.city, farm.barangay].filter(Boolean).join(', ') || '-',
+        },
+        { icon: <PhoneIcon />, label: 'Mobile', value: farm.mobile ?? '-' },
+        { icon: <EnvelopeIcon />, label: 'Email', value: farm.business_email ?? '-' },
+        { icon: <PackageIcon />, label: 'Flock ID', value: batch.flock_id },
+        { icon: <CoopIcon />, label: 'Coop no.', value: batch.coop_number },
+        { icon: <CalendarIcon />, label: 'Laying date', value: formatDate(batch.laying_date) },
+        { icon: <ClockIcon />, label: 'Laying time', value: batch.laying_time_batch },
+        { icon: <EggIcon />, label: 'Egg grade', value: batch.egg_grade },
+        { icon: <ShellIcon />, label: 'Shell quality', value: batch.shell_quality },
+        {
+            icon: <CountIcon />,
+            label: 'Quantity',
+            value: `${batch.quantity_trays} trays · ${batch.total_egg_count} eggs`,
+        },
+        { icon: <ClockIcon />, label: 'Expires', value: formatDate(batch.expiry_date) },
+        { icon: <TimerIcon />, label: 'Shelf life', value: `${batch.shelf_life_days} days` },
+        { icon: <HenIcon />, label: 'Hen age', value: `${batch.hen_age_weeks} weeks` },
+        { icon: <CertificateIcon />, label: 'Health cert no.', value: batch.health_cert_no },
+    ];
+
+    return (
+        <div className="overflow-hidden rounded-xl border border-orange-100 bg-white dark:border-orange-400/15 dark:bg-zinc-900/20">
+            {rows.map((row) => (
+                <div
+                    key={row.label}
+                    className="grid grid-cols-[1.25rem_minmax(7rem,0.8fr)_minmax(0,1.5fr)] items-center gap-3 border-b border-orange-100 px-3 py-2.5 last:border-0 dark:border-white/[0.06]"
+                >
+                    <span className="flex size-5 items-center justify-center text-orange-500">
+                        {row.icon}
+                    </span>
+                    <span className="truncate text-[10px] font-bold tracking-[0.08em] text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                        {row.label}
+                    </span>
+                    <span className="min-w-0 truncate text-right text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {row.value}
+                    </span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
 // ── Sub-components ────────────────────────────────────────────────────────
 
 // Legacy detail helpers remain available for the farm/distributor history variants.
@@ -246,6 +296,7 @@ function EmptySection({ children }: { children: React.ReactNode }) {
     );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function FarmCredentials({ farm, batch }: { farm: EggBatch['farm']; batch: EggBatch }) {
     if (!farm) {
         return null;
