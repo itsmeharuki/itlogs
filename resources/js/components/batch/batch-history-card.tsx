@@ -29,16 +29,10 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
     const logs = batch.custody_logs ?? [];
     const farmLogs = logs.filter((l) => l.action === 'MINTED' || l.from_user?.role === 'farm' || l.to_user?.role === 'farm');
     const distLogs = logs.filter((l) => l.from_user?.role === 'logistics' || l.to_user?.role === 'logistics');
-    const retailLogs = logs.filter((l) => l.from_user?.role === 'retail' || l.to_user?.role === 'retail');
 
-    const farmHolding = batch.holdings?.find(
-        (h) => h.role === 'farm' && h.quantity_trays > 0
-    );
+
     const distHolding = batch.holdings?.find(
         (h) => h.role === 'logistics' && h.quantity_trays > 0
-    );
-    const retailHolding = batch.holdings?.find(
-        (h) => h.role === 'retail' && h.quantity_trays > 0
     );
 
     return (
@@ -138,27 +132,6 @@ export function BatchHistoryCard({ batch, subtitle }: Props) {
                             </div>
                         )}
 
-                        {/* ════════════════════════════════════════════
-                            SECTION 3 — RETAILER
-                        ════════════════════════════════════════════ */}
-                        <SectionHeader
-                            icon={<StoreIcon />}
-                            title="Retailer"
-                            subtitle={
-                                retailHolding
-                                    ? `${retailHolding.name} · ${retailHolding.quantity_trays} tray${retailHolding.quantity_trays !== 1 ? 's' : ''} in stock`
-                                    : 'No retailer custody yet'
-                            }
-                        />
-
-                        <RetailerBlock retailHolding={retailHolding} retailLogs={retailLogs} />
-                        )
-
-                        {retailLogs.length > 0 && (
-                            <div className="mt-3">
-                                <CustodyTimeline logs={retailLogs} />
-                            </div>
-                        )}
 
                         {/* ── Show QR action ── */}
                         <div className="flex justify-end pt-1">
@@ -356,6 +329,7 @@ function DistributorBlock({
     distHolding: import('@/types').Holding | undefined;
     distLogs: EggBatch['custody_logs'];
 }) {
+    if (!distHolding) return null;
     return (
         <div className="rounded-xl border-2 border-orange-500 bg-brand-white p-4 dark:border-orange-400/30 dark:bg-zinc-800/60">
             <div className="flex items-start gap-3">
@@ -366,13 +340,11 @@ function DistributorBlock({
                     <div className="flex flex-wrap items-center gap-2">
                         <RoleBadge role="logistics" />
                         <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                            {distHolding?.name ?? 'No distributor custody yet'}
+                            {distHolding.name}
                         </span>
                     </div>
                     <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                        {distHolding
-                            ? `${distHolding.quantity_trays} tray${distHolding.quantity_trays !== 1 ? 's' : ''} in custody`
-                            : 'No distributor custody yet'}
+                        {distHolding.quantity_trays} tray{distHolding.quantity_trays !== 1 ? 's' : ''} in custody
                     </p>
                     {distLogs.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -395,51 +367,7 @@ function DistributorBlock({
     );
 }
 
-function RetailerBlock({
-    retailHolding,
-    retailLogs,
-}: {
-    retailHolding: import('@/types').Holding | undefined;
-    retailLogs: EggBatch['custody_logs'];
-}) {
-    return (
-        <div className="rounded-xl border-2 border-zinc-900 bg-brand-white p-4 dark:border-zinc-100/25 dark:bg-zinc-800/60">
-            <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-yellow-400 text-zinc-900 dark:bg-yellow-400/20">
-                    <StoreIcon />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <RoleBadge role="retail" />
-                        <span className="font-cartoon text-base font-bold tracking-wide text-zinc-900 dark:text-zinc-100">
-                            {retailHolding?.name ?? 'No retailer custody yet'}
-                        </span>
-                    </div>
-                    <p className="mt-1 text-[10px] font-pixel tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                        {retailHolding
-                            ? `${retailHolding.quantity_trays} tray${retailHolding.quantity_trays !== 1 ? 's' : ''} in stock`
-                            : 'No retailer custody yet'}
-                    </p>
-                    {retailLogs.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            {retailLogs.map((log) => (
-                                <span
-                                    key={log.id}
-                                    className="inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 bg-yellow-100 px-2 py-0.5 font-pixel text-sm tracking-wide text-zinc-900 dark:border-zinc-100/25 dark:bg-yellow-400/20 dark:text-zinc-100"
-                                >
-                                    {log.quantity_trays > 0 &&
-                                        `${log.quantity_trays} TRAY${log.quantity_trays !== 1 ? 'S' : ''} `}
-                                    {log.from_user?.name} →
-                                    {log.to_user?.name}
-                                </span>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-}
+
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
