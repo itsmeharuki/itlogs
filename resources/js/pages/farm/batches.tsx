@@ -1,15 +1,16 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CirclePlus,
     Egg,
+    EllipsisVertical,
     Package,
     Search,
     Tag,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch/batch-form';
-import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -28,6 +35,7 @@ import {
 } from '@/components/ui/select';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatDate } from '@/lib/utils';
+import { show } from '@/routes/farm/batches';
 import type {
     BatchFilters,
     BatchStatus,
@@ -170,8 +178,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             {/* Mobile: native-style cards */}
                             <div className="flex flex-col md:hidden">
                                 {batches.map((batch) => (
-                                    <div
+                                    <Link
                                         key={batch.id}
+                                        href={show(batch.id)}
                                         className="flex items-center gap-3 border-b border-zinc-100 px-1 py-3.5 transition-colors active:bg-zinc-50 dark:border-white/5 dark:active:bg-zinc-800/50"
                                     >
                                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400">
@@ -190,7 +199,35 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
                                             </p>
                                         </div>
-                                    </div>
+                                        <div className="flex shrink-0 items-center gap-1">
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Actions for ${batch.reference_code}`}
+                                                        className="flex size-9 items-center justify-center rounded-lg text-zinc-400 active:scale-95 dark:text-zinc-500"
+                                                        onClick={(e) => e.preventDefault()}
+                                                    >
+                                                        <EllipsisVertical className="size-5" />
+                                                    </button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent
+                                                    align="end"
+                                                    className="w-44 rounded-xl border border-zinc-200 p-1 dark:border-zinc-100/25"
+                                                >
+                                                    <DropdownMenuItem
+                                                        asChild
+                                                        className="cursor-pointer rounded-lg py-2.5 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                    >
+                                                        <Link href={show(batch.id)}>
+                                                            <Tag className="size-4" />
+                                                            View Label
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </div>
+                                    </Link>
                                 ))}
                             </div>
 
@@ -228,6 +265,32 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                         batch.farm?.name}
                                                 </p>
                                             </div>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        size="icon"
+                                                        variant="outline"
+                                                        aria-label={`Actions for ${batch.reference_code}`}
+                                                        className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-200 hover:bg-yellow-100/70 dark:border-zinc-100/25"
+                                                    >
+                                                        <EllipsisVertical className="size-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent
+                                                    align="end"
+                                                    className="w-44 rounded-xl border border-zinc-200 p-1 dark:border-zinc-100/25"
+                                                >
+                                                    <DropdownMenuItem
+                                                        asChild
+                                                        className="cursor-pointer rounded-lg py-2 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                    >
+                                                        <Link href={show(batch.id)}>
+                                                            <Tag className="size-4" />
+                                                            View Label
+                                                        </Link>
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         </li>
                                     ))}
                                 </ul>
@@ -346,8 +409,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     ) : (
                         <div className="flex flex-col gap-2.5">
                             {batches.map((batch) => (
-                                <div
+                                <Link
                                     key={batch.id}
+                                    href={show(batch.id)}
                                     className="flex items-center justify-between rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm transition-all active:scale-[0.98] dark:border-white/[0.06] dark:bg-zinc-800/50"
                                 >
                                     <div className="flex items-center gap-3">
@@ -368,7 +432,35 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                             </p>
                                         </div>
                                     </div>
-                                </div>
+                                    <div className="flex shrink-0 items-center gap-1">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Actions for ${batch.reference_code}`}
+                                                    className="flex size-9 items-center justify-center rounded-lg text-zinc-400 active:scale-95 dark:text-zinc-500"
+                                                    onClick={(e) => e.preventDefault()}
+                                                >
+                                                    <EllipsisVertical className="size-5" />
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="w-44 rounded-xl border border-zinc-200 p-1 dark:border-zinc-100/25"
+                                            >
+                                                <DropdownMenuItem
+                                                    asChild
+                                                    className="cursor-pointer rounded-lg py-2.5 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
+                                                >
+                                                    <Link href={show(batch.id)}>
+                                                        <Tag className="size-4" />
+                                                        View Label
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </Link>
                             ))}
                         </div>
                     )}

@@ -8,6 +8,7 @@ use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -72,4 +73,21 @@ class FarmBatchController extends Controller
         ]);
     }
 
+    /**
+     * Printable tray label with HMAC QR code.
+     */
+    public function show(EggBatch $batch, Request $request): Response
+    {
+        Gate::authorize('farm-batch', $batch);
+
+        $resource = (new EggBatchResource($batch->load(['farm:id,name', 'currentOwner:id,name'])))->resolve();
+
+        return Inertia::render('farm/batch-label', [
+            'batch' => $resource,
+            'breadcrumbs' => [
+                ['title' => 'My Batches', 'href' => route('farm.batches.index')],
+                ['title' => $resource['reference_code'], 'href' => route('farm.batches.show', $batch)],
+            ],
+        ]);
+    }
 }
