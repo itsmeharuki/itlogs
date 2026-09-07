@@ -147,15 +147,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Filters ── */}
                     <div>
-                        <div className="mb-2 flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                                    Filter batches
-                                </p>
-                                <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                    Search by credentials, status, or laying date
-                                </p>
-                            </div>
+                        {hasFilters && (
+                        <div className="mb-2 flex justify-end">
                             {hasFilters && (
                                 <Button
                                     type="button"
@@ -169,8 +162,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 </Button>
                             )}
                         </div>
+                        )}
 
-                        <div className="grid gap-2.5 sm:grid-cols-[20rem_11rem_12rem]">
+                        <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
                             <div className="relative min-w-0">
                                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                                 <Input
@@ -183,7 +177,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 />
                             </div>
 
-                            <div>
+                            <div className="min-w-0">
                                 <Select
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') =>
@@ -213,7 +207,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     value={date}
                                     onChange={(event) => setDate(event.target.value)}
                                     aria-label="Filter batches by date"
-                                    className={`${INPUT_CLASS} pl-3`}
+                                    className="w-full min-w-0 rounded-xl border border-zinc-200 bg-brand-white pl-3 font-sans text-sm font-semibold text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-900 dark:text-zinc-100"
                                 />
                             </div>
                         </div>
@@ -399,11 +393,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Search & Filters ── */}
                     <div>
-                        <div className="mb-2 flex items-center justify-between gap-3">
-                            <div>
-                                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">Filter batches</p>
-                                <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">Search and narrow your batch list</p>
-                            </div>
+                        {hasFilters && (
+                        <div className="mb-2 flex justify-end">
                             {hasFilters && (
                                 <Button
                                     type="button"
@@ -417,6 +408,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 </Button>
                             )}
                         </div>
+                        )}
                         <div className="relative">
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                             <Input
@@ -434,7 +426,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 value={date}
                                 onChange={(event) => setDate(event.target.value)}
                                 aria-label="Filter batches by date"
-                                className="h-11 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                             />
                         </div>
                         <div className="mt-2.5">

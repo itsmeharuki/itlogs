@@ -70,11 +70,8 @@ export function HistoryFilters({ filters }: Props) {
 
     return (
         <div>
-            <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="text-xs font-bold tracking-wide text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                    Search and filters
-                </p>
-                {hasFilters && (
+            {hasFilters && (
+                <div className="mb-2 flex justify-end">
                     <Button
                         type="button"
                         variant="ghost"
@@ -85,11 +82,11 @@ export function HistoryFilters({ filters }: Props) {
                         <X className="size-3.5" />
                         Clear
                     </Button>
-                )}
-            </div>
+                </div>
+            )}
 
-            <div className="grid gap-2.5 sm:grid-cols-[20rem_11rem_12rem]">
-                <div className="relative">
+            <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
+                <div className="relative min-w-0">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
                         id="history-search"
@@ -101,7 +98,7 @@ export function HistoryFilters({ filters }: Props) {
                     />
                 </div>
 
-                <div>
+                <div className="min-w-0">
                     <Select
                         value={status}
                         onValueChange={(value) =>
@@ -125,13 +122,13 @@ export function HistoryFilters({ filters }: Props) {
                     </Select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                     <Input
                         type="date"
                         value={date}
                         onChange={(event) => setDate(event.target.value)}
                         aria-label="History date"
-                        className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                        className="w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
                 </div>
             </div>
