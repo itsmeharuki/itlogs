@@ -409,41 +409,43 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             )}
                         </div>
                         )}
-                        <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
-                            <Input
-                                id="mobile-batch-search"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search batches..."
-                                className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                aria-label="Search batches"
-                            />
-                        </div>
-                        <div className="mt-2.5">
-                            <Input
-                                type="date"
-                                value={date}
-                                onChange={(event) => setDate(event.target.value)}
-                                aria-label="Filter batches by date"
-                                className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                            />
-                        </div>
-                        <div className="mt-2.5">
-                            <Select
-                                value={status}
-                                onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
-                            >
-                                <SelectTrigger className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
-                                    <SelectValue placeholder="All statuses" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="ALL">All statuses</SelectItem>
-                                    {STATUS_OPTIONS.map(([value, label]) => (
-                                        <SelectItem key={value} value={value}>{label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                        <div className="flex min-w-0 gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            <div className="relative min-w-[12rem] flex-1">
+                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
+                                <Input
+                                    id="mobile-batch-search"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search batches..."
+                                    className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                    aria-label="Search batches"
+                                />
+                            </div>
+                            <div className="w-[9.5rem] shrink-0">
+                                <Input
+                                    type="date"
+                                    value={date}
+                                    onChange={(event) => setDate(event.target.value)}
+                                    aria-label="Filter batches by date"
+                                    className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                />
+                            </div>
+                            <div className="w-[9.5rem] shrink-0">
+                                <Select
+                                    value={status}
+                                    onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
+                                >
+                                    <SelectTrigger className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
+                                        <SelectValue placeholder="All statuses" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="ALL">All statuses</SelectItem>
+                                        {STATUS_OPTIONS.map(([value, label]) => (
+                                            <SelectItem key={value} value={value}>{label}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
                     </div>
 

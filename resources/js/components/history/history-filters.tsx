@@ -85,8 +85,8 @@ export function HistoryFilters({ filters }: Props) {
                 </div>
             )}
 
-            <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
-                <div className="relative min-w-0">
+            <div className="flex min-w-0 gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
+                <div className="relative min-w-[12rem] flex-1 sm:min-w-0">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
                         id="history-search"
@@ -98,7 +98,7 @@ export function HistoryFilters({ filters }: Props) {
                     />
                 </div>
 
-                <div className="min-w-0">
+                <div className="w-[9.5rem] shrink-0 sm:w-auto">
                     <Select
                         value={status}
                         onValueChange={(value) =>
@@ -122,7 +122,7 @@ export function HistoryFilters({ filters }: Props) {
                     </Select>
                 </div>
 
-                <div className="min-w-0">
+                <div className="w-[9.5rem] shrink-0 sm:w-auto">
                     <Input
                         type="date"
                         value={date}
