@@ -85,8 +85,8 @@ export function HistoryFilters({ filters }: Props) {
                 </div>
             )}
 
-            <div className="flex min-w-0 gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
-                <div className="relative min-w-[12rem] flex-1 sm:min-w-0">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem_6.5rem] gap-1.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)] sm:gap-2.5">
+                <div className="relative min-w-0">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
                         id="history-search"
@@ -98,7 +98,7 @@ export function HistoryFilters({ filters }: Props) {
                     />
                 </div>
 
-                <div className="w-[9.5rem] shrink-0 sm:w-auto">
+                <div className="min-w-0">
                     <Select
                         value={status}
                         onValueChange={(value) =>
@@ -107,7 +107,7 @@ export function HistoryFilters({ filters }: Props) {
                     >
                         <SelectTrigger
                             aria-label="Filter history by status"
-                            className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                            className="w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
                         >
                             <SelectValue placeholder="All statuses" />
                         </SelectTrigger>
@@ -122,7 +122,7 @@ export function HistoryFilters({ filters }: Props) {
                     </Select>
                 </div>
 
-                <div className="w-[9.5rem] shrink-0 sm:w-auto">
+                <div className="min-w-0">
                     <Input
                         type="date"
                         value={date}

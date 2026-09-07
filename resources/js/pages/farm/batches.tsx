@@ -409,33 +409,33 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             )}
                         </div>
                         )}
-                        <div className="flex min-w-0 gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                            <div className="relative min-w-[12rem] flex-1">
+                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem_6.5rem] gap-1.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)] sm:gap-2.5">
+                            <div className="relative min-w-0">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                                 <Input
                                     id="mobile-batch-search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search batches..."
-                                    className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                    className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                     aria-label="Search batches"
                                 />
                             </div>
-                            <div className="w-[9.5rem] shrink-0">
+                            <div className="min-w-0">
                                 <Input
                                     type="date"
                                     value={date}
                                     onChange={(event) => setDate(event.target.value)}
                                     aria-label="Filter batches by date"
-                                    className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                    className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 />
                             </div>
-                            <div className="w-[9.5rem] shrink-0">
+                            <div className="min-w-0">
                                 <Select
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
                                 >
-                                    <SelectTrigger className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
+                                    <SelectTrigger className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
                                         <SelectValue placeholder="All statuses" />
                                     </SelectTrigger>
                                     <SelectContent>
