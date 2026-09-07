@@ -1,12 +1,6 @@
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
 type Props = {
@@ -94,7 +88,6 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
         });
     }, [month]);
 
-    const selectedValue = value ? parseDate(value) : null;
     const todayValue = formatValue(new Date());
 
     const changeMonth = (offset: number) => {
@@ -129,12 +122,35 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                 <CalendarDays className="size-5" aria-hidden="true" />
             </Button>
 
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-zinc-200 p-4 dark:border-zinc-700 dark:bg-zinc-900">
-                    <DialogHeader>
-                        <DialogTitle>{label}</DialogTitle>
-                    </DialogHeader>
-                    <div className="mt-2">
+            {open && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 sm:hidden"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            setOpen(false);
+                        }
+                    }}
+                >
+                    <div
+                        className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={label}
+                    >
+                        <div className="mb-4 flex items-center justify-between">
+                            <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                {label}
+                            </h2>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setOpen(false)}
+                            >
+                                Close
+                            </Button>
+                        </div>
                         <div className="mb-4 flex items-center justify-between">
                             <Button
                                 type="button"
@@ -189,8 +205,8 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                             })}
                         </div>
                     </div>
-                </DialogContent>
-            </Dialog>
+                </div>
+            )}
         </div>
     );
 }
