@@ -432,16 +432,17 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         type="date"
                                         value={date}
                                         onChange={(event) => setDate(event.target.value)}
-                                        onClick={(event) => {
+                                        onPointerDown={(event) => {
                                             if (
                                                 window.matchMedia('(max-width: 767px)').matches &&
                                                 typeof event.currentTarget.showPicker === 'function'
                                             ) {
+                                                event.preventDefault();
                                                 event.currentTarget.showPicker();
                                             }
                                         }}
                                         aria-label="Filter batches by date"
-                                        className="h-11 w-full min-w-0 cursor-pointer rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent caret-transparent sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+                                        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent caret-transparent sm:appearance-auto sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
                                     />
                                 </div>
                             </div>
