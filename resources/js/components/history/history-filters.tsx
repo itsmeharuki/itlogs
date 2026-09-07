@@ -37,6 +37,10 @@ export function HistoryFilters({ filters }: Props) {
     const hasFilters = Boolean(
         search || status !== 'ALL' || date,
     );
+    const compactStatus =
+        status === 'ALL'
+            ? 'All...'
+            : `${BATCH_STATUS_LABELS[status].slice(0, 3)}...`;
 
     const clearFilters = () => {
         setSearch('');
@@ -110,9 +114,12 @@ export function HistoryFilters({ filters }: Props) {
                             className="w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto"
                         >
                             <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
+                            <span className="max-w-[2.6rem] truncate sm:hidden">
+                                {compactStatus}
+                            </span>
                             <SelectValue
                                 placeholder="All statuses"
-                                className="min-w-0 max-w-[2.6rem] overflow-hidden text-ellipsis whitespace-nowrap sm:max-w-none"
+                                className="hidden min-w-0 truncate sm:flex sm:max-w-none"
                             />
                         </SelectTrigger>
                         <SelectContent>
@@ -131,6 +138,13 @@ export function HistoryFilters({ filters }: Props) {
                         className="pointer-events-none absolute top-1/2 left-2 z-10 size-4 -translate-y-1/2 sm:hidden"
                         aria-hidden="true"
                     />
+                    <span className="pointer-events-none absolute inset-y-0 left-8 z-10 flex items-center text-xs text-zinc-900 sm:hidden dark:text-zinc-100">
+                        {date
+                            ? `${new Intl.DateTimeFormat('en-US', {
+                                  month: 'short',
+                              }).format(new Date(`${date}T00:00:00`))}...`
+                            : 'Dat...'}
+                    </span>
                     <Input
                         type="date"
                         value={date}
