@@ -444,7 +444,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 >
                                     <SelectTrigger className="h-11 w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto" aria-label="Filter by status">
                                         <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
-                                        <SelectValue placeholder="All statuses" className="hidden min-w-0 truncate sm:flex" />
+                                        <SelectValue
+                                            placeholder="All statuses"
+                                            className="min-w-0 max-w-[2.6rem] overflow-hidden text-ellipsis whitespace-nowrap sm:max-w-none"
+                                        />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="ALL">All statuses</SelectItem>

@@ -112,7 +112,7 @@ export function HistoryFilters({ filters }: Props) {
                             <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
                             <SelectValue
                                 placeholder="All statuses"
-                                className="hidden min-w-0 truncate sm:flex"
+                                className="min-w-0 max-w-[2.6rem] overflow-hidden text-ellipsis whitespace-nowrap sm:max-w-none"
                             />
                         </SelectTrigger>
                         <SelectContent>
