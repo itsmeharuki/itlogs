@@ -29,19 +29,19 @@ export function HistoryFilters({ filters }: Props) {
     const [status, setStatus] = useState<BatchStatus | 'ALL'>(
         filters.status || 'ALL',
     );
-    const [dateFrom, setDateFrom] = useState(filters.date_from ?? '');
-    const [dateTo, setDateTo] = useState(filters.date_to ?? '');
+    const [date, setDate] = useState(
+        filters.date_from ?? filters.date_to ?? '',
+    );
     const debouncedSearch = useDebouncedValue(search, 350);
     const isFirstRender = useRef(true);
     const hasFilters = Boolean(
-        search || status !== 'ALL' || dateFrom || dateTo,
+        search || status !== 'ALL' || date,
     );
 
     const clearFilters = () => {
         setSearch('');
         setStatus('ALL');
-        setDateFrom('');
-        setDateTo('');
+        setDate('');
     };
 
     useEffect(() => {
@@ -56,8 +56,8 @@ export function HistoryFilters({ filters }: Props) {
             {
                 search: debouncedSearch || undefined,
                 status: status === 'ALL' ? undefined : status,
-                date_from: dateFrom || undefined,
-                date_to: dateTo || undefined,
+                date_from: date || undefined,
+                date_to: date || undefined,
             },
             {
                 preserveState: true,
@@ -66,7 +66,7 @@ export function HistoryFilters({ filters }: Props) {
                 only: ['batches', 'pagination', 'filters'],
             },
         );
-    }, [dateFrom, dateTo, debouncedSearch, pathname, status]);
+    }, [date, debouncedSearch, pathname, status]);
 
     return (
         <div>
@@ -88,10 +88,17 @@ export function HistoryFilters({ filters }: Props) {
                 )}
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
+            <div className="grid gap-2.5 sm:grid-cols-[20rem_11rem_12rem]">
                 <div className="relative">
-                    <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                    <label
+                        htmlFor="history-search"
+                        className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50"
+                    >
+                        Search
+                    </label>
+                    <Search className="absolute top-[2.15rem] left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
+                        id="history-search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Reference, flock, coop, health cert, farm..."
@@ -129,28 +136,13 @@ export function HistoryFilters({ filters }: Props) {
 
                 <label>
                     <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                        From
+                        Date
                     </span>
                     <Input
                         type="date"
-                        value={dateFrom}
-                        onChange={(event) => setDateFrom(event.target.value)}
-                        aria-label="History from date"
-                        max={dateTo || undefined}
-                        className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                    />
-                </label>
-
-                <label>
-                    <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                        To
-                    </span>
-                    <Input
-                        type="date"
-                        value={dateTo}
-                        onChange={(event) => setDateTo(event.target.value)}
-                        aria-label="History to date"
-                        min={dateFrom || undefined}
+                        value={date}
+                        onChange={(event) => setDate(event.target.value)}
+                        aria-label="History date"
                         className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
                 </label>
