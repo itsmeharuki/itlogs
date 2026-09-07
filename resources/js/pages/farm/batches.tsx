@@ -425,7 +425,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             <div className="min-w-0">
                                 <div className="relative">
                                     <CalendarDays
-                                        className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-4 -translate-x-1/2 -translate-y-1/2 sm:hidden"
+                                        className="pointer-events-none absolute top-1/2 left-2 z-10 size-4 -translate-y-1/2 sm:hidden"
                                         aria-hidden="true"
                                     />
                                     <Input
@@ -433,7 +433,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         value={date}
                                         onChange={(event) => setDate(event.target.value)}
                                         aria-label="Filter batches by date"
-                                        className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-transparent [&::-webkit-calendar-picker-indicator]:opacity-0 sm:text-sm sm:text-zinc-900 sm:[&::-webkit-calendar-picker-indicator]:opacity-100 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+                                        className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-xs sm:pl-3 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                     />
                                 </div>
                             </div>
@@ -442,9 +442,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
                                 >
-                                    <SelectTrigger className="h-11 w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
-                                        <Tag className="size-4 sm:hidden" aria-hidden="true" />
-                                        <SelectValue placeholder="All statuses" className="hidden sm:flex" />
+                                    <SelectTrigger className="h-11 w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto" aria-label="Filter by status">
+                                        <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
+                                        <SelectValue placeholder="All statuses" className="hidden min-w-0 truncate sm:flex" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="ALL">All statuses</SelectItem>
