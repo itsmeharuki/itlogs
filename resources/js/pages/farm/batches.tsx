@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CirclePlus,
+    CalendarDays,
     Egg,
     EllipsisVertical,
     Package,
@@ -422,21 +423,28 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 />
                             </div>
                             <div className="min-w-0">
-                                <Input
-                                    type="date"
-                                    value={date}
-                                    onChange={(event) => setDate(event.target.value)}
-                                    aria-label="Filter batches by date"
-                                    className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                />
+                                <div className="relative">
+                                    <CalendarDays
+                                        className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-4 -translate-x-1/2 -translate-y-1/2 sm:hidden"
+                                        aria-hidden="true"
+                                    />
+                                    <Input
+                                        type="date"
+                                        value={date}
+                                        onChange={(event) => setDate(event.target.value)}
+                                        aria-label="Filter batches by date"
+                                        className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-transparent [&::-webkit-calendar-picker-indicator]:opacity-0 sm:text-sm sm:text-zinc-900 sm:[&::-webkit-calendar-picker-indicator]:opacity-100 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+                                    />
+                                </div>
                             </div>
                             <div className="min-w-0">
                                 <Select
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
                                 >
-                                    <SelectTrigger className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 text-xs sm:text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
-                                        <SelectValue placeholder="All statuses" />
+                                    <SelectTrigger className="h-11 w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
+                                        <Tag className="size-4 sm:hidden" aria-hidden="true" />
+                                        <SelectValue placeholder="All statuses" className="hidden sm:flex" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="ALL">All statuses</SelectItem>
