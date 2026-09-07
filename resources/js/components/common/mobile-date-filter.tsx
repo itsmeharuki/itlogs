@@ -109,7 +109,7 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 aria-label={label}
-                className="hidden w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 sm:block sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+                className="hidden h-11 min-h-[44px] w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 sm:block sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
             />
 
             <Button
@@ -117,7 +117,7 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                 variant="outline"
                 onClick={() => setOpen(true)}
                 aria-label={label}
-                className="flex h-11 w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
+                className="flex h-11 min-h-[44px] w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
             >
                 <CalendarDays className="size-5" aria-hidden="true" />
             </Button>
