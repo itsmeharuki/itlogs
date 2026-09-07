@@ -3,14 +3,16 @@ import { Egg } from 'lucide-react';
 import { BatchHistoryCard } from '@/components/batch/batch-history-card';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
-import type { EggBatch, PaginationMeta } from '@/types';
+import { HistoryFilters } from '@/components/history/history-filters';
+import type { EggBatch, HistoryFilters as HistoryFilterValues, PaginationMeta } from '@/types';
 
 type Props = {
     batches: EggBatch[];
     pagination: PaginationMeta;
+    filters: HistoryFilterValues;
 };
 
-export default function FarmHistory({ batches, pagination }: Props) {
+export default function FarmHistory({ batches, pagination, filters }: Props) {
     return (
         <>
             <Head title="Farm History" />
@@ -48,6 +50,8 @@ export default function FarmHistory({ batches, pagination }: Props) {
                         </div>
                     </div>
                 </div>
+
+                <HistoryFilters filters={filters} />
 
                 {/* ── Section Header ── */}
                 <div className="flex items-center gap-2">

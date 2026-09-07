@@ -5,6 +5,13 @@ export type ShellQuality = 'GRADE_A' | 'GRADE_B';
 export type BatchStatus =
     'CREATED' | 'IN_CUSTODY' | 'DELIVERED' | 'REJECTED' | 'RECALLED';
 
+export type HistoryFilters = {
+    search?: string;
+    status?: BatchStatus | '';
+    date_from?: string;
+    date_to?: string;
+};
+
 export type CustodyAction = 'MINTED' | 'ACCEPTED' | 'REJECTED' | 'RECALLED';
 
 export type Freshness = 'fresh' | 'near_expiry' | 'expired' | null;
