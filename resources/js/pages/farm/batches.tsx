@@ -1,12 +1,12 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CirclePlus,
-    CalendarDays,
     Egg,
     EllipsisVertical,
     Package,
     Search,
     Tag,
+    X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch/batch-form';
@@ -70,6 +70,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
+    const hasFilters = Boolean(search || status || dateFrom || dateTo);
+
+    const clearFilters = () => {
+        setSearch('');
+        setStatus('');
+        setDateFrom('');
+        setDateTo('');
+    };
 
     useEffect(() => {
         if (isFirstRender.current) {
@@ -97,6 +105,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     // Auto-open create modal when navigated from New Batch FAB
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
+
         if (params.get('create') === '1') {
             setShowCreateModal(true);
             window.history.replaceState({}, '', pathname);
@@ -135,8 +144,32 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
 
                     {/* ── Filters ── */}
-                    <div className="flex gap-2 sm:flex-row sm:items-center sm:gap-3">
-                        <div className="relative min-w-0 flex-[2] sm:max-w-xs">
+                    <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50 sm:p-4">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                    Filter batches
+                                </p>
+                                <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">
+                                    Search by credentials, status, or laying date
+                                </p>
+                            </div>
+                            {hasFilters && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                    className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                >
+                                    <X className="size-3.5" />
+                                    Clear
+                                </Button>
+                            )}
+                        </div>
+
+                        <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
+                            <div className="relative min-w-0">
                             <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                             <Input
                                 value={search}
@@ -145,51 +178,61 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 className={INPUT_CLASS}
                                 aria-label="Search batches"
                             />
+                            </div>
+
+                            <div>
+                                <label className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                    Status
+                                </label>
+                                <Select
+                                    value={status}
+                                    onValueChange={(value: BatchStatus | '') =>
+                                        setStatus(value)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        className="w-full rounded-xl border-zinc-200 bg-zinc-50 font-sans text-sm font-semibold dark:border-zinc-100/25 dark:bg-zinc-900 dark:text-zinc-100"
+                                        aria-label="Filter by status"
+                                    >
+                                        <SelectValue placeholder="All statuses" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="">All statuses</SelectItem>
+                                        {STATUS_OPTIONS.map(([value, label]) => (
+                                            <SelectItem key={value} value={value}>
+                                                {label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <label>
+                                <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                    From
+                                </span>
+                                <Input
+                                    type="date"
+                                    value={dateFrom}
+                                    onChange={(event) => setDateFrom(event.target.value)}
+                                    aria-label="Filter batches from date"
+                                    className={`${INPUT_CLASS} pl-3`}
+                                />
+                            </label>
+
+                            <label>
+                                <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                    To
+                                </span>
+                                <Input
+                                    type="date"
+                                    value={dateTo}
+                                    onChange={(event) => setDateTo(event.target.value)}
+                                    aria-label="Filter batches to date"
+                                    className={`${INPUT_CLASS} pl-3`}
+                                />
+                            </label>
                         </div>
-
-                        <Select
-                            value={status}
-                            onValueChange={(value: BatchStatus | '') =>
-                                setStatus(value)
-                            }
-                        >
-                            <SelectTrigger
-                                className="w-28 shrink-0 rounded-xl border-zinc-200 bg-brand-white font-sans text-sm font-semibold sm:w-48 dark:border-zinc-100/25 dark:text-zinc-100"
-                                aria-label="Filter by status"
-                            >
-                                <SelectValue placeholder="All statuses" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="">All statuses</SelectItem>
-                                {STATUS_OPTIONS.map(([value, label]) => (
-                                    <SelectItem key={value} value={value}>
-                                        {label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-
-                        <label className="relative min-w-0 sm:w-40">
-                            <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
-                            <Input
-                                type="date"
-                                value={dateFrom}
-                                onChange={(event) => setDateFrom(event.target.value)}
-                                aria-label="Filter batches from date"
-                                className={`${INPUT_CLASS} pl-9`}
-                            />
-                        </label>
-
-                        <label className="relative min-w-0 sm:w-40">
-                            <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
-                            <Input
-                                type="date"
-                                value={dateTo}
-                                onChange={(event) => setDateTo(event.target.value)}
-                                aria-label="Filter batches to date"
-                                className={`${INPUT_CLASS} pl-9`}
-                            />
-                        </label>
                     </div>
 
                     {/* ── Batch list ── */}
@@ -353,10 +396,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         </div>
                     </div>
 
-                    {/* ── Zone 4: Split Summary Grid (2-Columns) ── */}
-                    <div className="grid grid-cols-2 gap-3">
-                        {/* Batch count */}
-                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                    {/* ── Zone 4: Batch Summary ── */}
+                    <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                             <div className="flex items-center gap-2.5">
                                 <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
                                     <Egg className="size-[18px] text-orange-500" />
@@ -368,52 +409,30 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
                                         Batches
                                     </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Status filter pills */}
-                        <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="mb-2 flex items-center gap-1.5">
-                                <span className="flex size-5 items-center justify-center rounded-lg bg-amber-50">
-                                    <Tag className="size-3 text-amber-600" />
-                                </span>
-                                <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                                    Status
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={() => setStatus('')}
-                                    className={`rounded-lg px-2 py-1 text-[10px] font-bold transition-colors ${
-                                        status === ''
-                                            ? 'bg-orange-500 text-white'
-                                            : 'bg-zinc-100 text-zinc-900/60 dark:bg-zinc-700 dark:text-zinc-100/60'
-                                    }`}
-                                >
-                                    All
-                                </button>
-                                {STATUS_OPTIONS.map(([value, label]) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => setStatus(value)}
-                                        className={`rounded-lg px-2 py-1 text-[10px] font-bold transition-colors ${
-                                            status === value
-                                                ? 'bg-orange-500 text-white'
-                                                : 'bg-zinc-100 text-zinc-900/60 dark:bg-zinc-700 dark:text-zinc-100/60'
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
                             </div>
                         </div>
                     </div>
 
                     {/* ── Search & Filters ── */}
                     <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">Filter batches</p>
+                                <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">Search and narrow your batch list</p>
+                            </div>
+                            {hasFilters && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                    className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                >
+                                    <X className="size-3.5" />
+                                    Clear
+                                </Button>
+                            )}
+                        </div>
                         <div className="relative">
                             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                             <Input
@@ -425,26 +444,42 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             />
                         </div>
                         <div className="mt-2.5 grid grid-cols-2 gap-2">
-                            <label className="relative">
-                                <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                            <label>
+                                <span className="mb-1 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">From</span>
                                 <Input
                                     type="date"
                                     value={dateFrom}
                                     onChange={(event) => setDateFrom(event.target.value)}
                                     aria-label="Filter batches from date"
-                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 />
                             </label>
-                            <label className="relative">
-                                <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                            <label>
+                                <span className="mb-1 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">To</span>
                                 <Input
                                     type="date"
                                     value={dateTo}
                                     onChange={(event) => setDateTo(event.target.value)}
                                     aria-label="Filter batches to date"
-                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 />
                             </label>
+                        </div>
+                        <div className="mt-2.5">
+                            <Select
+                                value={status}
+                                onValueChange={(value: BatchStatus | '') => setStatus(value)}
+                            >
+                                <SelectTrigger className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
+                                    <SelectValue placeholder="All statuses" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">All statuses</SelectItem>
+                                    {STATUS_OPTIONS.map(([value, label]) => (
+                                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
 
