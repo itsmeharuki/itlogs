@@ -88,7 +88,7 @@ export function HistoryFilters({ filters }: Props) {
                 )}
             </div>
 
-            <div className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
+            <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
                 <div className="relative">
                     <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input

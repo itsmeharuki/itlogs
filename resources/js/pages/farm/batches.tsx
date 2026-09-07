@@ -146,8 +146,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
 
                     {/* ── Filters ── */}
-                    <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50 sm:p-4">
-                        <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div className="mb-2 flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                                     Filter batches
@@ -416,8 +416,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     </div>
 
                     {/* ── Search & Filters ── */}
-                    <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                        <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div className="mb-2 flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">Filter batches</p>
                                 <p className="mt-0.5 text-xs text-zinc-900/50 dark:text-zinc-100/50">Search and narrow your batch list</p>
