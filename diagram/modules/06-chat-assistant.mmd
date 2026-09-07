@@ -1,0 +1,29 @@
+---
+title: itLogs Role-aware Chat Assistant Module
+---
+flowchart TB
+    USER[Farm, distributor, or retailer]
+    UI[ItLogs chat assistant]
+    CONTROLLER[Understand the question]
+    ASSISTANT[Prepare an answer using the user's records]
+    COMMAND{Can it answer from records?}
+    DB[(User, batch, stock, and handoff records)]
+    CONTEXT[Use only the user's own information]
+    OPENROUTER[Ask the AI assistant]
+    LLM[AI language model]
+    RESPONSE[Answer]
+
+    USER --> UI
+    UI -->|question and conversation| CONTROLLER
+    CONTROLLER --> ASSISTANT
+    ASSISTANT --> COMMAND
+    COMMAND -->|help, statistics, batches, custody, inventory| DB
+    DB --> RESPONSE
+    COMMAND -->|other question| CONTEXT
+    CONTEXT --> DB
+    CONTEXT -->|role-limited prompt + history| OPENROUTER
+    OPENROUTER --> LLM
+    LLM --> OPENROUTER
+    OPENROUTER --> RESPONSE
+    RESPONSE --> UI
+    UI --> USER

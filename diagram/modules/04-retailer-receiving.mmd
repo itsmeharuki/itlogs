@@ -1,0 +1,36 @@
+---
+title: itLogs Retailer Receiving and Shelf Module
+---
+flowchart TB
+    RETAILER[Retailer user]
+    SCANNER[Scan delivery QR label]
+    CONTROLLER[ItLogs receiving process]
+    VALIDATE[Check batch and quantity]
+    ACTION[Record delivery]
+    SOURCE[(Farm or distributor stock)]
+    BATCH_DB[(Egg batch records)]
+    SHELF[(Retail shelf records)]
+    LOG_DB[(Handoff history)]
+    HASH[Update digital fingerprint]
+    LEDGER_API[Save delivery to ledger]
+    BESU[(Blockchain record)]
+    VIEWS[Incoming, shelf, expiry, history]
+
+    RETAILER --> SCANNER
+    SCANNER -->|batch and quantity details| CONTROLLER
+    CONTROLLER --> VALIDATE
+    VALIDATE -->|rejected or recalled| RETAILER
+    VALIDATE --> ACTION
+    ACTION -->|set DELIVERED / update owner| BATCH_DB
+    ACTION -->|remove source quantity| SOURCE
+    ACTION -->|add retailer shelf quantity| SHELF
+    ACTION -->|accepted receive event| LOG_DB
+    ACTION --> HASH
+    HASH --> LEDGER_API
+    LEDGER_API -->|recordTransfer| BESU
+    BESU -->|transaction hash| LEDGER_API
+    LEDGER_API --> LOG_DB
+    SHELF --> VIEWS
+    LOG_DB --> VIEWS
+    BATCH_DB --> VIEWS
+    VIEWS --> RETAILER

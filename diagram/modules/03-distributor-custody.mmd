@@ -1,0 +1,36 @@
+---
+title: itLogs Distributor Custody and Inventory Module
+---
+flowchart TB
+    DISTRIBUTOR[Distributor user]
+    SCANNER[Scan farm QR label]
+    CONTROLLER[ItLogs pickup process]
+    VALIDATE[Check batch and quantity]
+    ACTION[Record custody change]
+    BATCH_DB[(Egg batch records)]
+    SOURCE_DB[(Farm or source stock)]
+    DEST_DB[(Distributor stock records)]
+    LOG_DB[(Handoff history)]
+    HASH[Update digital fingerprint]
+    LEDGER_API[Save handoff to ledger]
+    BESU[(Blockchain record)]
+    VIEW[Custody dashboard and inventory view]
+
+    DISTRIBUTOR --> SCANNER
+    SCANNER -->|batch and quantity details| CONTROLLER
+    CONTROLLER --> VALIDATE
+    VALIDATE -->|terminal or unavailable| DISTRIBUTOR
+    VALIDATE --> ACTION
+    ACTION -->|accepted pickup: status IN_CUSTODY| BATCH_DB
+    ACTION -->|decrease source quantity| SOURCE_DB
+    ACTION -->|increase distributor quantity| DEST_DB
+    ACTION -->|accepted or rejected event| LOG_DB
+    ACTION --> HASH
+    HASH --> LEDGER_API
+    LEDGER_API -->|recordTransfer| BESU
+    BESU -->|transaction hash| LEDGER_API
+    LEDGER_API --> LOG_DB
+    BATCH_DB --> VIEW
+    DEST_DB --> VIEW
+    LOG_DB --> VIEW
+    VIEW --> DISTRIBUTOR

@@ -1,0 +1,31 @@
+---
+title: itLogs System Data Flow Diagram
+---
+flowchart LR
+    FARM[Farm user]
+    DISTRIBUTOR[Distributor user]
+    RETAILER[Retailer user]
+    CUSTOMER[Customer / QR scanner]
+
+    SYSTEM((ItLogs system))
+    DB[(Secure system records)]
+    LEDGER[(Trusted blockchain record)]
+    MAIL[Email provider]
+    GOOGLE[Google OAuth]
+    LLM[AI assistant]
+    PSGC[Philippine address directory]
+
+    FARM -->|register, verify, create batches| SYSTEM
+    DISTRIBUTOR -->|scan pickup, accept or reject custody| SYSTEM
+    RETAILER -->|scan delivery, receive to shelf| SYSTEM
+    CUSTOMER -->|scan QR / request trace| SYSTEM
+
+    SYSTEM -->|save users, batches, stock, and handoffs| DB
+    SYSTEM -->|save trusted batch and handoff records| LEDGER
+    SYSTEM -->|send email verification code| MAIL
+    SYSTEM <-->|social sign-in| GOOGLE
+    SYSTEM -->|provide personal data context| LLM
+    SYSTEM <-->|find region, province, and city| PSGC
+
+    DB -.->|trace data| SYSTEM
+    LEDGER -.->|trusted history| SYSTEM
