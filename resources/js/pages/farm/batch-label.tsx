@@ -23,16 +23,20 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                     retailers scan the QR to take custody; customers scan it to
                     see the full history.
                 </p>
-                <div className="mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 p-4 text-white shadow-lg shadow-orange-500/20 sm:hidden">
-                    <div className="flex items-center gap-3">
+                <div className="mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25 sm:hidden">
+                    <div className="flex items-start gap-4">
                         <img
                             src="/images/mascot.png"
                             alt="ItLogs Mascot"
-                            className="size-12 shrink-0 rounded-xl object-cover"
+                            className="size-20 shrink-0 drop-shadow-md"
                         />
-                        <div>
-                            <p className="text-sm font-bold">Scan to Track</p>
-                            <p className="mt-0.5 text-xs text-white/70">QR label for this batch</p>
+                        <div className="min-w-0 flex-1 pt-1">
+                            <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                Scan to Track
+                            </p>
+                            <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
+                                Scan this QR label to view the batch history from farm to shelf.
+                            </p>
                         </div>
                     </div>
                 </div>
