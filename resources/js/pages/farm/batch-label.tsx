@@ -3,27 +3,15 @@ import { Printer, ShieldCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { Button } from '@/components/ui/button';
 import { QrCode } from '@/components/verification/qr-code';
 import { QrDownload } from '@/components/verification/qr-download';
-import { Button } from '@/components/ui/button';
 import type { EggBatch } from '@/types';
 
 export default function BatchLabel({ batch }: { batch: EggBatch }) {
     return (
         <>
             <Head title={`Label ${batch.reference_code}`} />
-
-            {/* Top bar — desktop only */}
-            <div className="mb-4 hidden items-center justify-between print:hidden sm:flex">
-                <Button
-                    variant="secondary"
-                    onClick={() => window.print()}
-                    className="rounded-xl font-sans font-semibold tracking-normal"
-                >
-                    <Printer className="size-4" />
-                    Print
-                </Button>
-            </div>
 
             {/* Header */}
             <div className="mb-4 print:hidden">
@@ -68,20 +56,8 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                 />
             </div>
 
-            {/* Mobile bottom actions */}
-            <div className="mb-6 flex gap-3 sm:hidden print:hidden">
-                <Button
-                    variant="secondary"
-                    onClick={() => window.print()}
-                    className="flex-1 justify-center rounded-xl border border-zinc-200 bg-white font-sans font-semibold tracking-normal shadow-sm dark:border-white/10 dark:bg-zinc-800/50"
-                >
-                    <Printer className="size-4" />
-                    Print
-                </Button>
-            </div>
-
             {/* Screen-only: card with details */}
-            <div className="mx-auto max-w-md print:hidden">
+            <div className="mx-auto max-w-2xl print:hidden">
                 <div className="overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                     <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-4 sm:px-6 sm:py-5 dark:border-white/5">
                         <div className="flex items-center gap-2">
@@ -96,7 +72,7 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                     </div>
 
                     <div className="flex flex-col items-center gap-5 p-4 sm:gap-7 sm:p-10">
-                        <QrCode value={batch.trace_url} size={192} />
+                        <QrCode value={batch.trace_url} size={256} />
 
                         <div className="w-full border-y border-dashed border-zinc-200 py-3 text-center dark:border-white/10">
                             <p className="font-mono text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
@@ -123,11 +99,24 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                             <p className="mb-2 text-center font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
                                 Download Label
                             </p>
-                            <QrDownload
-                                value={batch.trace_url}
-                                fileName={`itlogs-${batch.reference_code}.png`}
-                                withLogo
-                            />
+                            <div className="flex w-full flex-col gap-2.5 sm:flex-row">
+                                <QrDownload
+                                    value={batch.trace_url}
+                                    fileName={`itlogs-${batch.reference_code}.png`}
+                                    withLogo
+                                    className="flex-1"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="lg"
+                                    onClick={() => window.print()}
+                                    className="h-12 flex-1 rounded-xl px-4 font-sans text-sm font-semibold tracking-normal"
+                                >
+                                    <Printer className="size-4" />
+                                    Print Label
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </div>
