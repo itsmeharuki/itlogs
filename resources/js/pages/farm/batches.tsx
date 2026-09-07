@@ -437,14 +437,14 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         value={date}
                                         onChange={(event) => setDate(event.target.value)}
                                         aria-label="Filter batches by date"
-                                        className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-xs sm:pl-3 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                        className="h-11 w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
                                     />
-                                    <span className="pointer-events-none absolute inset-y-0 left-8 z-10 flex items-center text-xs text-zinc-900 sm:hidden dark:text-zinc-100">
+                                    <span className="pointer-events-none absolute inset-y-0 left-8 z-10 flex items-center text-xs font-medium text-zinc-900 sm:hidden dark:text-zinc-100">
                                         {date
                                             ? `${new Intl.DateTimeFormat('en-US', {
                                                   month: 'short',
                                               }).format(new Date(`${date}T00:00:00`))}...`
-                                            : 'Dat...'}
+                                            : 'Date'}
                                     </span>
                                 </div>
                             </div>
@@ -455,7 +455,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 >
                                     <SelectTrigger className="h-11 w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto" aria-label="Filter by status">
                                         <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
-                                        <span className="max-w-[2.6rem] truncate sm:hidden">
+                                        <span className="min-w-0 max-w-[2.6rem] truncate text-left sm:hidden">
                                             {compactStatus}
                                         </span>
                                         <SelectValue
