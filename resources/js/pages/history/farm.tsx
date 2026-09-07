@@ -1,40 +1,16 @@
 import { Head } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Boxes,
-    Egg,
-    RotateCcw,
-    ShoppingBasket,
-    Truck,
-} from 'lucide-react';
+import { Egg } from 'lucide-react';
 import { BatchHistoryCard } from '@/components/batch/batch-history-card';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
 import type { EggBatch, PaginationMeta } from '@/types';
 
-type Stats = {
-    total: number;
-    inCustody: number;
-    delivered: number;
-    rejected: number;
-    recalled: number;
-};
-
 type Props = {
     batches: EggBatch[];
     pagination: PaginationMeta;
-    stats: Stats;
 };
 
-export default function FarmHistory({ batches, pagination, stats }: Props) {
-    const statCards = [
-        { label: 'Total Batches', value: stats.total, icon: Boxes, color: 'bg-yellow-400' },
-        { label: 'In Custody', value: stats.inCustody, icon: Truck, color: 'bg-orange-500' },
-        { label: 'Delivered', value: stats.delivered, icon: ShoppingBasket, color: 'bg-yellow-400' },
-        { label: 'Rejected', value: stats.rejected, icon: AlertTriangle, color: 'bg-red-100 dark:bg-red-500/20' },
-        { label: 'Recalled', value: stats.recalled, icon: RotateCcw, color: 'bg-orange-500' },
-    ];
-
+export default function FarmHistory({ batches, pagination }: Props) {
     return (
         <>
             <Head title="Farm History" />
@@ -50,9 +26,9 @@ export default function FarmHistory({ batches, pagination, stats }: Props) {
                                 className="size-20 shrink-0 drop-shadow-md"
                             />
                             <div className="min-w-0 flex-1 pt-1">
-                                <p className="font-cartoon text-xl font-extrabold tracking-wide">{stats.total} Batches Created</p>
+                                <p className="font-cartoon text-xl font-extrabold tracking-wide">Batch Creation History</p>
                                 <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                    {stats.delivered} delivered · {stats.inCustody} in transit · {stats.rejected} rejected
+                                    Review the batches created on your farm and follow their custody trail.
                                 </p>
                             </div>
                         </div>
@@ -71,28 +47,6 @@ export default function FarmHistory({ batches, pagination, stats }: Props) {
                             </p>
                         </div>
                     </div>
-                </div>
-
-                {/* ── Stats Grid ── */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    {statCards.map((stat) => (
-                        <div
-                            key={stat.label}
-                            className="rounded-2xl border border-zinc-200 bg-brand-white p-4 dark:border-zinc-100/25"
-                        >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                                    {stat.label}
-                                </span>
-                                <span className={`flex size-7 items-center justify-center rounded-lg ${stat.color}`}>
-                                    <stat.icon className="size-3.5 stroke-[2.5] text-zinc-900" />
-                                </span>
-                            </div>
-                            <p className="mt-2 font-cartoon text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-                                {stat.value}
-                            </p>
-                        </div>
-                    ))}
                 </div>
 
                 {/* ── Section Header ── */}

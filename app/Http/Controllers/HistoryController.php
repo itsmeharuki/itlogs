@@ -11,9 +11,7 @@ use Inertia\Response;
 
 class HistoryController extends Controller
 {
-    /**
-     * Farm: batches I created — stats + custody trail.
-     */
+    /** Farm: batches I created with their custody trail. */
     public function farm(Request $request): Response
     {
         $user = $request->user();
@@ -25,24 +23,13 @@ class HistoryController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Stats
-        $allBatches = EggBatch::where('farm_id', $user->id);
-        $total = $allBatches->count();
-        $inCustody = (clone $allBatches)->where('status', EggBatch::STATUS_IN_CUSTODY)->count();
-        $delivered = (clone $allBatches)->where('status', EggBatch::STATUS_DELIVERED)->count();
-        $rejected = (clone $allBatches)->where('status', EggBatch::STATUS_REJECTED)->count();
-        $recalled = (clone $allBatches)->where('status', EggBatch::STATUS_RECALLED)->count();
-
         return Inertia::render('history/farm', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($batches),
-            'stats' => compact('total', 'inCustody', 'delivered', 'rejected', 'recalled'),
         ]);
     }
 
-    /**
-     * Distributor: batches I've handled — stats + custody trail.
-     */
+    /** Distributor: batches I've handled with their custody trail. */
     public function distributor(Request $request): Response
     {
         $user = $request->user();
@@ -54,23 +41,9 @@ class HistoryController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Stats
-        $handled = EggBatch::handledBy($user->id);
-        $total = $handled->count();
-        $pickedUp = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
-            $q->where('to_user_id', $user->id);
-        })->where('status', EggBatch::STATUS_IN_CUSTODY)->count();
-        $delivered = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
-            $q->where('from_user_id', $user->id);
-        })->where('status', EggBatch::STATUS_DELIVERED)->count();
-        $rejected = EggBatch::whereHas('custodyLogs', function ($q) use ($user) {
-            $q->where('from_user_id', $user->id);
-        })->where('status', EggBatch::STATUS_REJECTED)->count();
-
         return Inertia::render('history/distributor', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($batches),
-            'stats' => compact('total', 'pickedUp', 'delivered', 'rejected'),
         ]);
     }
 

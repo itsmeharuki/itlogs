@@ -3,7 +3,7 @@
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('farm history shows own batches with status stats', function () {
+test('farm history shows own batches with custody trail', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $batch = mintItlogsBatch($farm);
 
@@ -14,13 +14,10 @@ test('farm history shows own batches with status stats', function () {
             ->component('history/farm')
             ->has('batches', 1)
             ->where('batches.0.id', $batch->id)
-            ->where('stats.total', 1)
-            ->where('stats.inCustody', 0)
-            ->where('stats.delivered', 0)
             ->has('pagination'));
 });
 
-test('distributor history counts handled batches', function () {
+test('distributor history shows handled batches', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
     $batch = mintItlogsBatch($farm);
@@ -34,9 +31,6 @@ test('distributor history counts handled batches', function () {
             ->component('history/distributor')
             ->has('batches', 1)
             ->where('batches.0.id', $batch->id)
-            ->where('stats.total', 1)
-            ->where('stats.pickedUp', 1)
-            ->where('stats.delivered', 0)
             ->has('pagination'));
 });
 
