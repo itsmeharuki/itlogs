@@ -90,27 +90,18 @@ export function HistoryFilters({ filters }: Props) {
 
             <div className="grid gap-2.5 sm:grid-cols-[20rem_11rem_12rem]">
                 <div className="relative">
-                    <label
-                        htmlFor="history-search"
-                        className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50"
-                    >
-                        Search
-                    </label>
-                    <Search className="absolute top-[2.15rem] left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
                         id="history-search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Reference, flock, coop, health cert, farm..."
+                        placeholder="Search history..."
                         aria-label="Search history"
                         className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                        Status
-                    </label>
                     <Select
                         value={status}
                         onValueChange={(value) =>
@@ -134,10 +125,7 @@ export function HistoryFilters({ filters }: Props) {
                     </Select>
                 </div>
 
-                <label>
-                    <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                        Date
-                    </span>
+                <div>
                     <Input
                         type="date"
                         value={date}
@@ -145,7 +133,7 @@ export function HistoryFilters({ filters }: Props) {
                         aria-label="History date"
                         className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
-                </label>
+                </div>
             </div>
         </div>
     );

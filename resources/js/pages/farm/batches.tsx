@@ -172,27 +172,18 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                         <div className="grid gap-2.5 sm:grid-cols-[20rem_11rem_12rem]">
                             <div className="relative min-w-0">
-                                <label
-                                    htmlFor="desktop-batch-search"
-                                    className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50"
-                                >
-                                    Search
-                                </label>
-                                <Search className="absolute top-[2.15rem] left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
+                                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                                 <Input
                                     id="desktop-batch-search"
                                     value={search}
                                     onChange={(event) => setSearch(event.target.value)}
-                                    placeholder="Flock, coop, health cert..."
+                                    placeholder="Search batches..."
                                     className={INPUT_CLASS}
                                     aria-label="Search batches"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                                    Status
-                                </label>
                                 <Select
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') =>
@@ -216,18 +207,15 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 </Select>
                             </div>
 
-                            <label>
-                                <span className="mb-1.5 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                                Date
-                                </span>
+                            <div>
                                 <Input
-                                type="date"
-                                value={date}
-                                onChange={(event) => setDate(event.target.value)}
-                                aria-label="Filter batches by date"
-                                className={`${INPUT_CLASS} pl-3`}
+                                    type="date"
+                                    value={date}
+                                    onChange={(event) => setDate(event.target.value)}
+                                    aria-label="Filter batches by date"
+                                    className={`${INPUT_CLASS} pl-3`}
                                 />
-                            </label>
+                            </div>
                         </div>
                     </div>
 
@@ -430,38 +418,26 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             )}
                         </div>
                         <div className="relative">
-                            <label
-                                htmlFor="mobile-batch-search"
-                                className="mb-1 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50"
-                            >
-                                Search
-                            </label>
-                            <Search className="absolute top-[2.05rem] left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                             <Input
                                 id="mobile-batch-search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search flock, coop..."
+                                placeholder="Search batches..."
                                 className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 aria-label="Search batches"
                             />
                         </div>
                         <div className="mt-2.5">
-                            <label>
-                                <span className="mb-1 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">Date</span>
-                                <Input
-                                    type="date"
-                                    value={date}
-                                    onChange={(event) => setDate(event.target.value)}
-                                    aria-label="Filter batches by date"
-                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                />
-                            </label>
+                            <Input
+                                type="date"
+                                value={date}
+                                onChange={(event) => setDate(event.target.value)}
+                                aria-label="Filter batches by date"
+                                className="h-11 rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                            />
                         </div>
                         <div className="mt-2.5">
-                            <label className="mb-1 block text-[10px] font-bold tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                                Status
-                            </label>
                             <Select
                                 value={status}
                                 onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
