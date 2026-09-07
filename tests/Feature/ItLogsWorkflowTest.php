@@ -70,6 +70,25 @@ test('farm batch list is paginated and shows only own batches', function () {
         ->has('pagination'));
 });
 
+test('farm batch list filters by laying date range', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $matching = mintItlogsBatch($farm, ['laying_date' => '2026-02-15']);
+    mintItlogsBatch($farm, ['laying_date' => '2026-03-15']);
+
+    $this->actingAs($farm)
+        ->get(route('farm.batches.index', [
+            'date_from' => '2026-02-01',
+            'date_to' => '2026-02-28',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('farm/batches')
+            ->has('batches', 1)
+            ->where('batches.0.id', $matching->id)
+            ->where('filters.date_from', '2026-02-01')
+            ->where('filters.date_to', '2026-02-28'));
+});
+
 test('resource props are passed flat (not wrapped in data)', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);

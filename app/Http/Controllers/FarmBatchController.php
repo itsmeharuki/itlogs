@@ -25,6 +25,8 @@ class FarmBatchController extends Controller
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(EggBatch::STATUSES)],
+            'date_from' => ['nullable', 'date', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date', 'date_format:Y-m-d', 'after_or_equal:date_from'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -38,6 +40,8 @@ class FarmBatchController extends Controller
                 ['id', 'flock_id', 'coop_number', 'health_cert_no'],
             ))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('laying_date', '>=', $request->date_from))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('laying_date', '<=', $request->date_to))
             ->latest('created_at')
             ->paginate($perPage)
             ->withQueryString();
@@ -45,7 +49,7 @@ class FarmBatchController extends Controller
         return Inertia::render('farm/batches', [
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($batches),
-            'filters' => $request->only(['search', 'status']),
+            'filters' => $request->only(['search', 'status', 'date_from', 'date_to']),
         ]);
     }
 

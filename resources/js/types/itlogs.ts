@@ -117,6 +117,8 @@ export type Verification = {
 export type BatchFilters = {
     search?: string;
     status?: BatchStatus | '';
+    date_from?: string;
+    date_to?: string;
     shelf_status?: 'ALL' | 'FRESH' | 'NEAR_EXPIRY' | 'EXPIRED';
 };
 

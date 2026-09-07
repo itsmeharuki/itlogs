@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CirclePlus,
+    CalendarDays,
     Egg,
     EllipsisVertical,
     Package,
@@ -9,8 +10,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch/batch-form';
-import { EmptyState } from '@/components/common/empty-state';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import {
@@ -64,6 +65,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     const [status, setStatus] = useState<BatchStatus | ''>(
         filters.status ?? '',
     );
+    const [dateFrom, setDateFrom] = useState(filters.date_from ?? '');
+    const [dateTo, setDateTo] = useState(filters.date_to ?? '');
     const [showCreateModal, setShowCreateModal] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
@@ -80,6 +83,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
             {
                 search: debouncedSearch || undefined,
                 status: status || undefined,
+                date_from: dateFrom || undefined,
+                date_to: dateTo || undefined,
             },
             {
                 preserveState: true,
@@ -87,7 +92,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                 only: ['batches', 'pagination', 'filters'],
             },
         );
-    }, [debouncedSearch, status, pathname]);
+    }, [dateFrom, dateTo, debouncedSearch, status, pathname]);
 
     // Auto-open create modal when navigated from New Batch FAB
     useEffect(() => {
@@ -163,6 +168,28 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 ))}
                             </SelectContent>
                         </Select>
+
+                        <label className="relative min-w-0 sm:w-40">
+                            <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
+                            <Input
+                                type="date"
+                                value={dateFrom}
+                                onChange={(event) => setDateFrom(event.target.value)}
+                                aria-label="Filter batches from date"
+                                className={`${INPUT_CLASS} pl-9`}
+                            />
+                        </label>
+
+                        <label className="relative min-w-0 sm:w-40">
+                            <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
+                            <Input
+                                type="date"
+                                value={dateTo}
+                                onChange={(event) => setDateTo(event.target.value)}
+                                aria-label="Filter batches to date"
+                                className={`${INPUT_CLASS} pl-9`}
+                            />
+                        </label>
                     </div>
 
                     {/* ── Batch list ── */}
@@ -396,6 +423,28 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 aria-label="Search batches"
                             />
+                        </div>
+                        <div className="mt-2.5 grid grid-cols-2 gap-2">
+                            <label className="relative">
+                                <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                                <Input
+                                    type="date"
+                                    value={dateFrom}
+                                    onChange={(event) => setDateFrom(event.target.value)}
+                                    aria-label="Filter batches from date"
+                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                />
+                            </label>
+                            <label className="relative">
+                                <CalendarDays className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                                <Input
+                                    type="date"
+                                    value={dateTo}
+                                    onChange={(event) => setDateTo(event.target.value)}
+                                    aria-label="Filter batches to date"
+                                    className="h-11 rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                />
+                            </label>
                         </div>
                     </div>
 
