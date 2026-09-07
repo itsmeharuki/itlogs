@@ -22,7 +22,8 @@ import { show } from '@/routes/trace';
 import type { CustodyLog, EggBatch, UserRole, Verification } from '@/types';
 
 /** Detect role from URL path — safe outside Inertia context. */
-function detectRoleFromPath(): 'farm' | 'distributor' | 'retail' | 'customer' | undefined {
+function detectRoleFromPath():
+    'farm' | 'distributor' | 'retail' | 'customer' | undefined {
     const path = window.location.pathname;
     if (path.startsWith('/farm')) return 'farm';
     if (path.startsWith('/logistics')) return 'distributor';
@@ -80,7 +81,8 @@ function useIsMobile() {
 
 export function VerifyModal({ open, onOpenChange }: Props) {
     const role = detectRoleFromPath();
-    const canApprove = role === 'farm' || role === 'distributor' || role === 'retail';
+    const canApprove =
+        role === 'farm' || role === 'distributor' || role === 'retail';
     const isMobile = useIsMobile();
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
@@ -222,12 +224,19 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     },
                 });
                 if (transferRes.ok) {
-                    setTransferMessage(`✅ Batch ${batch.reference_code} is now in your custody!`);
-                    setResult({ ...result, batch: { ...batch, status: 'IN_CUSTODY' } });
+                    setTransferMessage(
+                        `✅ Batch ${batch.reference_code} is now in your custody!`,
+                    );
+                    setResult({
+                        ...result,
+                        batch: { ...batch, status: 'IN_CUSTODY' },
+                    });
                     // Refresh the dashboard so the inventory updates automatically.
                     router.reload();
                 } else {
-                    setTransferMessage('⚠️ Could not take custody. Batch may already be taken.');
+                    setTransferMessage(
+                        '⚠️ Could not take custody. Batch may already be taken.',
+                    );
                 }
             } catch {
                 setTransferMessage('⚠️ Network error. Try again.');
@@ -252,8 +261,13 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     },
                 });
                 if (transferRes.ok) {
-                    setTransferMessage(`✅ Batch ${batch.reference_code} received and delivered!`);
-                    setResult({ ...result, batch: { ...batch, status: 'DELIVERED' } });
+                    setTransferMessage(
+                        `✅ Batch ${batch.reference_code} received and delivered!`,
+                    );
+                    setResult({
+                        ...result,
+                        batch: { ...batch, status: 'DELIVERED' },
+                    });
                     // Refresh the page so the retailer's incoming list and the
                     // distributor's on-hand inventory deduct automatically.
                     router.reload();
@@ -327,10 +341,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     </div>
 
                     {/* Full origin farm profile (expanded, labeled rows) */}
-                    <FarmOriginCard
-                        farm={result.batch.farm}
-                        defaultExpanded
-                    />
+                    <FarmOriginCard farm={result.batch.farm} defaultExpanded />
 
                     {/* Section label */}
                     <div className="flex items-center gap-2">
@@ -383,47 +394,49 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         </dl>
                     </div>
 
-                    <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 dark:border-yellow-800 dark:bg-yellow-900/20">
-                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                            {role === 'retail'
-                                ? 'Receive this batch?'
-                                : 'Take custody of this batch?'}
-                        </p>
-                        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                            Approving records the transfer on the permanent
-                            record. Rejecting leaves it with the current
-                            holder.
-                        </p>
-                    </div>
+                    {canApprove && (
+                        <>
+                            <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 dark:border-yellow-800 dark:bg-yellow-900/20">
+                                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                                    {role === 'retail'
+                                        ? 'Receive this batch?'
+                                        : 'Take custody of this batch?'}
+                                </p>
+                                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                    Approving records the transfer on the
+                                    permanent record. Rejecting leaves it with
+                                    the current holder.
+                                </p>
+                            </div>
 
-                    <div className="mx-auto flex w-full max-w-sm flex-col gap-2.5 pt-1">
-                        {canApprove && (
-                            <Button
-                                variant="secondary"
-                                onClick={approve}
-                                size="lg"
-                                className="w-full text-base"
-                            >
-                                <CheckCircle2 className="size-5" />
-                                Approved
-                            </Button>
-                        )}
-                        <Button
-                            variant="outline"
-                            onClick={() => handleOpenChange(false)}
-                            size="lg"
-                            className="w-full text-base"
-                        >
-                            Cancel
-                        </Button>
-                        <button
-                            type="button"
-                            onClick={reject}
-                            className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
-                        >
-                            Reject this batch instead
-                        </button>
-                    </div>
+                            <div className="mx-auto flex w-full max-w-sm flex-col gap-2.5 pt-1">
+                                <Button
+                                    variant="secondary"
+                                    onClick={approve}
+                                    size="lg"
+                                    className="w-full text-base"
+                                >
+                                    <CheckCircle2 className="size-5" />
+                                    Approved
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => handleOpenChange(false)}
+                                    size="lg"
+                                    className="w-full text-base"
+                                >
+                                    Cancel
+                                </Button>
+                                <button
+                                    type="button"
+                                    onClick={reject}
+                                    className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
+                                >
+                                    Reject this batch instead
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             )}
 
@@ -498,9 +511,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                 {formatDate(result.batch.laying_date)}
                             </p>
                         </div>
-                        <BatchStatusBadge
-                            status={result.batch.status}
-                        />
+                        <BatchStatusBadge status={result.batch.status} />
                     </div>
 
                     {/* Transfer message */}
@@ -525,7 +536,10 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
                             Origin Farm
                         </p>
-                        <FarmOriginCard farm={result.batch.farm} defaultExpanded />
+                        <FarmOriginCard
+                            farm={result.batch.farm}
+                            defaultExpanded
+                        />
                     </div>
 
                     {/* History */}
@@ -540,9 +554,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             </span>
                         </div>
                         <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
-                            <CustodyTimeline
-                                logs={result.custodyLogs}
-                            />
+                            <CustodyTimeline logs={result.custodyLogs} />
                         </div>
                     </div>
                 </div>
@@ -643,15 +655,15 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     <div className="absolute top-0 left-0 h-8 w-8 rounded-tl-2xl border-t-4 border-l-4 border-orange-500" />
                                     <div className="absolute top-0 right-0 h-8 w-8 rounded-tr-2xl border-t-4 border-r-4 border-orange-500" />
                                     <div className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-4 border-l-4 border-orange-500" />
-                                    <div className="absolute bottom-0 right-0 h-8 w-8 rounded-br-2xl border-b-4 border-r-4 border-orange-500" />
+                                    <div className="absolute right-0 bottom-0 h-8 w-8 rounded-br-2xl border-r-4 border-b-4 border-orange-500" />
 
                                     {/* Scanning line animation */}
-                                    <div className="absolute top-0 left-2 right-2 h-0.5 animate-[scanLine_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-orange-400 to-transparent" />
+                                    <div className="absolute top-0 right-2 left-2 h-0.5 animate-[scanLine_2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-orange-400 to-transparent" />
                                 </div>
                             </div>
 
                             {/* Hint text */}
-                            <div className="pointer-events-none absolute bottom-8 left-0 right-0 text-center">
+                            <div className="pointer-events-none absolute right-0 bottom-8 left-0 text-center">
                                 <p className="text-sm font-medium text-white/80 drop-shadow-lg">
                                     Align QR code within the frame
                                 </p>
@@ -663,270 +675,321 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     {state !== 'scan' && (
                         <div className="absolute inset-0 overflow-y-auto bg-white/95 backdrop-blur-xl dark:bg-zinc-900/95">
                             <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-4 p-5">
-                            {state === 'loading' && (
-                                <>
-                                    <Spinner className="size-9 text-orange-500" />
-                                    <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                                        Checking batch...
-                                    </p>
-                                </>
-                            )}
-
-                            {state === 'confirm' && result && (
-                                <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
-                                    {/* Section label */}
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                            {role === 'retail'
-                                                ? 'Delivered From'
-                                                : 'Taking Custody From'}
-                                        </span>
-                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
-                                    </div>
-
-                                    {/* Full farm profile — expanded with labeled rows */}
-                                    <FarmOriginCard
-                                        farm={result.batch.farm}
-                                        defaultExpanded
-                                    />
-
-                                    {/* Batch summary as labeled rows */}
-                                    <div className="rounded-2xl border-2 border-zinc-900 bg-white px-4 py-2 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
-                                        <dl className="divide-y divide-dashed divide-zinc-900/15 dark:divide-zinc-100/15">
-                                            <div className="flex items-center justify-between gap-4 py-3">
-                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-                                                    Reference
-                                                </dt>
-                                                <dd className="flex flex-wrap items-center justify-end gap-2">
-                                                    <span className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                                        {result.batch.reference_code}
-                                                    </span>
-                                                    <BatchStatusBadge
-                                                        status={result.batch.status}
-                                                    />
-                                                </dd>
-                                            </div>
-                                            <div className="flex items-center justify-between gap-4 py-3">
-                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-                                                    Egg Grade
-                                                </dt>
-                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                    {result.batch.egg_grade}
-                                                </dd>
-                                            </div>
-                                            <div className="flex items-center justify-between gap-4 py-3">
-                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-                                                    Quantity
-                                                </dt>
-                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                    {result.batch.quantity_trays}{' '}
-                                                    trays
-                                                </dd>
-                                            </div>
-                                            <div className="flex items-center justify-between gap-4 py-3">
-                                                <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-                                                    Laying Date
-                                                </dt>
-                                                <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                                    {formatDate(result.batch.laying_date)}
-                                                </dd>
-                                            </div>
-                                        </dl>
-                                    </div>
-
-                                    <div className="rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-4 shadow-cartoon-sm">
-                                        <p className="font-sans text-base font-bold text-zinc-900">
-                                            {role === 'retail'
-                                                ? 'Receive this batch?'
-                                                : 'Take custody of this batch?'}
+                                {state === 'loading' && (
+                                    <>
+                                        <Spinner className="size-9 text-orange-500" />
+                                        <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                                            Checking batch...
                                         </p>
-                                        <p className="mt-1 font-sans text-sm leading-relaxed font-medium text-zinc-800">
-                                            Approving records the transfer on the
-                                            permanent record. Rejecting leaves it
-                                            with the current holder.
-                                        </p>
-                                    </div>
+                                    </>
+                                )}
 
-                                    <div className="flex flex-col gap-2.5">
-                                        {canApprove && (
+                                {state === 'confirm' && result && (
+                                    <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
+                                        {/* Section label */}
+                                        <div className="flex items-center gap-3">
+                                            <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                                {role === 'retail'
+                                                    ? 'Delivered From'
+                                                    : 'Taking Custody From'}
+                                            </span>
+                                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
+                                        </div>
+
+                                        {/* Full farm profile — expanded with labeled rows */}
+                                        <FarmOriginCard
+                                            farm={result.batch.farm}
+                                            defaultExpanded
+                                        />
+
+                                        {/* Batch summary as labeled rows */}
+                                        <div className="rounded-2xl border-2 border-zinc-900 bg-white px-4 py-2 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                            <dl className="divide-y divide-dashed divide-zinc-900/15 dark:divide-zinc-100/15">
+                                                <div className="flex items-center justify-between gap-4 py-3">
+                                                    <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                        Reference
+                                                    </dt>
+                                                    <dd className="flex flex-wrap items-center justify-end gap-2">
+                                                        <span className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                                            {
+                                                                result.batch
+                                                                    .reference_code
+                                                            }
+                                                        </span>
+                                                        <BatchStatusBadge
+                                                            status={
+                                                                result.batch
+                                                                    .status
+                                                            }
+                                                        />
+                                                    </dd>
+                                                </div>
+                                                <div className="flex items-center justify-between gap-4 py-3">
+                                                    <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                        Egg Grade
+                                                    </dt>
+                                                    <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                        {result.batch.egg_grade}
+                                                    </dd>
+                                                </div>
+                                                <div className="flex items-center justify-between gap-4 py-3">
+                                                    <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                        Quantity
+                                                    </dt>
+                                                    <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                        {
+                                                            result.batch
+                                                                .quantity_trays
+                                                        }{' '}
+                                                        trays
+                                                    </dd>
+                                                </div>
+                                                <div className="flex items-center justify-between gap-4 py-3">
+                                                    <dt className="font-cartoon text-[10px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                                                        Laying Date
+                                                    </dt>
+                                                    <dd className="font-sans text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                                        {formatDate(
+                                                            result.batch
+                                                                .laying_date,
+                                                        )}
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        </div>
+
+                                        <div className="rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-4 shadow-cartoon-sm">
+                                            <p className="font-sans text-base font-bold text-zinc-900">
+                                                {role === 'retail'
+                                                    ? 'Receive this batch?'
+                                                    : 'Take custody of this batch?'}
+                                            </p>
+                                            <p className="mt-1 font-sans text-sm leading-relaxed font-medium text-zinc-800">
+                                                Approving records the transfer
+                                                on the permanent record.
+                                                Rejecting leaves it with the
+                                                current holder.
+                                            </p>
+                                        </div>
+
+                                        <div className="flex flex-col gap-2.5">
+                                            {canApprove && (
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={approve}
+                                                    size="lg"
+                                                    className="w-full text-base"
+                                                >
+                                                    <CheckCircle2 className="size-5" />
+                                                    Approved
+                                                </Button>
+                                            )}
                                             <Button
-                                                variant="secondary"
-                                                onClick={approve}
+                                                variant="outline"
+                                                onClick={() =>
+                                                    handleOpenChange(false)
+                                                }
                                                 size="lg"
                                                 className="w-full text-base"
                                             >
-                                                <CheckCircle2 className="size-5" />
-                                                Approved
+                                                Cancel
                                             </Button>
-                                        )}
+                                            <button
+                                                type="button"
+                                                onClick={reject}
+                                                className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
+                                            >
+                                                Reject this batch instead
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {state === 'rejected' && (
+                                    <div className="flex flex-col items-center gap-3 text-center">
+                                        <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
+                                            <XCircle className="size-7 text-red-500" />
+                                        </span>
+                                        <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                            Batch rejected
+                                        </p>
+                                        <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
+                                            No custody was taken.
+                                        </p>
                                         <Button
-                                            variant="outline"
-                                            onClick={() => handleOpenChange(false)}
+                                            onClick={scanAnother}
                                             size="lg"
-                                            className="w-full text-base"
+                                            className="mt-2 w-full rounded-xl text-base"
                                         >
-                                            Cancel
+                                            <RotateCcw className="size-4" />
+                                            Scan Another
                                         </Button>
-                                        <button
-                                            type="button"
-                                            onClick={reject}
-                                            className="mx-auto mt-1 text-xs font-semibold text-red-500 underline decoration-dotted underline-offset-2 transition-colors hover:text-red-600 dark:text-red-400"
+                                    </div>
+                                )}
+
+                                {state === 'transferring' && (
+                                    <>
+                                        <Spinner className="size-9 text-orange-500" />
+                                        <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                                            {transferMessage}
+                                        </p>
+                                    </>
+                                )}
+
+                                {state === 'error' && (
+                                    <div className="flex flex-col items-center gap-3 text-center">
+                                        <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
+                                            <XCircle className="size-7 text-red-500" />
+                                        </span>
+                                        <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                            Batch not found
+                                        </p>
+                                        <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
+                                            No matching batch found in the
+                                            system.
+                                        </p>
+                                        <Button
+                                            onClick={scanAnother}
+                                            size="lg"
+                                            className="mt-2 w-full rounded-xl text-base"
                                         >
-                                            Reject this batch instead
-                                        </button>
+                                            <RotateCcw className="size-4" />
+                                            Try Again
+                                        </Button>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
-                            {state === 'rejected' && (
-                                <div className="flex flex-col items-center gap-3 text-center">
-                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
-                                        <XCircle className="size-7 text-red-500" />
-                                    </span>
-                                    <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                        Batch rejected
-                                    </p>
-                                    <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
-                                        No custody was taken.
-                                    </p>
-                                    <Button
-                                        onClick={scanAnother}
-                                        size="lg"
-                                        className="mt-2 w-full rounded-xl text-base"
-                                    >
-                                        <RotateCcw className="size-4" />
-                                        Scan Another
-                                    </Button>
-                                </div>
-                            )}
-
-                            {state === 'transferring' && (
-                                <>
-                                    <Spinner className="size-9 text-orange-500" />
-                                    <p className="mt-3 text-center font-sans text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                                        {transferMessage}
-                                    </p>
-                                </>
-                            )}
-
-                            {state === 'error' && (
-                                <div className="flex flex-col items-center gap-3 text-center">
-                                    <span className="flex size-14 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/15">
-                                        <XCircle className="size-7 text-red-500" />
-                                    </span>
-                                    <p className="font-sans text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                        Batch not found
-                                    </p>
-                                    <p className="font-sans text-sm text-zinc-500 dark:text-zinc-400">
-                                        No matching batch found in the system.
-                                    </p>
-                                    <Button
-                                        onClick={scanAnother}
-                                        size="lg"
-                                        className="mt-2 w-full rounded-xl text-base"
-                                    >
-                                        <RotateCcw className="size-4" />
-                                        Try Again
-                                    </Button>
-                                </div>
-                            )}
-
-                            {state === 'result' && result && (
-                                <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
-                                    {/* Section label */}
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                            {role === 'retail' &&
-                                            (result.batch.status === 'DELIVERED' ||
-                                                result.batch.status === 'IN_CUSTODY')
-                                                ? 'Received From'
-                                                : 'Batch Details'}
-                                        </span>
-                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
-                                    </div>
-
-                                    <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div>
-                                                <p className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                                    {result.batch.reference_code}
-                                                </p>
-                                                <p className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                                                    {result.batch.egg_grade} · {result.batch.quantity_trays} trays ·{' '}
-                                                    {formatDate(result.batch.laying_date)}
-                                                </p>
-                                            </div>
-                                            <BatchStatusBadge status={result.batch.status} />
+                                {state === 'result' && result && (
+                                    <div className="flex max-h-full w-full flex-col gap-4 overflow-y-auto pb-2">
+                                        {/* Section label */}
+                                        <div className="flex items-center gap-3">
+                                            <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                                {role === 'retail' &&
+                                                (result.batch.status ===
+                                                    'DELIVERED' ||
+                                                    result.batch.status ===
+                                                        'IN_CUSTODY')
+                                                    ? 'Received From'
+                                                    : 'Batch Details'}
+                                            </span>
+                                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
                                         </div>
 
-                                        {transferMessage && (
-                                            <div className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 dark:border-orange-800 dark:bg-orange-900/20">
-                                                <p className="text-sm leading-relaxed font-medium text-zinc-900 dark:text-zinc-100">
-                                                    {transferMessage}
-                                                </p>
-                                            </div>
-                                        )}
-
-                                        <div className="mt-4">
-                                            <TamperBadge
-                                                verified={result.verification.verified}
-                                                ledgerHash={result.verification.ledger_hash}
-                                                checking={checking}
-                                                onVerify={recheck}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Origin farm */}
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                            Origin Farm
-                                        </span>
-                                        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
-                                    </div>
-                                    <FarmOriginCard
-                                        farm={result.batch.farm}
-                                        defaultExpanded
-                                    />
-
-                                    {result.custodyLogs.length > 0 && (
                                         <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
-                                            <div className="mb-3 flex items-center gap-1.5">
-                                                <History className="size-4 text-zinc-400" />
-                                                <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                                    Custody History
-                                                </span>
-                                                <span className="ml-auto text-xs text-zinc-400">
-                                                    {result.custodyLogs.length}
-                                                </span>
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div>
+                                                    <p className="font-mono text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                                        {
+                                                            result.batch
+                                                                .reference_code
+                                                        }
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                                                        {result.batch.egg_grade}{' '}
+                                                        ·{' '}
+                                                        {
+                                                            result.batch
+                                                                .quantity_trays
+                                                        }{' '}
+                                                        trays ·{' '}
+                                                        {formatDate(
+                                                            result.batch
+                                                                .laying_date,
+                                                        )}
+                                                    </p>
+                                                </div>
+                                                <BatchStatusBadge
+                                                    status={result.batch.status}
+                                                />
                                             </div>
-                                            <div className="max-h-44 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
-                                                <CustodyTimeline logs={result.custodyLogs} />
+
+                                            {transferMessage && (
+                                                <div className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3 dark:border-orange-800 dark:bg-orange-900/20">
+                                                    <p className="text-sm leading-relaxed font-medium text-zinc-900 dark:text-zinc-100">
+                                                        {transferMessage}
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            <div className="mt-4">
+                                                <TamperBadge
+                                                    verified={
+                                                        result.verification
+                                                            .verified
+                                                    }
+                                                    ledgerHash={
+                                                        result.verification
+                                                            .ledger_hash
+                                                    }
+                                                    checking={checking}
+                                                    onVerify={recheck}
+                                                />
                                             </div>
                                         </div>
-                                    )}
 
-                                    <div className="flex flex-col gap-2.5 pt-1">
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => handleOpenChange(false)}
-                                            size="lg"
-                                            className="w-full text-base"
-                                        >
-                                            <CheckCircle2 className="size-5" />
-                                            Approved
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            onClick={() => handleOpenChange(false)}
-                                            size="lg"
-                                            className="w-full text-base"
-                                        >
-                                            Cancel
-                                        </Button>
+                                        {/* Origin farm */}
+                                        <div className="flex items-center gap-3">
+                                            <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                                Origin Farm
+                                            </span>
+                                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
+                                        </div>
+                                        <FarmOriginCard
+                                            farm={result.batch.farm}
+                                            defaultExpanded
+                                        />
+
+                                        {result.custodyLogs.length > 0 && (
+                                            <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                                <div className="mb-3 flex items-center gap-1.5">
+                                                    <History className="size-4 text-zinc-400" />
+                                                    <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                                        Custody History
+                                                    </span>
+                                                    <span className="ml-auto text-xs text-zinc-400">
+                                                        {
+                                                            result.custodyLogs
+                                                                .length
+                                                        }
+                                                    </span>
+                                                </div>
+                                                <div className="max-h-44 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                                    <CustodyTimeline
+                                                        logs={
+                                                            result.custodyLogs
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {canApprove && (
+                                            <div className="flex flex-col gap-2.5 pt-1">
+                                                <Button
+                                                    variant="secondary"
+                                                    onClick={() =>
+                                                        handleOpenChange(false)
+                                                    }
+                                                    size="lg"
+                                                    className="w-full text-base"
+                                                >
+                                                    <CheckCircle2 className="size-5" />
+                                                    Approved
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                        handleOpenChange(false)
+                                                    }
+                                                    size="lg"
+                                                    className="w-full text-base"
+                                                >
+                                                    Cancel
+                                                </Button>
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            )}
+                                )}
                             </div>
                         </div>
                     )}
