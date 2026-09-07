@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,18 +26,20 @@ const STATUS_OPTIONS = Object.entries(BATCH_STATUS_LABELS) as [
 export function HistoryFilters({ filters }: Props) {
     const pathname = usePage().url.split('?')[0];
     const [search, setSearch] = useState(filters.search ?? '');
-    const [status, setStatus] = useState<BatchStatus | ''>(
-        filters.status ?? '',
+    const [status, setStatus] = useState<BatchStatus | 'ALL'>(
+        filters.status || 'ALL',
     );
     const [dateFrom, setDateFrom] = useState(filters.date_from ?? '');
     const [dateTo, setDateTo] = useState(filters.date_to ?? '');
     const debouncedSearch = useDebouncedValue(search, 350);
     const isFirstRender = useRef(true);
-    const hasFilters = Boolean(search || status || dateFrom || dateTo);
+    const hasFilters = Boolean(
+        search || status !== 'ALL' || dateFrom || dateTo,
+    );
 
     const clearFilters = () => {
         setSearch('');
-        setStatus('');
+        setStatus('ALL');
         setDateFrom('');
         setDateTo('');
     };
@@ -53,7 +55,7 @@ export function HistoryFilters({ filters }: Props) {
             pathname,
             {
                 search: debouncedSearch || undefined,
-                status: status || undefined,
+                status: status === 'ALL' ? undefined : status,
                 date_from: dateFrom || undefined,
                 date_to: dateTo || undefined,
             },
@@ -67,21 +69,11 @@ export function HistoryFilters({ filters }: Props) {
     }, [dateFrom, dateTo, debouncedSearch, pathname, status]);
 
     return (
-        <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50 sm:p-4">
-            <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-orange-50 text-orange-500 dark:bg-orange-500/10">
-                        <SlidersHorizontal className="size-4" />
-                    </span>
-                    <div>
-                        <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                            Find in history
-                        </p>
-                        <p className="hidden text-xs text-zinc-900/50 sm:block dark:text-zinc-100/50">
-                            Search credentials or narrow by date and status
-                        </p>
-                    </div>
-                </div>
+        <div>
+            <div className="mb-2 flex items-center justify-between gap-3">
+                <p className="text-xs font-bold tracking-wide text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                    Search and filters
+                </p>
                 {hasFilters && (
                     <Button
                         type="button"
@@ -96,7 +88,7 @@ export function HistoryFilters({ filters }: Props) {
                 )}
             </div>
 
-            <div className="mt-3 grid gap-2.5 md:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
+            <div className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_11rem_10rem_10rem]">
                 <div className="relative">
                     <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                     <Input
@@ -115,7 +107,7 @@ export function HistoryFilters({ filters }: Props) {
                     <Select
                         value={status}
                         onValueChange={(value) =>
-                            setStatus(value as BatchStatus | '')
+                            setStatus(value as BatchStatus | 'ALL')
                         }
                     >
                         <SelectTrigger
@@ -125,7 +117,7 @@ export function HistoryFilters({ filters }: Props) {
                             <SelectValue placeholder="All statuses" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="">All statuses</SelectItem>
+                            <SelectItem value="ALL">All statuses</SelectItem>
                             {STATUS_OPTIONS.map(([value, label]) => (
                                 <SelectItem key={value} value={value}>
                                     {label}
@@ -144,6 +136,7 @@ export function HistoryFilters({ filters }: Props) {
                         value={dateFrom}
                         onChange={(event) => setDateFrom(event.target.value)}
                         aria-label="History from date"
+                        max={dateTo || undefined}
                         className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
                 </label>
@@ -157,6 +150,7 @@ export function HistoryFilters({ filters }: Props) {
                         value={dateTo}
                         onChange={(event) => setDateTo(event.target.value)}
                         aria-label="History to date"
+                        min={dateFrom || undefined}
                         className="rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     />
                 </label>

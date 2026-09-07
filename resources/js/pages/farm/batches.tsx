@@ -62,19 +62,21 @@ const INPUT_CLASS =
 export default function FarmBatches({ batches, pagination, filters }: Props) {
     const pathname = usePage().url.split('?')[0];
     const [search, setSearch] = useState(filters.search ?? '');
-    const [status, setStatus] = useState<BatchStatus | ''>(
-        filters.status ?? '',
+    const [status, setStatus] = useState<BatchStatus | 'ALL'>(
+        filters.status || 'ALL',
     );
     const [dateFrom, setDateFrom] = useState(filters.date_from ?? '');
     const [dateTo, setDateTo] = useState(filters.date_to ?? '');
     const [showCreateModal, setShowCreateModal] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
-    const hasFilters = Boolean(search || status || dateFrom || dateTo);
+    const hasFilters = Boolean(
+        search || status !== 'ALL' || dateFrom || dateTo,
+    );
 
     const clearFilters = () => {
         setSearch('');
-        setStatus('');
+        setStatus('ALL');
         setDateFrom('');
         setDateTo('');
     };
@@ -90,7 +92,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
             pathname,
             {
                 search: debouncedSearch || undefined,
-                status: status || undefined,
+                status: status === 'ALL' ? undefined : status,
                 date_from: dateFrom || undefined,
                 date_to: dateTo || undefined,
             },
@@ -186,7 +188,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 </label>
                                 <Select
                                     value={status}
-                                    onValueChange={(value: BatchStatus | '') =>
+                                    onValueChange={(value: BatchStatus | 'ALL') =>
                                         setStatus(value)
                                     }
                                 >
@@ -197,7 +199,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         <SelectValue placeholder="All statuses" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">All statuses</SelectItem>
+                                        <SelectItem value="ALL">All statuses</SelectItem>
                                         {STATUS_OPTIONS.map(([value, label]) => (
                                             <SelectItem key={value} value={value}>
                                                 {label}
@@ -468,13 +470,13 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         <div className="mt-2.5">
                             <Select
                                 value={status}
-                                onValueChange={(value: BatchStatus | '') => setStatus(value)}
+                                onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
                             >
                                 <SelectTrigger className="h-11 w-full rounded-xl border-zinc-200 bg-zinc-50 text-sm dark:border-zinc-700 dark:bg-zinc-900" aria-label="Filter by status">
                                     <SelectValue placeholder="All statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">All statuses</SelectItem>
+                                    <SelectItem value="ALL">All statuses</SelectItem>
                                     {STATUS_OPTIONS.map(([value, label]) => (
                                         <SelectItem key={value} value={value}>{label}</SelectItem>
                                     ))}
