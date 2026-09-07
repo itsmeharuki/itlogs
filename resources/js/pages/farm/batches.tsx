@@ -1,7 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     CirclePlus,
-    CalendarDays,
     Egg,
     EllipsisVertical,
     Package,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch/batch-form';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
@@ -72,9 +72,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     const [showCreateModal, setShowCreateModal] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
-    const hasFilters = Boolean(
-        search || status !== 'ALL' || date,
-    );
+    const hasFilters = Boolean(search || status !== 'ALL' || date);
 
     const clearFilters = () => {
         setSearch('');
@@ -131,8 +129,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 My Batches
                             </h1>
                             <p className="mt-1 hidden text-sm text-zinc-900/60 sm:block dark:text-zinc-100/60">
-                                Every batch you record gets a QR label that tracks
-                                it from farm to shelf.
+                                Every batch you record gets a QR label that
+                                tracks it from farm to shelf.
                             </p>
                         </div>
                         <Button
@@ -149,20 +147,20 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     {/* ── Filters ── */}
                     <div>
                         {hasFilters && (
-                        <div className="mb-2 flex justify-end">
-                            {hasFilters && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={clearFilters}
-                                    className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
-                                >
-                                    <X className="size-3.5" />
-                                    Clear
-                                </Button>
-                            )}
-                        </div>
+                            <div className="mb-2 flex justify-end">
+                                {hasFilters && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={clearFilters}
+                                        className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                    >
+                                        <X className="size-3.5" />
+                                        Clear
+                                    </Button>
+                                )}
+                            </div>
                         )}
 
                         <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
@@ -171,7 +169,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 <Input
                                     id="desktop-batch-search"
                                     value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
                                     placeholder="Search batches..."
                                     className={INPUT_CLASS}
                                     aria-label="Search batches"
@@ -181,9 +181,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             <div className="min-w-0">
                                 <Select
                                     value={status}
-                                    onValueChange={(value: BatchStatus | 'ALL') =>
-                                        setStatus(value)
-                                    }
+                                    onValueChange={(
+                                        value: BatchStatus | 'ALL',
+                                    ) => setStatus(value)}
                                 >
                                     <SelectTrigger
                                         className="w-full rounded-xl border-zinc-200 bg-zinc-50 font-sans text-sm font-semibold dark:border-zinc-100/25 dark:bg-zinc-900 dark:text-zinc-100"
@@ -192,12 +192,19 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         <SelectValue placeholder="All statuses" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="ALL">All statuses</SelectItem>
-                                        {STATUS_OPTIONS.map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>
-                                                {label}
-                                            </SelectItem>
-                                        ))}
+                                        <SelectItem value="ALL">
+                                            All statuses
+                                        </SelectItem>
+                                        {STATUS_OPTIONS.map(
+                                            ([value, label]) => (
+                                                <SelectItem
+                                                    key={value}
+                                                    value={value}
+                                                >
+                                                    {label}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -206,7 +213,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 <Input
                                     type="date"
                                     value={date}
-                                    onChange={(event) => setDate(event.target.value)}
+                                    onChange={(event) =>
+                                        setDate(event.target.value)
+                                    }
                                     aria-label="Filter batches by date"
                                     className="w-full min-w-0 rounded-xl border border-zinc-200 bg-brand-white pl-3 font-sans text-sm font-semibold text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-900 dark:text-zinc-100"
                                 />
@@ -245,7 +254,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 />
                                             </div>
                                             <p className="mt-0.5 truncate text-xs text-zinc-900/50 dark:text-zinc-100/50">
-                                                {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
+                                                {formatDate(batch.laying_date)}{' '}
+                                                · {batch.egg_grade} ·{' '}
+                                                {batch.quantity_trays} trays
                                             </p>
                                         </div>
                                         <div className="flex shrink-0 items-center gap-1">
@@ -255,7 +266,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                         type="button"
                                                         aria-label={`Actions for ${batch.reference_code}`}
                                                         className="flex size-9 items-center justify-center rounded-lg text-zinc-400 active:scale-95 dark:text-zinc-500"
-                                                        onClick={(e) => e.preventDefault()}
+                                                        onClick={(e) =>
+                                                            e.preventDefault()
+                                                        }
                                                     >
                                                         <EllipsisVertical className="size-5" />
                                                     </button>
@@ -268,7 +281,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                         asChild
                                                         className="cursor-pointer rounded-lg py-2.5 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
                                                     >
-                                                        <Link href={show(batch.id)}>
+                                                        <Link
+                                                            href={show(
+                                                                batch.id,
+                                                            )}
+                                                        >
                                                             <Tag className="size-4" />
                                                             View Label
                                                         </Link>
@@ -302,15 +319,19 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 </div>
                                                 <p className="mt-2 text-xs leading-relaxed text-zinc-900/60 dark:text-zinc-100/60">
                                                     Laid{' '}
-                                                    {formatDate(batch.laying_date)}{' '}
+                                                    {formatDate(
+                                                        batch.laying_date,
+                                                    )}{' '}
                                                     · {batch.egg_grade} ·{' '}
-                                                    {batch.quantity_trays} trays ·{' '}
+                                                    {batch.quantity_trays} trays
+                                                    ·{' '}
                                                     {batch.total_egg_count.toLocaleString()}{' '}
                                                     eggs
                                                 </p>
                                                 <p className="mt-1.5 text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
                                                     Held by{' '}
-                                                    {batch.current_owner?.name ??
+                                                    {batch.current_owner
+                                                        ?.name ??
                                                         batch.farm?.name}
                                                 </p>
                                             </div>
@@ -333,7 +354,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                         asChild
                                                         className="cursor-pointer rounded-lg py-2 font-sans font-medium focus:bg-yellow-100 focus:text-zinc-900 dark:focus:bg-yellow-400/10 dark:focus:text-zinc-100"
                                                     >
-                                                        <Link href={show(batch.id)}>
+                                                        <Link
+                                                            href={show(
+                                                                batch.id,
+                                                            )}
+                                                        >
                                                             <Tag className="size-4" />
                                                             View Label
                                                         </Link>
@@ -368,7 +393,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         Record &amp; Track
                                     </p>
                                     <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                        Create batches with QR labels that track from farm to shelf.
+                                        Create batches with QR labels that track
+                                        from farm to shelf.
                                     </p>
                                 </div>
                             </div>
@@ -377,17 +403,17 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
                     {/* ── Zone 4: Batch Summary ── */}
                     <div className="flex flex-col justify-center rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
-                                    <Egg className="size-[18px] text-orange-500" />
-                                </span>
-                                <div>
-                                    <p className="text-xl font-extrabold leading-tight text-zinc-900 dark:text-zinc-100">
-                                        {pagination.total}
-                                    </p>
-                                    <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
-                                        Batches
-                                    </p>
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex size-9 items-center justify-center rounded-2xl bg-orange-50">
+                                <Egg className="size-[18px] text-orange-500" />
+                            </span>
+                            <div>
+                                <p className="text-xl leading-tight font-extrabold text-zinc-900 dark:text-zinc-100">
+                                    {pagination.total}
+                                </p>
+                                <p className="text-[10px] font-semibold text-zinc-900/50 dark:text-zinc-100/50">
+                                    Batches
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -395,20 +421,20 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     {/* ── Search & Filters ── */}
                     <div>
                         {hasFilters && (
-                        <div className="mb-2 flex justify-end">
-                            {hasFilters && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={clearFilters}
-                                    className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
-                                >
-                                    <X className="size-3.5" />
-                                    Clear
-                                </Button>
-                            )}
-                        </div>
+                            <div className="mb-2 flex justify-end">
+                                {hasFilters && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={clearFilters}
+                                        className="h-8 rounded-lg px-2.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                    >
+                                        <X className="size-3.5" />
+                                        Clear
+                                    </Button>
+                                )}
+                            </div>
                         )}
                         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem_6.5rem] gap-1.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)] sm:gap-2.5">
                             <div className="relative min-w-0">
@@ -422,36 +448,23 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     aria-label="Search batches"
                                 />
                             </div>
-                            <div className="min-w-0">
-                                <div className="relative">
-                                    <CalendarDays
-                                        className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-5 -translate-x-1/2 -translate-y-1/2 sm:hidden"
-                                        aria-hidden="true"
-                                    />
-                                    <Input
-                                        type="date"
-                                        value={date}
-                                        onChange={(event) => setDate(event.target.value)}
-                                        onPointerDown={(event) => {
-                                            if (
-                                                window.matchMedia('(max-width: 767px)').matches &&
-                                                typeof event.currentTarget.showPicker === 'function'
-                                            ) {
-                                                event.preventDefault();
-                                                event.currentTarget.showPicker();
-                                            }
-                                        }}
-                                        aria-label="Filter batches by date"
-                                        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent caret-transparent sm:appearance-auto sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
-                                    />
-                                </div>
-                            </div>
+                            <MobileDateFilter
+                                value={date}
+                                onChange={setDate}
+                                label="Filter batches by date"
+                                className="min-w-0"
+                            />
                             <div className="min-w-0">
                                 <Select
                                     value={status}
-                                    onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
+                                    onValueChange={(
+                                        value: BatchStatus | 'ALL',
+                                    ) => setStatus(value)}
                                 >
-                                    <SelectTrigger className="relative h-11 w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex" aria-label="Filter by status">
+                                    <SelectTrigger
+                                        className="relative h-11 w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex [&>svg:last-child]:ml-auto"
+                                        aria-label="Filter by status"
+                                    >
                                         <Tag
                                             className="absolute top-1/2 left-1/2 size-5 shrink-0 -translate-x-1/2 -translate-y-1/2 sm:static sm:hidden sm:translate-x-0 sm:translate-y-0"
                                             aria-hidden="true"
@@ -462,10 +475,19 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                         />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="ALL">All statuses</SelectItem>
-                                        {STATUS_OPTIONS.map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>{label}</SelectItem>
-                                        ))}
+                                        <SelectItem value="ALL">
+                                            All statuses
+                                        </SelectItem>
+                                        {STATUS_OPTIONS.map(
+                                            ([value, label]) => (
+                                                <SelectItem
+                                                    key={value}
+                                                    value={value}
+                                                >
+                                                    {label}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -501,7 +523,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                 />
                                             </div>
                                             <p className="mt-0.5 truncate text-[11px] text-zinc-900/50 dark:text-zinc-100/50">
-                                                {formatDate(batch.laying_date)} · {batch.egg_grade} · {batch.quantity_trays} trays
+                                                {formatDate(batch.laying_date)}{' '}
+                                                · {batch.egg_grade} ·{' '}
+                                                {batch.quantity_trays} trays
                                             </p>
                                         </div>
                                     </div>
@@ -512,7 +536,9 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                                     type="button"
                                                     aria-label={`Actions for ${batch.reference_code}`}
                                                     className="flex size-9 items-center justify-center rounded-lg text-zinc-400 active:scale-95 dark:text-zinc-500"
-                                                    onClick={(e) => e.preventDefault()}
+                                                    onClick={(e) =>
+                                                        e.preventDefault()
+                                                    }
                                                 >
                                                     <EllipsisVertical className="size-5" />
                                                 </button>
@@ -544,7 +570,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
             {/* ── Create Batch Modal ── */}
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-                <DialogContent className="!flex !max-h-[82dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!rounded-2xl sm:!border sm:!border-orange-200 sm:!max-w-[53rem] dark:sm:!border-orange-100/30 dark:!bg-zinc-800">
+                <DialogContent className="!flex !max-h-[82dvh] !flex-col !gap-0 !overflow-hidden !rounded-t-2xl !border-0 !bg-white !p-0 !shadow-none sm:!max-h-[88vh] sm:!max-w-[53rem] sm:!rounded-2xl sm:!border sm:!border-orange-200 dark:!bg-zinc-800 dark:sm:!border-orange-100/30">
                     {/* Header */}
                     <DialogHeader className="border-b border-orange-100 bg-orange-50/50 px-4 py-3 text-left sm:px-6 sm:py-5 dark:border-orange-100/15 dark:bg-orange-900/10">
                         <div className="flex items-center gap-3">
@@ -560,7 +586,8 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     Record a Batch
                                 </DialogTitle>
                                 <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                    Create a new egg batch and generate a tracking QR label.
+                                    Create a new egg batch and generate a
+                                    tracking QR label.
                                 </p>
                             </div>
                         </div>

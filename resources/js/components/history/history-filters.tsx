@@ -1,7 +1,8 @@
 import { router, usePage } from '@inertiajs/react';
-import { CalendarDays, Search, Tag, X } from 'lucide-react';
+import { Search, Tag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -11,7 +12,10 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import type { BatchStatus, HistoryFilters as HistoryFilterValues } from '@/types';
+import type {
+    BatchStatus,
+    HistoryFilters as HistoryFilterValues,
+} from '@/types';
 import { BATCH_STATUS_LABELS } from '@/types';
 
 type Props = {
@@ -34,9 +38,7 @@ export function HistoryFilters({ filters }: Props) {
     );
     const debouncedSearch = useDebouncedValue(search, 350);
     const isFirstRender = useRef(true);
-    const hasFilters = Boolean(
-        search || status !== 'ALL' || date,
-    );
+    const hasFilters = Boolean(search || status !== 'ALL' || date);
 
     const clearFilters = () => {
         setSearch('');
@@ -107,7 +109,7 @@ export function HistoryFilters({ filters }: Props) {
                     >
                         <SelectTrigger
                             aria-label="Filter history by status"
-                            className="relative w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex"
+                            className="relative w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex [&>svg:last-child]:ml-auto"
                         >
                             <Tag
                                 className="absolute top-1/2 left-1/2 size-5 shrink-0 -translate-x-1/2 -translate-y-1/2 sm:static sm:hidden sm:translate-x-0 sm:translate-y-0"
@@ -129,28 +131,12 @@ export function HistoryFilters({ filters }: Props) {
                     </Select>
                 </div>
 
-                <div className="relative min-w-0">
-                    <CalendarDays
-                        className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-5 -translate-x-1/2 -translate-y-1/2 sm:hidden"
-                        aria-hidden="true"
-                    />
-                    <Input
-                        type="date"
-                        value={date}
-                        onChange={(event) => setDate(event.target.value)}
-                        onPointerDown={(event) => {
-                            if (
-                                window.matchMedia('(max-width: 767px)').matches &&
-                                typeof event.currentTarget.showPicker === 'function'
-                            ) {
-                                event.preventDefault();
-                                event.currentTarget.showPicker();
-                            }
-                        }}
-                        aria-label="History date"
-                        className="w-full min-w-0 cursor-pointer appearance-none rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent caret-transparent sm:appearance-auto sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
-                    />
-                </div>
+                <MobileDateFilter
+                    value={date}
+                    onChange={setDate}
+                    label="History date"
+                    className="min-w-0"
+                />
             </div>
         </div>
     );

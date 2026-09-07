@@ -1,0 +1,196 @@
+import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+
+type Props = {
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+    className?: string;
+};
+
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+function parseDate(value: string) {
+    if (!value) return new Date();
+
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function formatValue(date: Date) {
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+}
+
+export function MobileDateFilter({ value, onChange, label, className }: Props) {
+    const [open, setOpen] = useState(false);
+    const [month, setMonth] = useState(() => {
+        const selected = parseDate(value);
+        return new Date(selected.getFullYear(), selected.getMonth(), 1);
+    });
+
+    useEffect(() => {
+        if (open) {
+            const selected = parseDate(value);
+            setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
+        }
+    }, [open, value]);
+
+    const days = useMemo(() => {
+        const firstDay = month.getDay();
+        const daysInMonth = new Date(
+            month.getFullYear(),
+            month.getMonth() + 1,
+            0,
+        ).getDate();
+        const previousMonthDays = new Date(
+            month.getFullYear(),
+            month.getMonth(),
+            0,
+        ).getDate();
+
+        return Array.from({ length: 42 }, (_, index) => {
+            const dayOffset = index - firstDay + 1;
+            if (dayOffset < 1) {
+                return {
+                    date: new Date(
+                        month.getFullYear(),
+                        month.getMonth() - 1,
+                        previousMonthDays + dayOffset,
+                    ),
+                    outside: true,
+                };
+            }
+            if (dayOffset > daysInMonth) {
+                return {
+                    date: new Date(
+                        month.getFullYear(),
+                        month.getMonth() + 1,
+                        dayOffset - daysInMonth,
+                    ),
+                    outside: true,
+                };
+            }
+
+            return {
+                date: new Date(
+                    month.getFullYear(),
+                    month.getMonth(),
+                    dayOffset,
+                ),
+                outside: false,
+            };
+        });
+    }, [month]);
+
+    const selectedValue = value ? parseDate(value) : null;
+    const todayValue = formatValue(new Date());
+
+    const changeMonth = (offset: number) => {
+        setMonth(
+            (current) =>
+                new Date(current.getFullYear(), current.getMonth() + offset, 1),
+        );
+    };
+
+    const selectDate = (date: Date) => {
+        onChange(formatValue(date));
+        setOpen(false);
+    };
+
+    return (
+        <div className={className}>
+            <Input
+                type="date"
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+                aria-label={label}
+                className="hidden w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 sm:block sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+            />
+
+            <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(true)}
+                aria-label={label}
+                className="flex h-11 w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
+            >
+                <CalendarDays className="size-5" aria-hidden="true" />
+            </Button>
+
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-zinc-200 p-4 dark:border-zinc-700 dark:bg-zinc-900">
+                    <DialogHeader>
+                        <DialogTitle>{label}</DialogTitle>
+                    </DialogHeader>
+                    <div className="mt-2">
+                        <div className="mb-4 flex items-center justify-between">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => changeMonth(-1)}
+                                aria-label="Previous month"
+                            >
+                                <ChevronLeft className="size-5" />
+                            </Button>
+                            <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                                {month.toLocaleDateString(undefined, {
+                                    month: 'long',
+                                    year: 'numeric',
+                                })}
+                            </p>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => changeMonth(1)}
+                                aria-label="Next month"
+                            >
+                                <ChevronRight className="size-5" />
+                            </Button>
+                        </div>
+                        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-zinc-500">
+                            {WEEKDAYS.map((day) => (
+                                <span key={day} className="py-1">
+                                    {day}
+                                </span>
+                            ))}
+                            {days.map(({ date, outside }) => {
+                                const dateValue = formatValue(date);
+                                const selected = dateValue === value;
+                                const today = dateValue === todayValue;
+
+                                return (
+                                    <button
+                                        key={dateValue}
+                                        type="button"
+                                        onClick={() => selectDate(date)}
+                                        className={`flex aspect-square items-center justify-center rounded-lg text-sm transition-colors ${
+                                            outside
+                                                ? 'text-zinc-300 dark:text-zinc-700'
+                                                : 'text-zinc-700 hover:bg-orange-100 dark:text-zinc-200 dark:hover:bg-orange-400/15'
+                                        } ${selected ? 'bg-orange-500 font-bold text-white hover:bg-orange-600' : ''} ${today && !selected ? 'ring-1 ring-orange-400' : ''}`}
+                                    >
+                                        {date.getDate()}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
+}
