@@ -442,11 +442,11 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                     value={status}
                                     onValueChange={(value: BatchStatus | 'ALL') => setStatus(value)}
                                 >
-                                    <SelectTrigger className="h-11 w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto" aria-label="Filter by status">
+                                    <SelectTrigger className="h-11 w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex" aria-label="Filter by status">
                                         <Tag className="size-5 shrink-0 sm:hidden" aria-hidden="true" />
                                         <SelectValue
                                             placeholder="All statuses"
-                                            className="!hidden min-w-0 truncate sm:!flex sm:max-w-none"
+                                            className="min-w-0 truncate sm:max-w-none"
                                         />
                                     </SelectTrigger>
                                     <SelectContent>
