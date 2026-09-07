@@ -107,9 +107,12 @@ export function HistoryFilters({ filters }: Props) {
                     >
                         <SelectTrigger
                             aria-label="Filter history by status"
-                            className="w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex"
+                            className="relative w-full min-w-0 justify-center rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto [&>[data-slot=select-value]]:hidden sm:[&>[data-slot=select-value]]:flex"
                         >
-                            <Tag className="size-5 shrink-0 sm:hidden" aria-hidden="true" />
+                            <Tag
+                                className="absolute top-1/2 left-1/2 size-5 shrink-0 -translate-x-1/2 -translate-y-1/2 sm:static sm:hidden sm:translate-x-0 sm:translate-y-0"
+                                aria-hidden="true"
+                            />
                             <SelectValue
                                 placeholder="All statuses"
                                 className="min-w-0 truncate sm:max-w-none"
@@ -135,8 +138,16 @@ export function HistoryFilters({ filters }: Props) {
                         type="date"
                         value={date}
                         onChange={(event) => setDate(event.target.value)}
+                        onClick={(event) => {
+                            if (
+                                window.matchMedia('(max-width: 767px)').matches &&
+                                typeof event.currentTarget.showPicker === 'function'
+                            ) {
+                                event.currentTarget.showPicker();
+                            }
+                        }}
                         aria-label="History date"
-                        className="w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
+                        className="w-full min-w-0 cursor-pointer rounded-xl border-zinc-200 bg-zinc-50 pl-8 text-transparent caret-transparent sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
                     />
                 </div>
             </div>
