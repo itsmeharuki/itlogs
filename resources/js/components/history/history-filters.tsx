@@ -37,10 +37,6 @@ export function HistoryFilters({ filters }: Props) {
     const hasFilters = Boolean(
         search || status !== 'ALL' || date,
     );
-    const compactStatus =
-        status === 'ALL'
-            ? 'All...'
-            : `${BATCH_STATUS_LABELS[status].slice(0, 3)}...`;
 
     const clearFilters = () => {
         setSearch('');
@@ -113,10 +109,7 @@ export function HistoryFilters({ filters }: Props) {
                             aria-label="Filter history by status"
                             className="w-full min-w-0 justify-start rounded-xl border-zinc-200 bg-zinc-50 px-2 text-xs sm:justify-between sm:px-4 sm:text-sm dark:border-zinc-700 dark:bg-zinc-900 [&>svg:last-child]:ml-auto"
                         >
-                            <Tag className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
-                            <span className="min-w-0 max-w-[2.6rem] truncate text-left sm:hidden">
-                                {compactStatus}
-                            </span>
+                            <Tag className="size-5 shrink-0 sm:hidden" aria-hidden="true" />
                             <SelectValue
                                 placeholder="All statuses"
                                 className="hidden min-w-0 truncate sm:flex sm:max-w-none"
@@ -135,16 +128,9 @@ export function HistoryFilters({ filters }: Props) {
 
                 <div className="relative min-w-0">
                     <CalendarDays
-                        className="pointer-events-none absolute top-1/2 left-2 z-10 size-4 -translate-y-1/2 sm:hidden"
+                        className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-5 -translate-x-1/2 -translate-y-1/2 sm:hidden"
                         aria-hidden="true"
                     />
-                    <span className="pointer-events-none absolute inset-y-0 left-8 z-10 flex items-center text-xs font-medium text-zinc-900 sm:hidden dark:text-zinc-100">
-                        {date
-                            ? `${new Intl.DateTimeFormat('en-US', {
-                                  month: 'short',
-                              }).format(new Date(`${date}T00:00:00`))}...`
-                            : 'Date'}
-                    </span>
                     <Input
                         type="date"
                         value={date}
