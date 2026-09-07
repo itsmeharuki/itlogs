@@ -82,7 +82,6 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
         Route::post('/batches', [FarmBatchController::class, 'store'])
             ->middleware('throttle:30,1')
             ->name('batches.store');
-        Route::get('/batches/{batch}', [FarmBatchController::class, 'show'])->name('batches.show');
         Route::get('/history', [HistoryController::class, 'farm'])->name('history');
     });
 

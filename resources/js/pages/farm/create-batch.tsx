@@ -1,10 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
-import { CheckCircle2, Copy, Egg, Printer } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Egg, Printer } from 'lucide-react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
-import { QrCode } from '@/components/verification/qr-code';
-import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +13,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { store } from '@/routes/farm/batches';
 import type { EggBatch } from '@/types';
 import { EGG_GRADES, SHELL_QUALITIES } from '@/types';
@@ -53,8 +52,6 @@ function FieldHint({ children }: { children: React.ReactNode }) {
 }
 
 export default function CreateBatch({ createdBatch }: Props) {
-    const [copied, setCopied] = useState(false);
-
     const { data, setData, post, processing, errors, reset } =
         useForm<BatchForm>({
             laying_date: today(),
@@ -77,12 +74,6 @@ export default function CreateBatch({ createdBatch }: Props) {
                 reset('flock_id', 'coop_number', 'health_cert_no');
             },
         });
-    };
-
-    const copyTraceUrl = async () => {
-        await navigator.clipboard.writeText(createdBatch?.trace_url ?? '');
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
     };
 
     const trayCount = Number.parseInt(data.quantity_trays, 10) || 0;
@@ -407,18 +398,6 @@ export default function CreateBatch({ createdBatch }: Props) {
                                 >
                                     <Printer className="size-4" />
                                     Print Label
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    onClick={copyTraceUrl}
-                                    className="flex-1 rounded-xl border-zinc-200 font-sans font-semibold tracking-normal shadow-none hover:bg-yellow-100/70 dark:border-white/10 dark:hover:bg-yellow-400/10"
-                                >
-                                    {copied ? (
-                                        <CheckCircle2 className="size-4" />
-                                    ) : (
-                                        <Copy className="size-4" />
-                                    )}
-                                    {copied ? 'Copied' : 'Copy Link'}
                                 </Button>
                             </div>
                             <div className="w-full rounded-xl border border-zinc-200 bg-brand-white dark:border-white/10 dark:bg-zinc-800">
