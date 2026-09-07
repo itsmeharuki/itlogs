@@ -80,6 +80,7 @@ function useIsMobile() {
 
 export function VerifyModal({ open, onOpenChange }: Props) {
     const role = detectRoleFromPath();
+    const canApprove = role === 'farm' || role === 'distributor' || role === 'retail';
     const isMobile = useIsMobile();
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
@@ -396,15 +397,17 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     </div>
 
                     <div className="mx-auto flex w-full max-w-sm flex-col gap-2.5 pt-1">
-                        <Button
-                            variant="secondary"
-                            onClick={approve}
-                            size="lg"
-                            className="w-full text-base"
-                        >
-                            <CheckCircle2 className="size-5" />
-                            Approved
-                        </Button>
+                        {canApprove && (
+                            <Button
+                                variant="secondary"
+                                onClick={approve}
+                                size="lg"
+                                className="w-full text-base"
+                            >
+                                <CheckCircle2 className="size-5" />
+                                Approved
+                            </Button>
+                        )}
                         <Button
                             variant="outline"
                             onClick={() => handleOpenChange(false)}
@@ -745,15 +748,17 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                     </div>
 
                                     <div className="flex flex-col gap-2.5">
-                                        <Button
-                                            variant="secondary"
-                                            onClick={approve}
-                                            size="lg"
-                                            className="w-full text-base"
-                                        >
-                                            <CheckCircle2 className="size-5" />
-                                            Approved
-                                        </Button>
+                                        {canApprove && (
+                                            <Button
+                                                variant="secondary"
+                                                onClick={approve}
+                                                size="lg"
+                                                className="w-full text-base"
+                                            >
+                                                <CheckCircle2 className="size-5" />
+                                                Approved
+                                            </Button>
+                                        )}
                                         <Button
                                             variant="outline"
                                             onClick={() => handleOpenChange(false)}
