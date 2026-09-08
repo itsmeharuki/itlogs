@@ -188,43 +188,28 @@ export function InventoryView({
 
                 {/* ── Filters (search + date, same layout as History) ── */}
                 {active && active.items.length > 0 && (
-                    <div>
-                        {hasFilters && (
-                            <div className="mb-2 flex justify-end">
-                                <button
-                                    type="button"
-                                    onClick={clearFilters}
-                                    className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
-                                >
-                                    <X className="size-3.5" />
-                                    Clear
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
-                            <div className="relative min-w-0">
-                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
-                                <Input
-                                    type="search"
-                                    value={query}
-                                    onChange={(e) => setQuery(e.target.value)}
-                                    placeholder={
-                                        searchPlaceholder ??
-                                        'Search reference, farm...'
-                                    }
-                                    aria-label={`Search ${active.label.toLowerCase()} inventory`}
-                                    className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                />
-                            </div>
-
-                            <MobileDateFilter
-                                value={date}
-                                onChange={setDate}
-                                label={`${active.label} date`}
-                                className="min-w-0"
+                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
+                        <div className="relative min-w-0">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                            <Input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder={
+                                    searchPlaceholder ??
+                                    'Search reference, farm...'
+                                }
+                                aria-label={`Search ${active.label.toLowerCase()} inventory`}
+                                className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                             />
                         </div>
+
+                        <MobileDateFilter
+                            value={date}
+                            onChange={setDate}
+                            label={`${active.label} date`}
+                            className="min-w-0"
+                        />
                     </div>
                 )}
 
@@ -258,12 +243,24 @@ export function InventoryView({
                 </div>
 
                 {/* ── Active tab list ── */}
-                {active && active.items.length > 0 && visibleItems.length > 0 && (
-                    <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
-                        Showing {visibleItems.length} of {active.items.length}{" "}
-                        {active.items.length === 1 ? 'entry' : 'entries'}
-                    </p>
-                )}
+                {active &&
+                    active.items.length > 0 &&
+                    (hasFilters ? (
+                        <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                Showing {visibleItems.length} of{" "}
+                                {active.items.length}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={clearFilters}
+                                className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                            >
+                                <X className="size-3" />
+                                Clear filters
+                            </button>
+                        </div>
+                    ) : null)}
                 {active && active.items.length === 0 ? (
                     <EmptyState
                         title={active.emptyTitle}
@@ -272,6 +269,7 @@ export function InventoryView({
                     />
                 ) : visibleItems.length === 0 ? (
                     <EmptyState
+                        icon={Search}
                         title="No matches"
                         description={`Nothing in ${active?.label.toLowerCase()} matches the current filters.`}
                         variant="compact"

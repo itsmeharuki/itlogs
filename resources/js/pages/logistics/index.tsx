@@ -87,42 +87,44 @@ export default function LogisticsIndex({ myCustody }: Props) {
                         ) : (
                             <>
                                 {/* Filters (search + date, same layout as History) */}
-                                <div className="mb-4">
-                                    {hasFilters && (
-                                        <div className="mb-2 flex justify-end">
-                                            <button
-                                                type="button"
-                                                onClick={clearFilters}
-                                                className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
-                                            >
-                                                <X className="size-3.5" />
-                                                Clear
-                                            </button>
-                                        </div>
-                                    )}
-
-                                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
-                                        <div className="relative min-w-0">
-                                            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
-                                            <Input
-                                                value={search}
-                                                onChange={(e) =>
-                                                    setSearch(e.target.value)
-                                                }
-                                                placeholder="Search reference, farm..."
-                                                aria-label="Search custody batches"
-                                                className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                            />
-                                        </div>
-
-                                        <MobileDateFilter
-                                            value={date}
-                                            onChange={setDate}
-                                            label="Custody date"
-                                            className="min-w-0"
+                                <div className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
+                                    <div className="relative min-w-0">
+                                        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                                        <Input
+                                            value={search}
+                                            onChange={(e) =>
+                                                setSearch(e.target.value)
+                                            }
+                                            placeholder="Search reference, farm..."
+                                            aria-label="Search custody batches"
+                                            className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                         />
                                     </div>
+
+                                    <MobileDateFilter
+                                        value={date}
+                                        onChange={setDate}
+                                        label="Custody date"
+                                        className="min-w-0"
+                                    />
                                 </div>
+
+                                {hasFilters && (
+                                    <div className="mb-3 flex items-center justify-between gap-2">
+                                        <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                            Showing {filtered.length} of{' '}
+                                            {myCustody.length}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={clearFilters}
+                                            className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                        >
+                                            <X className="size-3" />
+                                            Clear filters
+                                        </button>
+                                    </div>
+                                )}
 
                                 <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
                                     <ul className="divide-y divide-zinc-100 dark:divide-white/5">
@@ -225,40 +227,42 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     ) : (
                         <>
                             {/* Filters (search + date) */}
-                            <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                                {hasFilters && (
-                                    <div className="mb-2 flex justify-end">
-                                        <button
-                                            type="button"
-                                            onClick={clearFilters}
-                                            className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
-                                        >
-                                            <X className="size-3.5" />
-                                            Clear
-                                        </button>
-                                    </div>
-                                )}
-
-                                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5">
-                                    <div className="relative min-w-0">
-                                        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
-                                        <Input
-                                            value={search}
-                                            onChange={(e) => setSearch(e.target.value)}
-                                            placeholder="Search reference, farm..."
-                                            aria-label="Search custody batches"
-                                            className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-                                        />
-                                    </div>
-
-                                    <MobileDateFilter
-                                        value={date}
-                                        onChange={setDate}
-                                        label="Custody date"
-                                        className="min-w-0"
+                            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5">
+                                <div className="relative min-w-0">
+                                    <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
+                                    <Input
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                        placeholder="Search reference, farm..."
+                                        aria-label="Search custody batches"
+                                        className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                     />
                                 </div>
+
+                                <MobileDateFilter
+                                    value={date}
+                                    onChange={setDate}
+                                    label="Custody date"
+                                    className="min-w-0"
+                                />
                             </div>
+
+                            {hasFilters && (
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                                        Showing {filtered.length} of{' '}
+                                        {myCustody.length}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={clearFilters}
+                                        className="flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                    >
+                                        <X className="size-3" />
+                                        Clear filters
+                                    </button>
+                                </div>
+                            )}
 
                             <div className="flex flex-col gap-2.5">
                                 {filtered.length === 0 ? (
