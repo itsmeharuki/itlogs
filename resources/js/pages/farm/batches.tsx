@@ -163,7 +163,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                             </div>
                         )}
 
-                        <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)]">
+                        <div className="grid min-w-0 gap-2.5 sm:grid-cols-[20rem_8.5rem_9rem]">
                             <div className="relative min-w-0">
                                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
                                 <Input
@@ -436,7 +436,7 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 )}
                             </div>
                         )}
-                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem_6.5rem] gap-1.5 sm:grid-cols-[20rem_11rem_minmax(0,12rem)] sm:gap-2.5">
+                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem_6.5rem] gap-1.5 sm:grid-cols-[20rem_8.5rem_9rem] sm:gap-2.5">
                             <div className="relative min-w-0">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                                 <Input
