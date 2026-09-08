@@ -186,8 +186,8 @@ export function InventoryView({
                     ))}
                 </div>
 
-                {/* ── Filters (search + date, same layout as History) ── */}
-                {active && active.items.length > 0 && (
+                {/* ── Filters (search + date, same layout as History) — always visible ── */}
+                {active && (
                     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
                         <div className="relative min-w-0">
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
