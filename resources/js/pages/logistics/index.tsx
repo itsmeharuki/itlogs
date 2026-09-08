@@ -1,8 +1,9 @@
 import { Head } from '@inertiajs/react';
-import { Package, Search, Truck } from 'lucide-react';
+import { Package, Search, Truck, X } from 'lucide-react';
 import { useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/lib/utils';
@@ -14,8 +15,22 @@ type Props = {
 
 export default function LogisticsIndex({ myCustody }: Props) {
     const [search, setSearch] = useState('');
+    const [date, setDate] = useState('');
 
+    const hasFilters = Boolean(search.trim() || date);
+
+    const clearFilters = () => {
+        setSearch('');
+        setDate('');
+    };
+
+    // Client-side filter: search matches reference/farm/grade, the date
+    // picker matches the batch's laying date (the "Laid" line on each card).
     const filtered = myCustody.filter((batch) => {
+        if (date && batch.laying_date !== date) {
+            return false;
+        }
+
         if (!search.trim()) {
             return true;
         }
@@ -71,17 +86,40 @@ export default function LogisticsIndex({ myCustody }: Props) {
                             />
                         ) : (
                             <>
-                                {/* Search */}
+                                {/* Filters (search + date, same layout as History) */}
                                 <div className="mb-4">
-                                    <div className="relative w-full sm:max-w-xs">
-                                        <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50" />
-                                        <Input
-                                            value={search}
-                                            onChange={(e) =>
-                                                setSearch(e.target.value)
-                                            }
-                                            placeholder="Search reference, farm..."
-                                            className="rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40"
+                                    {hasFilters && (
+                                        <div className="mb-2 flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={clearFilters}
+                                                className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                            >
+                                                <X className="size-3.5" />
+                                                Clear
+                                            </button>
+                                        </div>
+                                    )}
+
+                                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
+                                        <div className="relative min-w-0">
+                                            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                                            <Input
+                                                value={search}
+                                                onChange={(e) =>
+                                                    setSearch(e.target.value)
+                                                }
+                                                placeholder="Search reference, farm..."
+                                                aria-label="Search custody batches"
+                                                className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                            />
+                                        </div>
+
+                                        <MobileDateFilter
+                                            value={date}
+                                            onChange={setDate}
+                                            label="Custody date"
+                                            className="min-w-0"
                                         />
                                     </div>
                                 </div>
@@ -91,7 +129,8 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                         {filtered.length === 0 ? (
                                             <li className="px-5 py-10 text-center">
                                                 <p className="text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                                    No batches match "{search}"
+                                                    No batches match the current
+                                                    filters
                                                 </p>
                                             </li>
                                         ) : (
@@ -185,15 +224,38 @@ export default function LogisticsIndex({ myCustody }: Props) {
                         />
                     ) : (
                         <>
-                            {/* Search */}
+                            {/* Filters (search + date) */}
                             <div className="rounded-2xl border border-zinc-100 bg-white p-3.5 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
-                                <div className="relative">
-                                    <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
-                                    <Input
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Search reference, farm..."
-                                        className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                {hasFilters && (
+                                    <div className="mb-2 flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={clearFilters}
+                                            className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
+                                        >
+                                            <X className="size-3.5" />
+                                            Clear
+                                        </button>
+                                    </div>
+                                )}
+
+                                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5">
+                                    <div className="relative min-w-0">
+                                        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
+                                        <Input
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                            placeholder="Search reference, farm..."
+                                            aria-label="Search custody batches"
+                                            className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                        />
+                                    </div>
+
+                                    <MobileDateFilter
+                                        value={date}
+                                        onChange={setDate}
+                                        label="Custody date"
+                                        className="min-w-0"
                                     />
                                 </div>
                             </div>
@@ -202,7 +264,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                 {filtered.length === 0 ? (
                                     <div className="rounded-2xl border border-zinc-100 bg-white p-5 text-center shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
                                         <p className="text-sm text-zinc-900/50 dark:text-zinc-100/50">
-                                            No batches match "{search}"
+                                            No batches match the current filters
                                         </p>
                                     </div>
                                 ) : (
