@@ -117,9 +117,12 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                 variant="outline"
                 onClick={() => setOpen(true)}
                 aria-label={label}
-                className="flex h-11 min-h-[44px] w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
+                className="relative flex h-11 min-h-[44px] w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
             >
-                <CalendarDays className="size-5" aria-hidden="true" />
+                <CalendarDays
+                    className="absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                />
             </Button>
 
             {open && (
