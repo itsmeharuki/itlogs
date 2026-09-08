@@ -104,13 +104,19 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
 
     return (
         <div className={className}>
-            <Input
-                type="date"
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                aria-label={label}
-                className="hidden h-11 min-h-[44px] w-full min-w-0 rounded-xl border-zinc-200 bg-zinc-50 sm:block sm:pl-3 sm:text-sm sm:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:sm:text-zinc-100"
-            />
+            <div className="relative hidden sm:block">
+                <Input
+                    type="date"
+                    value={value}
+                    onChange={(event) => onChange(event.target.value)}
+                    aria-label={label}
+                    className="h-11 min-h-[44px] w-full min-w-0 appearance-none rounded-xl border-zinc-200 bg-zinc-50 pr-10 pl-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                />
+                <CalendarDays
+                    className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50"
+                    aria-hidden="true"
+                />
+            </div>
 
             <Button
                 type="button"
