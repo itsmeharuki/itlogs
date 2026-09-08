@@ -1,7 +1,6 @@
 import {
     ArrowDownToLine,
     ArrowUpFromLine,
-    Egg,
     Package,
 } from 'lucide-react';
 import {
@@ -41,6 +40,7 @@ export default function FarmInventory({
             pageSubtitle="Tracked automatically — In counts every batch you mint, On Hand shows trays still on the farm, and Out shows everything picked up by a distributor. No manual counting."
             heroTitle="Farm Stock"
             heroSubtitle={`${inventory.in_count} minted · ${inventory.on_hand} on hand · ${inventory.out_count} shipped out`}
+            searchPlaceholder="Search reference, grade..."
             stats={[
                 {
                     label: 'In',

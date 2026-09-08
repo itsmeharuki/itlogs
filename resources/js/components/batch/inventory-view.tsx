@@ -36,6 +36,8 @@ type Props = {
     pageSubtitle: string;
     heroTitle: string;
     heroSubtitle: string;
+    /** Overrides the search placeholder — defaults to "Search {tab label}...". */
+    searchPlaceholder?: string;
     stats: {
         label: string;
         sub: string;
@@ -52,6 +54,7 @@ export function InventoryView({
     pageSubtitle,
     heroTitle,
     heroSubtitle,
+    searchPlaceholder,
     stats,
     tabs,
 }: Props) {
@@ -206,7 +209,10 @@ export function InventoryView({
                                     type="search"
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
-                                    placeholder={`Search ${active.label.toLowerCase()}...`}
+                                    placeholder={
+                                        searchPlaceholder ??
+                                        'Search reference, farm...'
+                                    }
                                     aria-label={`Search ${active.label.toLowerCase()} inventory`}
                                     className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                                 />
@@ -252,6 +258,12 @@ export function InventoryView({
                 </div>
 
                 {/* ── Active tab list ── */}
+                {active && active.items.length > 0 && visibleItems.length > 0 && (
+                    <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
+                        Showing {visibleItems.length} of {active.items.length}{" "}
+                        {active.items.length === 1 ? 'entry' : 'entries'}
+                    </p>
+                )}
                 {active && active.items.length === 0 ? (
                     <EmptyState
                         title={active.emptyTitle}

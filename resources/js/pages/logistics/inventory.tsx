@@ -56,6 +56,7 @@ export default function LogisticsInventory({
             pageSubtitle="Every batch is tracked automatically — picked up from farms when you scan, delivered to retailers when they scan your label. No manual counting."
             heroTitle="In & Out Stock"
             heroSubtitle={`${inventory.in_count} received · ${inventory.on_hand} on hand · ${inventory.out_count} delivered`}
+            searchPlaceholder="Search reference, farm..."
             stats={[
                 {
                     label: 'In',
