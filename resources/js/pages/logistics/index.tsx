@@ -79,15 +79,8 @@ export default function LogisticsIndex({ myCustody }: Props) {
                             </span>
                         </div>
 
-                        {myCustody.length === 0 ? (
-                            <EmptyState
-                                title="No batches in custody"
-                                description="Scan a farm's QR code to take custody of their batch."
-                            />
-                        ) : (
-                            <>
-                                {/* Filters (search + date, same layout as History) */}
-                                <div className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
+                        {/* Filters (search + date, same layout as History) — always visible */}
+                        <div className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
                                     <div className="relative min-w-0">
                                         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
                                         <Input
@@ -126,7 +119,13 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                     </div>
                                 )}
 
-                                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
+                                {myCustody.length === 0 ? (
+                                    <EmptyState
+                                        title="No batches in custody"
+                                        description="Scan a farm's QR code to take custody of their batch."
+                                    />
+                                ) : (
+                                    <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-brand-white dark:border-zinc-100/25">
                                     <ul className="divide-y divide-zinc-100 dark:divide-white/5">
                                         {filtered.length === 0 ? (
                                             <li className="px-5 py-10 text-center">
@@ -186,9 +185,8 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                             ))
                                         )}
                                     </ul>
-                                </div>
-                            </>
-                        )}
+                                    </div>
+                                )}
                     </section>
                 </div>
 
@@ -218,16 +216,8 @@ export default function LogisticsIndex({ myCustody }: Props) {
                     </div>
 
                     {/* ── Custody list ── */}
-                    {myCustody.length === 0 ? (
-                        <EmptyState
-                            title="No batches in custody"
-                            description="Scan a farm's QR code to take custody of their batch."
-                            variant="compact"
-                        />
-                    ) : (
-                        <>
-                            {/* Filters (search + date) */}
-                            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5">
+                    {/* Filters (search + date) — always visible */}
+                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5">
                                 <div className="relative min-w-0">
                                     <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40" />
                                     <Input
@@ -264,6 +254,13 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                 </div>
                             )}
 
+                            {myCustody.length === 0 ? (
+                                <EmptyState
+                                    title="No batches in custody"
+                                    description="Scan a farm's QR code to take custody of their batch."
+                                    variant="compact"
+                                />
+                            ) : (
                             <div className="flex flex-col gap-2.5">
                                 {filtered.length === 0 ? (
                                     <div className="rounded-2xl border border-zinc-100 bg-white p-5 text-center shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50">
@@ -309,8 +306,7 @@ export default function LogisticsIndex({ myCustody }: Props) {
                                     ))
                                 )}
                             </div>
-                        </>
-                    )}
+                            )}
                 </div>
             </div>
         </>
