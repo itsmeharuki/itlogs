@@ -209,17 +209,12 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                                 </Select>
                             </div>
 
-                            <div>
-                                <Input
-                                    type="date"
-                                    value={date}
-                                    onChange={(event) =>
-                                        setDate(event.target.value)
-                                    }
-                                    aria-label="Filter batches by date"
-                                    className="w-full min-w-0 rounded-xl border border-zinc-200 bg-brand-white pl-3 font-sans text-sm font-semibold text-zinc-900 dark:border-zinc-100/25 dark:bg-zinc-900 dark:text-zinc-100"
-                                />
-                            </div>
+                            <MobileDateFilter
+                                value={date}
+                                onChange={setDate}
+                                label="Filter batches by date"
+                                className="min-w-0"
+                            />
                         </div>
                     </div>
 
