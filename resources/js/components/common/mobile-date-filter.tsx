@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -29,6 +29,7 @@ function formatValue(date: Date) {
 
 export function MobileDateFilter({ value, onChange, label, className }: Props) {
     const [open, setOpen] = useState(false);
+    const desktopInputRef = useRef<HTMLInputElement>(null);
     const [month, setMonth] = useState(() => {
         const selected = parseDate(value);
         return new Date(selected.getFullYear(), selected.getMonth(), 1);
@@ -102,15 +103,42 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
         setOpen(false);
     };
 
+    // The native calendar indicator is hidden (custom icon is shown instead),
+    // so clicking the field must open the native picker explicitly.
+    // showPicker() covers Chromium/Safari/Firefox; focus is the fallback.
+    const openDesktopPicker = () => {
+        const input = desktopInputRef.current;
+
+        if (!input) {
+            return;
+        }
+
+        if (typeof input.showPicker === 'function') {
+            try {
+                input.showPicker();
+
+                return;
+            } catch {
+                // Some browsers throw outside a user gesture — fall through.
+            }
+        }
+
+        input.focus();
+    };
+
     return (
         <div className={className}>
-            <div className="relative hidden sm:block">
+            <div
+                className="relative hidden cursor-pointer sm:block"
+                onClick={openDesktopPicker}
+            >
                 <Input
+                    ref={desktopInputRef}
                     type="date"
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     aria-label={label}
-                    className="h-11 min-h-[44px] w-full min-w-0 appearance-none rounded-xl border-zinc-200 bg-zinc-50 pr-10 pl-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 [&::-webkit-calendar-picker-indicator]:hidden"
+                    className="h-11 min-h-[44px] w-full min-w-0 cursor-pointer appearance-none rounded-xl border-zinc-200 bg-zinc-50 pr-10 pl-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 [&::-webkit-calendar-picker-indicator]:hidden"
                 />
                 <CalendarDays
                     className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50"
