@@ -364,7 +364,7 @@ export function CompleteProfileModal({ roles, user }: Props) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xs">
-            <div className="mx-4 max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl pb-20 sm:max-h-[85vh] sm:pb-0 dark:border-zinc-100/25 dark:bg-zinc-800">
+            <div className="mx-4 max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-brand-white shadow-xl sm:max-h-[85vh] dark:border-zinc-100/25 dark:bg-zinc-800">
                 {/* Accent strip */}
                 <span
                     aria-hidden
@@ -627,6 +627,13 @@ export function CompleteProfileModal({ roles, user }: Props) {
                         </>
                     )}
                 </Form>
+
+                {/* Bottom fade (mobile only) — content dissolves into the card
+                    instead of ending on a hard edge while scrolling */}
+                <div
+                    aria-hidden
+                    className="pointer-events-none sticky bottom-0 z-10 h-12 shrink-0 bg-gradient-to-b from-transparent to-brand-white sm:hidden dark:to-zinc-800"
+                />
             </div>
         </div>
     );
