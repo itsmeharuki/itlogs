@@ -58,19 +58,23 @@ class FarmBatchController extends Controller
     }
 
     /**
-     * Farm inventory: trays still on the farm plus everything shipped out,
-     * derived automatically from holdings and custody logs — no manual input.
+     * Farm inventory: minted (in), current stock (on hand) and shipped-out
+     * movements, derived automatically from custody logs and holdings —
+     * no manual input.
      */
     public function inventory(Request $request): Response
     {
+        $inItems = $this->inventory->farmIncomingItems($request->user());
         $onHandItems = $this->inventory->farmOnHand($request->user());
         $outItems = $this->inventory->outgoingItems($request->user());
 
         return Inertia::render('farm/inventory', [
             'inventory' => [
+                'in_count' => count($inItems),
                 'on_hand' => count($onHandItems),
-                'shipped_out' => count($outItems),
+                'out_count' => count($outItems),
             ],
+            'inItems' => $inItems,
             'onHandItems' => $onHandItems,
             'outItems' => $outItems,
         ]);

@@ -4,19 +4,23 @@ use App\Models\EggBatch;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('farm inventory shows on-hand trays and shipped-out movements', function () {
+test('farm inventory tracks minted stock as in, on hand, and shipped out', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
     $batch = mintItlogsBatch($farm);
 
-    // Farm starts with the whole lot on hand (no scans yet).
+    // Minting puts the lot in the farm's In and On Hand tabs.
     $this->actingAs($farm)
         ->get(route('farm.inventory'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('farm/inventory')
+            ->where('inventory.in_count', 1)
             ->where('inventory.on_hand', 1)
-            ->where('inventory.shipped_out', 0)
+            ->where('inventory.out_count', 0)
+            ->has('inItems', 1)
+            ->where('inItems.0.batch.id', $batch->id)
+            ->where('inItems.0.quantity_trays', $batch->quantity_trays)
             ->has('onHandItems', 1)
             ->where('onHandItems.0.batch.id', $batch->id)
             ->where('onHandItems.0.quantity_trays', $batch->quantity_trays));
@@ -30,8 +34,9 @@ test('farm inventory shows on-hand trays and shipped-out movements', function ()
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('farm/inventory')
+            ->where('inventory.in_count', 1)
             ->where('inventory.on_hand', 1)
-            ->where('inventory.shipped_out', 1)
+            ->where('inventory.out_count', 1)
             ->has('onHandItems', 1)
             ->has('outItems', 1)
             ->where('outItems.0.counterparty', $driver->name)
@@ -52,7 +57,7 @@ test('farm inventory leaves stock on hand after a full pickup', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('farm/inventory')
             ->where('inventory.on_hand', 0)
-            ->where('inventory.shipped_out', 1)
+            ->where('inventory.out_count', 1)
             ->has('onHandItems', 0)
             ->has('outItems', 1));
 });

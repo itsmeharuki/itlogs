@@ -1,4 +1,9 @@
-import { ArrowUpFromLine, Package } from 'lucide-react';
+import {
+    ArrowDownToLine,
+    ArrowUpFromLine,
+    Egg,
+    Package,
+} from 'lucide-react';
 import {
     InventoryView,
     type InventoryItem,
@@ -7,21 +12,23 @@ import { formatDateTime } from '@/lib/utils';
 
 type Props = {
     inventory: {
+        in_count: number;
         on_hand: number;
-        shipped_out: number;
+        out_count: number;
     };
+    inItems: InventoryItem[];
     onHandItems: InventoryItem[];
     outItems: InventoryItem[];
 };
 
 export default function FarmInventory({
     inventory,
+    inItems,
     onHandItems,
     outItems,
 }: Props) {
     const subtitle = (item: InventoryItem): string =>
         [
-            item.counterparty ? `From your farm` : null,
             item.batch?.egg_grade,
             `${item.quantity_trays} trays`,
         ]
@@ -31,10 +38,18 @@ export default function FarmInventory({
     return (
         <InventoryView
             pageTitle="Inventory"
-            pageSubtitle="Tracked automatically — trays stay here when you mint a batch and move out when a distributor scans your label. No manual counting."
+            pageSubtitle="Tracked automatically — In counts every batch you mint, On Hand shows trays still on the farm, and Out shows everything picked up by a distributor. No manual counting."
             heroTitle="Farm Stock"
-            heroSubtitle={`${inventory.on_hand} on hand · ${inventory.shipped_out} shipped out`}
+            heroSubtitle={`${inventory.in_count} minted · ${inventory.on_hand} on hand · ${inventory.out_count} shipped out`}
             stats={[
+                {
+                    label: 'In',
+                    sub: 'Batches minted',
+                    value: inventory.in_count,
+                    icon: ArrowDownToLine,
+                    color: 'bg-orange-50',
+                    iconColor: 'text-orange-500',
+                },
                 {
                     label: 'On Hand',
                     sub: 'Trays on your farm',
@@ -44,15 +59,29 @@ export default function FarmInventory({
                     iconColor: 'text-yellow-600',
                 },
                 {
-                    label: 'Shipped Out',
+                    label: 'Out',
                     sub: 'Picked up by distributor',
-                    value: inventory.shipped_out,
+                    value: inventory.out_count,
                     icon: ArrowUpFromLine,
                     color: 'bg-orange-50',
                     iconColor: 'text-orange-500',
                 },
             ]}
             tabs={[
+                {
+                    key: 'in',
+                    label: 'In',
+                    count: inventory.in_count,
+                    items: inItems,
+                    emptyTitle: 'Nothing minted yet',
+                    emptyDescription:
+                        'Every batch you mint lands here automatically with its mint date and tray count.',
+                    subtitle,
+                    dateLabel: (item) =>
+                        item.moved_at
+                            ? `Minted ${formatDateTime(item.moved_at)}`
+                            : 'Minted',
+                },
                 {
                     key: 'on_hand',
                     label: 'On Hand',
@@ -68,13 +97,13 @@ export default function FarmInventory({
                             : 'Minted',
                 },
                 {
-                    key: 'shipped_out',
-                    label: 'Shipped Out',
-                    count: inventory.shipped_out,
+                    key: 'out',
+                    label: 'Out',
+                    count: inventory.out_count,
                     items: outItems,
                     emptyTitle: 'Nothing shipped yet',
                     emptyDescription:
-                        "When a distributor scans your label, the batch moves out of your stock and shows here automatically.",
+                        'When a distributor scans your label, the batch moves out of your stock and shows here automatically.',
                     subtitle: (item) =>
                         [
                             item.counterparty

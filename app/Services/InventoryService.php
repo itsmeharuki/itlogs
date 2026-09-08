@@ -80,6 +80,21 @@ class InventoryService
     }
 
     /**
+     * Items that entered a farm's stock via minting (MINTED custody logs).
+     *
+     * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null, quantity_trays: int}>
+     */
+    public function farmIncomingItems(User $user): array
+    {
+        return $this->logItems(
+            CustodyLog::query()
+                ->where('to_user_id', $user->id)
+                ->where('action', CustodyLog::ACTION_MINTED),
+            'self',
+        );
+    }
+
+    /**
      * Current sellable stock of a retailer: holdings whose lot is not expired.
      *
      * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null, quantity_trays: int}>
@@ -111,9 +126,12 @@ class InventoryService
 
     /**
      * Map custody logs into inventory items (batch + quantity + movement
-     * date + counterparty).
+     * date + counterparty). $counterparty names which side of the log the
+     * counterparty is read from ('from', 'to') or 'self' for origin events
+     * (minting) that have no counterparty.
      *
      * @param  Builder<CustodyLog>  $query
+     * @param  'from'|'to'|'self'  $counterparty
      * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null, quantity_trays: int}>
      */
     private function logItems(Builder $query, string $counterparty): array
@@ -124,13 +142,14 @@ class InventoryService
             ->get()
             ->map(function (CustodyLog $log) use ($counterparty): array {
                 $batch = $log->batch;
+                $counterpartyName = $counterparty === 'self'
+                    ? null
+                    : ($counterparty === 'from' ? $log->fromUser?->name : $log->toUser?->name);
 
                 return [
                     'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
                     'moved_at' => $log->created_at?->toIso8601String(),
-                    'counterparty' => $counterparty === 'from'
-                        ? $log->fromUser?->name
-                        : $log->toUser?->name,
+                    'counterparty' => $counterpartyName,
                     'quantity_trays' => (int) $log->quantity_trays,
                 ];
             })
