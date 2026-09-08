@@ -1,8 +1,10 @@
 import { Head } from '@inertiajs/react';
-import { Package, Search, type LucideIcon } from 'lucide-react';
+import { Package, Search, X, type LucideIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { EmptyState } from '@/components/common/empty-state';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { EggBatch } from '@/types';
 
@@ -55,22 +57,20 @@ export function InventoryView({
 }: Props) {
     const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? '');
     const [query, setQuery] = useState('');
-    const [dateFrom, setDateFrom] = useState('');
-    const [dateTo, setDateTo] = useState('');
+    const [date, setDate] = useState('');
 
     const active = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
 
-    const hasDateFilter = dateFrom !== '' || dateTo !== '';
+    const hasFilters = Boolean(query.trim() || date);
 
     const clearFilters = () => {
         setQuery('');
-        setDateFrom('');
-        setDateTo('');
+        setDate('');
     };
 
     // Client-side filter so a long inventory is easy to navigate: free-text
     // search matches reference code, counterparty, grade, status and quantity;
-    // the date range matches the item's movement date (inclusive both ends).
+    // the date picker matches the item's movement date (same day).
     const visibleItems = useMemo(() => {
         if (!active) {
             return [];
@@ -79,18 +79,10 @@ export function InventoryView({
         const term = query.trim().toLowerCase();
 
         return active.items.filter((item) => {
-            if (dateFrom || dateTo) {
+            if (date) {
                 const day = item.moved_at ? item.moved_at.slice(0, 10) : null;
 
-                if (!day) {
-                    return false;
-                }
-
-                if (dateFrom && day < dateFrom) {
-                    return false;
-                }
-
-                if (dateTo && day > dateTo) {
+                if (day !== date) {
                     return false;
                 }
             }
@@ -118,7 +110,7 @@ export function InventoryView({
 
             return haystack.includes(term);
         });
-    }, [active, query, dateFrom, dateTo]);
+    }, [active, query, date]);
 
     return (
         <>
@@ -191,47 +183,41 @@ export function InventoryView({
                     ))}
                 </div>
 
-                {/* ── Filters (search + date range) ── */}
+                {/* ── Filters (search + date, same layout as History) ── */}
                 {active && active.items.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                        <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder={`Search ${active.label.toLowerCase()}…`}
-                                aria-label={`Search ${active.label.toLowerCase()} inventory`}
-                                className="h-11 w-full rounded-xl border border-zinc-200 bg-white pr-3 pl-9 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 focus:outline-none dark:border-zinc-100/15 dark:bg-zinc-900/60 dark:text-zinc-100"
-                            />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <input
-                                type="date"
-                                value={dateFrom}
-                                max={dateTo || undefined}
-                                onChange={(e) => setDateFrom(e.target.value)}
-                                aria-label="Filter from date"
-                                className="h-10 flex-1 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-900 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 focus:outline-none sm:flex-none dark:border-zinc-100/15 dark:bg-zinc-900/60 dark:text-zinc-100 dark:[color-scheme:dark]"
-                            />
-                            <span className="hidden text-xs font-semibold text-zinc-400 sm:block">→</span>
-                            <input
-                                type="date"
-                                value={dateTo}
-                                min={dateFrom || undefined}
-                                onChange={(e) => setDateTo(e.target.value)}
-                                aria-label="Filter to date"
-                                className="h-10 flex-1 rounded-xl border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-900 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 focus:outline-none sm:flex-none dark:border-zinc-100/15 dark:bg-zinc-900/60 dark:text-zinc-100 dark:[color-scheme:dark]"
-                            />
-                            {hasDateFilter && (
+                    <div>
+                        {hasFilters && (
+                            <div className="mb-2 flex justify-end">
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="h-10 rounded-xl px-3 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10"
+                                    className="flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-orange-300 dark:hover:bg-orange-500/10"
                                 >
+                                    <X className="size-3.5" />
                                     Clear
                                 </button>
-                                )}
+                            </div>
+                        )}
+
+                        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.75rem] gap-1.5 sm:grid-cols-[20rem_9rem] sm:gap-2.5">
+                            <div className="relative min-w-0">
+                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-900/40 dark:text-zinc-100/40" />
+                                <Input
+                                    type="search"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder={`Search ${active.label.toLowerCase()}...`}
+                                    aria-label={`Search ${active.label.toLowerCase()} inventory`}
+                                    className="rounded-xl border-zinc-200 bg-zinc-50 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                                />
+                            </div>
+
+                            <MobileDateFilter
+                                value={date}
+                                onChange={setDate}
+                                label={`${active.label} date`}
+                                className="min-w-0"
+                            />
                         </div>
                     </div>
                 )}
@@ -275,11 +261,7 @@ export function InventoryView({
                 ) : visibleItems.length === 0 ? (
                     <EmptyState
                         title="No matches"
-                        description={
-                            hasDateFilter
-                                ? `Nothing in ${active?.label.toLowerCase()} matches the current filters.`
-                                : `Nothing in ${active?.label.toLowerCase()} matches “${query.trim()}”.`
-                        }
+                        description={`Nothing in ${active?.label.toLowerCase()} matches the current filters.`}
                         variant="compact"
                     />
                 ) : (
