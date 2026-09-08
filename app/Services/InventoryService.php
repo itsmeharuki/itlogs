@@ -61,6 +61,25 @@ class InventoryService
     }
 
     /**
+     * Current physical stock of a farm: every holding with trays left whose
+     * lot is still active (rejected/recalled lots leave the inventory).
+     *
+     * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null, quantity_trays: int}>
+     */
+    public function farmOnHand(User $user): array
+    {
+        return $this->holdingItems(
+            BatchInventory::query()
+                ->where('user_id', $user->id)
+                ->whereHas('batch', fn (Builder $q) => $q->whereNotIn('status', [
+                    EggBatch::STATUS_REJECTED,
+                    EggBatch::STATUS_RECALLED,
+                ])),
+            $user,
+        );
+    }
+
+    /**
      * Current sellable stock of a retailer: holdings whose lot is not expired.
      *
      * @return array<int, array{batch: array<string, mixed>|null, moved_at: string|null, counterparty: string|null, quantity_trays: int}>

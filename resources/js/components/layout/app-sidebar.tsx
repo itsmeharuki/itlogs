@@ -72,6 +72,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     icon: Egg,
                 },
                 {
+                    title: 'Inventory',
+                    href: '/farm/inventory',
+                    icon: Boxes,
+                },
+                {
                     title: 'History',
                     href: '/farm/history',
                     icon: Truck,

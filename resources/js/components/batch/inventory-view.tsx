@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { Package, type LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Package, Search, type LucideIcon } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,8 @@ export type InventoryItem = {
     batch: EggBatch | null;
     moved_at: string | null;
     counterparty: string | null;
+    /** Trays in this holding/movement (may differ from the lot's original size). */
+    quantity_trays: number;
 };
 
 export type InventoryTab = {
@@ -52,8 +54,44 @@ export function InventoryView({
     tabs,
 }: Props) {
     const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? '');
+    const [query, setQuery] = useState('');
 
     const active = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
+
+    // Client-side filter so a long inventory is easy to navigate: match the
+    // reference code, counterparty, grade, status and quantity text.
+    const visibleItems = useMemo(() => {
+        if (!active) {
+            return [];
+        }
+
+        const term = query.trim().toLowerCase();
+
+        if (!term) {
+            return active.items;
+        }
+
+        return active.items.filter((item) => {
+            const batch = item.batch;
+
+            const haystack = [
+                batch?.reference_code,
+                item.counterparty,
+                batch?.egg_grade,
+                batch?.shell_quality,
+                batch?.status,
+                batch?.flock_id,
+                batch?.coop_number,
+                batch ? `${batch.quantity_trays} trays` : null,
+                active.subtitle(item),
+            ]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+
+            return haystack.includes(term);
+        });
+    }, [active, query]);
 
     return (
         <>
@@ -126,6 +164,21 @@ export function InventoryView({
                     ))}
                 </div>
 
+                {/* ── Search filter ── */}
+                {active && active.items.length > 0 && (
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder={`Search ${active.label.toLowerCase()}…`}
+                            aria-label={`Search ${active.label.toLowerCase()} inventory`}
+                            className="h-11 w-full rounded-xl border border-zinc-200 bg-white pr-3 pl-9 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20 focus:outline-none dark:border-zinc-100/15 dark:bg-zinc-900/60 dark:text-zinc-100"
+                        />
+                    </div>
+                )}
+
                 {/* ── Tab switcher ── */}
                 <div className="flex rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-100/15 dark:bg-zinc-900/60">
                     {tabs.map((tab) => (
@@ -162,14 +215,20 @@ export function InventoryView({
                         description={active.emptyDescription}
                         variant="compact"
                     />
+                ) : visibleItems.length === 0 ? (
+                    <EmptyState
+                        title="No matches"
+                        description={`Nothing in ${active?.label.toLowerCase()} matches “${query.trim()}”.`}
+                        variant="compact"
+                    />
                 ) : (
                     <div className="flex flex-col gap-2.5">
-                        {active?.items.map((item) => {
+                        {visibleItems.map((item, index) => {
                             const batch = item.batch;
 
                             return (
                                 <div
-                                    key={batch?.id ?? `${active.key}-${item.moved_at}`}
+                                    key={`${active.key}-${batch?.id ?? 'unknown'}-${index}`}
                                     className="rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm dark:border-white/[0.06] dark:bg-zinc-800/50"
                                 >
                                     <div className="flex items-start justify-between gap-3">

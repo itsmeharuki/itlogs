@@ -6,6 +6,7 @@ use App\Actions\Batch\CreateEggBatchAction;
 use App\Http\Requests\StoreBatchRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
+use App\Services\InventoryService;
 use App\Support\PaginationMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,10 @@ use Inertia\Response;
 
 class FarmBatchController extends Controller
 {
-    public function __construct(private readonly CreateEggBatchAction $createBatch) {}
+    public function __construct(
+        private readonly CreateEggBatchAction $createBatch,
+        private readonly InventoryService $inventory,
+    ) {}
 
     /**
      * Paginated list of batches minted by the authenticated farm.
@@ -50,6 +54,25 @@ class FarmBatchController extends Controller
             'batches' => $batches->through(fn (EggBatch $batch) => (new EggBatchResource($batch))->resolve())->items(),
             'pagination' => PaginationMeta::from($batches),
             'filters' => $request->only(['search', 'status', 'date_from', 'date_to']),
+        ]);
+    }
+
+    /**
+     * Farm inventory: trays still on the farm plus everything shipped out,
+     * derived automatically from holdings and custody logs — no manual input.
+     */
+    public function inventory(Request $request): Response
+    {
+        $onHandItems = $this->inventory->farmOnHand($request->user());
+        $outItems = $this->inventory->outgoingItems($request->user());
+
+        return Inertia::render('farm/inventory', [
+            'inventory' => [
+                'on_hand' => count($onHandItems),
+                'shipped_out' => count($outItems),
+            ],
+            'onHandItems' => $onHandItems,
+            'outItems' => $outItems,
         ]);
     }
 
