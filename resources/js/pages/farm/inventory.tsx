@@ -3,11 +3,14 @@ import {
     ArrowUpFromLine,
     Package,
 } from 'lucide-react';
+import { GenerateReportModal } from '@/components/batch/generate-report-modal';
 import {
-    InventoryView,
-    type InventoryItem,
+    InventoryView
+    
 } from '@/components/batch/inventory-view';
+import type {InventoryItem} from '@/components/batch/inventory-view';
 import { formatDateTime } from '@/lib/utils';
+import farmRoutes from '@/routes/farm';
 
 type Props = {
     inventory: {
@@ -36,6 +39,11 @@ export default function FarmInventory({
 
     return (
         <InventoryView
+            toolbarAction={
+                <GenerateReportModal
+                    href={(query) => farmRoutes.inventory.report.url({ query })}
+                />
+            }
             pageTitle="Inventory"
             pageSubtitle="Tracked automatically — In counts every batch you mint, On Hand shows trays still on the farm, and Out shows everything picked up by a distributor. No manual counting."
             heroTitle="Farm Stock"

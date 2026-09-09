@@ -471,6 +471,46 @@ body::-webkit-scrollbar,
     display: none;
 }
 
+/*
+ * Inventory report print scope: when a report page is printed, only the
+ * report sheet (itlogs-report) is shown — the app chrome is hidden via the
+ * global visibility trick. QR label printing (.print-only-qr) is untouched.
+ */
+@media print {
+    body:has(.itlogs-report) .print-only-qr {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body:has(.itlogs-report) * {
+        visibility: visible !important;
+    }
+
+    body:has(.itlogs-report) nav,
+    body:has(.itlogs-report) aside,
+    body:has(.itlogs-report) header,
+    body:has(.itlogs-report) [data-slot="sidebar"] {
+        display: none !important;
+    }
+
+    body:has(.itlogs-report) main,
+    body:has(.itlogs-report) #app,
+    body:has(.itlogs-report) [data-slot="sidebar-inset"],
+    body:has(.itlogs-report) [data-slot="sidebar-wrapper"] {
+        display: block !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+    }
+
+    .itlogs-report {
+        box-shadow: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+    }
+}
+
 /* Print: hide everything, show only QR code */
 @media print {
     @page {

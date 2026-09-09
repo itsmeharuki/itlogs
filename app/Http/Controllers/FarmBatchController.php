@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Batch\CreateEggBatchAction;
+use App\Http\Requests\InventoryReportRequest;
 use App\Http\Requests\StoreBatchRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
+use App\Services\InventoryReportService;
 use App\Services\InventoryService;
 use App\Support\PaginationMeta;
 use Illuminate\Http\Request;
@@ -13,12 +15,14 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
 
 class FarmBatchController extends Controller
 {
     public function __construct(
         private readonly CreateEggBatchAction $createBatch,
         private readonly InventoryService $inventory,
+        private readonly InventoryReportService $reports,
     ) {}
 
     /**
@@ -78,6 +82,18 @@ class FarmBatchController extends Controller
             'onHandItems' => $onHandItems,
             'outItems' => $outItems,
         ]);
+    }
+
+    /**
+     * Generate a farm inventory report for the chosen period (daily, weekly
+     * or a custom range). CSV returns a download; print renders a printable
+     * document page the user can print or save as PDF.
+     */
+    public function report(InventoryReportRequest $request): Response|SymfonyStreamedResponse
+    {
+        $report = $this->reports->farmReport($request->user(), $request->validated());
+
+        return $this->reports->respond($request, $report, 'farm-inventory', $request->user());
     }
 
     /**

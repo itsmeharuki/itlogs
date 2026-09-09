@@ -75,6 +75,42 @@ export type DeliveryItem = {
     quantity_trays: number;
 };
 
+export type InventoryItem = {
+    batch: EggBatch | null;
+    moved_at: string | null;
+    counterparty: string | null;
+    quantity_trays: number;
+};
+
+/** Report period presets supported by the inventory report endpoints. */
+export type ReportPeriod = 'daily' | 'weekly' | 'custom';
+
+export type InventoryReportSummary = {
+    in_count: number;
+    in_trays: number;
+    on_hand_count: number;
+    on_hand_trays: number;
+    out_count: number;
+    out_trays: number;
+    net_trays: number;
+};
+
+export type InventoryReport = {
+    generated_at: string;
+    period: {
+        key: ReportPeriod;
+        label: string;
+        from: string;
+        to: string;
+    };
+    owner: { id: number; name: string };
+    owner_label: string;
+    in_items: InventoryItem[];
+    on_hand_items: InventoryItem[];
+    out_items: InventoryItem[];
+    summary: InventoryReportSummary;
+};
+
 export type CustodyLog = {
     id: string;
     action: CustodyAction;

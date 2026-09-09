@@ -13,6 +13,7 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\LogisticsController;
 use App\Http\Controllers\RetailController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::middleware('guest')->group(function () {
     Route::inertia('/', 'welcome')->name('home');
@@ -56,7 +57,7 @@ Route::get('/trace/{batch}', [ConsumerController::class, 'show'])->name('trace.s
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/chat', fn () => \Inertia\Inertia::render('chat/index'))->name('chat.index')->middleware('profile');
+    Route::get('/chat', fn () => Inertia::render('chat/index'))->name('chat.index')->middleware('profile');
 
     // Philippine Address API (PSGC)
     Route::get('/api/address/regions', [AddressController::class, 'regions'])->name('address.regions');
@@ -84,6 +85,8 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
             ->name('batches.store');
         Route::get('/batches/{batch}', [FarmBatchController::class, 'show'])->name('batches.show');
         Route::get('/inventory', [FarmBatchController::class, 'inventory'])->name('inventory');
+        Route::get('/inventory/report', [FarmBatchController::class, 'report'])
+            ->name('inventory.report');
         Route::get('/history', [HistoryController::class, 'farm'])->name('history');
     });
 
@@ -97,6 +100,8 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
             ->middleware('throttle:30,1')
             ->name('batches.transfer');
         Route::get('/inventory', [LogisticsController::class, 'inventory'])->name('inventory');
+        Route::get('/inventory/report', [LogisticsController::class, 'report'])
+            ->name('inventory.report');
         Route::get('/history', [HistoryController::class, 'distributor'])->name('history');
     });
 

@@ -1,9 +1,10 @@
 import { Head } from '@inertiajs/react';
-import { Package, Search, X, type LucideIcon } from 'lucide-react';
+import { Package, Search, X  } from 'lucide-react';
+import type {LucideIcon} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
-import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { EmptyState } from '@/components/common/empty-state';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { EggBatch } from '@/types';
@@ -38,6 +39,8 @@ type Props = {
     heroSubtitle: string;
     /** Overrides the search placeholder — defaults to "Search {tab label}...". */
     searchPlaceholder?: string;
+    /** Optional page-level action (e.g. Generate Report) shown next to the heading. */
+    toolbarAction?: React.ReactNode;
     stats: {
         label: string;
         sub: string;
@@ -55,6 +58,7 @@ export function InventoryView({
     heroTitle,
     heroSubtitle,
     searchPlaceholder,
+    toolbarAction,
     stats,
     tabs,
 }: Props) {
@@ -143,13 +147,25 @@ export function InventoryView({
 
                 {/* ── Desktop header ── */}
                 <div className="hidden md:block">
-                    <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
-                        {pageTitle}
-                    </h1>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                        {pageSubtitle}
-                    </p>
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <h1 className="font-cartoon text-3xl font-bold text-zinc-900 sm:text-4xl dark:text-zinc-100">
+                                {pageTitle}
+                            </h1>
+                            <p className="mt-2 max-w-xl text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                                {pageSubtitle}
+                            </p>
+                        </div>
+                        {toolbarAction}
+                    </div>
                 </div>
+
+                {/* ── Mobile header action row ── */}
+                {toolbarAction && (
+                    <div className="flex justify-end md:hidden">
+                        {toolbarAction}
+                    </div>
+                )}
 
                 {/* ── Inventory stats ── */}
                 <div className="grid grid-cols-3 gap-3">

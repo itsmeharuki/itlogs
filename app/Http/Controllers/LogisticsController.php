@@ -4,21 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Actions\Batch\TransferCustodyAction;
 use App\Exceptions\BatchTransferException;
+use App\Http\Requests\InventoryReportRequest;
 use App\Http\Requests\TransferCustodyRequest;
 use App\Http\Resources\EggBatchResource;
 use App\Models\BatchInventory;
 use App\Models\EggBatch;
+use App\Services\InventoryReportService;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
 
 class LogisticsController extends Controller
 {
     public function __construct(
         private readonly TransferCustodyAction $transfer,
         private readonly InventoryService $inventory,
+        private readonly InventoryReportService $reports,
     ) {}
 
     /**
@@ -71,6 +75,18 @@ class LogisticsController extends Controller
             'onHandItems' => $onHandItems,
             'outItems' => $outItems,
         ]);
+    }
+
+    /**
+     * Generate a distributor inventory report for the chosen period (daily,
+     * weekly or a custom range). CSV returns a download; print renders a
+     * printable document page the user can print or save as PDF.
+     */
+    public function report(InventoryReportRequest $request): Response|SymfonyStreamedResponse
+    {
+        $report = $this->reports->distributorReport($request->user(), $request->validated());
+
+        return $this->reports->respond($request, $report, 'logistics-inventory', $request->user());
     }
 
     /**

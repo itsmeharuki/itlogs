@@ -3,12 +3,15 @@ import {
     ArrowUpFromLine,
     Truck,
 } from 'lucide-react';
+import { GenerateReportModal } from '@/components/batch/generate-report-modal';
 import {
-    InventoryView,
-    type InventoryItem,
+    InventoryView
+    
 } from '@/components/batch/inventory-view';
+import type {InventoryItem} from '@/components/batch/inventory-view';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { formatDateTime } from '@/lib/utils';
+import logisticsRoutes from '@/routes/logistics';
 
 type Props = {
     inventory: {
@@ -52,6 +55,11 @@ export default function LogisticsInventory({
 
     return (
         <InventoryView
+            toolbarAction={
+                <GenerateReportModal
+                    href={(query) => logisticsRoutes.inventory.report.url({ query })}
+                />
+            }
             pageTitle="Inventory"
             pageSubtitle="Every batch is tracked automatically — picked up from farms when you scan, delivered to retailers when they scan your label. No manual counting."
             heroTitle="In & Out Stock"
