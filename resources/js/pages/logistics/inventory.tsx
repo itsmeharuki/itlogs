@@ -58,6 +58,7 @@ export default function LogisticsInventory({
             toolbarAction={
                 <GenerateReportModal
                     href={(query) => logisticsRoutes.inventory.report.url({ query })}
+                    triggerClassName="md:hidden"
                 />
             }
             pageTitle="Inventory"

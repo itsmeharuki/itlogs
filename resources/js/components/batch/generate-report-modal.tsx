@@ -4,7 +4,8 @@ import {
     FileSpreadsheet,
     Printer,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -25,6 +26,12 @@ type Props = {
     href: (query: Record<string, string>) => string;
     /** Button label, e.g. "Generate Report". */
     label?: string;
+    /**
+     * Extra classes for the desktop trigger. Pages that render this modal
+     * twice (desktop header + mobile action row) pass "md:hidden" on the
+     * duplicate so only one trigger shows per breakpoint.
+     */
+    triggerClassName?: string;
 };
 
 const PERIOD_OPTIONS: {
@@ -74,6 +81,78 @@ function weekStartIso(): string {
 }
 
 /**
+ * Date field tuned for touch: 44px tall, consistent type + weight, native
+ * picker indicator hidden and replaced with an app-styled calendar icon
+ * (same treatment as MobileDateFilter) so every field lines up.
+ */
+function ReportDateInput({
+    value,
+    onChange,
+    label,
+    min,
+    max,
+    id,
+    ...props
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+    min?: string;
+    max?: string;
+    id?: string;
+} & Omit<React.ComponentProps<'div'>, 'onChange'>) {
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // The native indicator is hidden, so clicking the field (or its wrapper)
+    // must open the native picker explicitly. showPicker() covers
+    // Chromium/Safari/Firefox; focus() is the fallback.
+    const openPicker = () => {
+        const input = inputRef.current;
+
+        if (!input) {
+            return;
+        }
+
+        if (typeof input.showPicker === 'function') {
+            try {
+                input.showPicker();
+
+                return;
+            } catch {
+                // Some browsers throw outside a user gesture — fall through.
+            }
+        }
+
+        input.focus();
+    };
+
+    return (
+        <div
+            className="relative cursor-pointer"
+            onClick={openPicker}
+            role="presentation"
+            {...props}
+        >
+            <Input
+                ref={inputRef}
+                id={id}
+                type="date"
+                value={value}
+                min={min}
+                max={max}
+                onChange={(event) => onChange(event.target.value)}
+                aria-label={label}
+                className="h-11 cursor-pointer appearance-none pr-10 [&::-webkit-calendar-picker-indicator]:hidden"
+            />
+            <CalendarDays
+                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-zinc-900/50 dark:text-zinc-100/50"
+                aria-hidden="true"
+            />
+        </div>
+    );
+}
+
+/**
  * "Generate Report" entry point used by the farm and distributor inventory
  * pages. Opens a modal with three report options — daily, weekly and a
  * custom date range — each printable (opens a printable report document the
@@ -82,6 +161,7 @@ function weekStartIso(): string {
 export function GenerateReportModal({
     href,
     label = 'Generate Report',
+    triggerClassName,
 }: Props) {
     const [open, setOpen] = useState(false);
     const [period, setPeriod] = useState<ReportPeriod>('daily');
@@ -90,6 +170,41 @@ export function GenerateReportModal({
     const [dateFrom, setDateFrom] = useState(weekStartIso);
     const [dateTo, setDateTo] = useState(todayIso);
     const [format, setFormat] = useState<'print' | 'csv'>('print');
+
+    // The inventory page renders this button twice (desktop header and a
+    // mobile action row). Only one is visible per breakpoint, but both stay
+    // mounted — capture the rect from whichever trigger was actually
+    // clicked so the modal's fly-in starts at the right spot.
+    const triggerRef = useRef<Record<'desktop' | 'mobile', HTMLElement | null>>({
+        desktop: null,
+        mobile: null,
+    });
+    const [origin, setOrigin] = useState<CSSProperties>({});
+
+    // Layout effect so the fly-in vars are set before first paint — with a
+    // plain effect the modal would flash centered for one frame.
+    useLayoutEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        const el = triggerRef.current.mobile ?? triggerRef.current.desktop;
+
+        if (!el) {
+            return;
+        }
+
+        const r = el.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - window.innerWidth / 2;
+        const dy = r.top + r.height / 2 - window.innerHeight / 2;
+
+        setOrigin({
+            '--fly-tx': `${dx}px`,
+            '--fly-ty': `${dy}px`,
+            '--fly-scale': '0.3',
+            '--has-origin': '1',
+        } as CSSProperties);
+    }, [open]);
 
     const buildQuery = (): Record<string, string> => {
         if (period === 'daily') {
@@ -110,18 +225,40 @@ export function GenerateReportModal({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
+            {/* Desktop trigger (visible ≥ md) */}
             <DialogTrigger asChild>
                 <Button
                     type="button"
                     size="sm"
-                    className="shrink-0 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-zinc-900 shadow-cartoon-sm hover:bg-orange-600"
+                    ref={(el) => {
+                        triggerRef.current.desktop = el;
+                    }}
+                    className={cn(
+                        'hidden shrink-0 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:inline-flex',
+                        triggerClassName,
+                    )}
                 >
                     <FileSpreadsheet className="size-4" />
                     {label}
                 </Button>
             </DialogTrigger>
 
-            <DialogContent className="gap-4">
+            {/* Mobile trigger — icon-only, 44px, aligned right (visible < md) */}
+            <DialogTrigger asChild>
+                <Button
+                    type="button"
+                    size="icon"
+                    ref={(el) => {
+                        triggerRef.current.mobile = el;
+                    }}
+                    aria-label={label}
+                    className="rounded-xl bg-orange-500 text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:hidden"
+                >
+                    <FileSpreadsheet className="size-4" />
+                </Button>
+            </DialogTrigger>
+
+            <DialogContent className="gap-4" style={origin}>
                 <DialogHeader className="gap-2.5">
                     <DialogTitle>Generate Report</DialogTitle>
                     <DialogDescription className="leading-relaxed">
@@ -141,7 +278,7 @@ export function GenerateReportModal({
                                 onClick={() => setPeriod(option.key)}
                                 aria-pressed={period === option.key}
                                 className={cn(
-                                    'flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 text-center transition-all',
+                                    'flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 py-4 text-center transition-all',
                                     period === option.key
                                         ? 'border-orange-500 bg-orange-50 dark:bg-orange-500/10'
                                         : 'border-zinc-200 hover:border-orange-300 dark:border-zinc-700',
@@ -172,12 +309,12 @@ export function GenerateReportModal({
                         <Label htmlFor="report-day" className="text-[11px]">
                             Report day
                         </Label>
-                        <Input
+                        <ReportDateInput
                             id="report-day"
-                            type="date"
+                            label="Report day"
                             value={day}
                             max={todayIso()}
-                            onChange={(e) => setDay(e.target.value)}
+                            onChange={setDay}
                         />
                     </div>
                 )}
@@ -187,11 +324,11 @@ export function GenerateReportModal({
                         <Label htmlFor="report-week" className="text-[11px]">
                             Any day within the week
                         </Label>
-                        <Input
+                        <ReportDateInput
                             id="report-week"
-                            type="date"
+                            label="Any day within the week"
                             value={weekOf}
-                            onChange={(e) => setWeekOf(e.target.value)}
+                            onChange={setWeekOf}
                         />
                         <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                             The report covers Monday to Sunday of that week.
@@ -203,19 +340,17 @@ export function GenerateReportModal({
                     <div className="flex flex-col gap-2">
                         <Label className="text-[11px]">Date range</Label>
                         <div className="grid grid-cols-2 gap-2">
-                            <Input
-                                aria-label="Start date"
-                                type="date"
+                            <ReportDateInput
+                                label="Start date"
                                 value={dateFrom}
-                                max={dateTo}
-                                onChange={(e) => setDateFrom(e.target.value)}
+                                max={dateTo || undefined}
+                                onChange={setDateFrom}
                             />
-                            <Input
-                                aria-label="End date"
-                                type="date"
+                            <ReportDateInput
+                                label="End date"
                                 value={dateTo}
-                                min={dateFrom}
-                                onChange={(e) => setDateTo(e.target.value)}
+                                min={dateFrom || undefined}
+                                onChange={setDateTo}
                             />
                         </div>
                         {dateFrom > dateTo && (
@@ -250,7 +385,7 @@ export function GenerateReportModal({
                                 onClick={() => setFormat(option.key)}
                                 aria-pressed={format === option.key}
                                 className={cn(
-                                    'flex items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-xs font-bold transition-all',
+                                    'flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-xs font-bold transition-all',
                                     format === option.key
                                         ? 'border-orange-500 bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400'
                                         : 'border-zinc-200 text-zinc-600 hover:border-orange-300 dark:border-zinc-700 dark:text-zinc-300',
@@ -263,7 +398,7 @@ export function GenerateReportModal({
                     </div>
                 </div>
 
-                <DialogFooter className="gap-2">
+                <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="outline"
