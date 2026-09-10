@@ -26,12 +26,6 @@ type Props = {
     href: (query: Record<string, string>) => string;
     /** Button label, e.g. "Generate Report". */
     label?: string;
-    /**
-     * Extra classes for the desktop trigger. Pages that render this modal
-     * twice (desktop header + mobile action row) pass "md:hidden" on the
-     * duplicate so only one trigger shows per breakpoint.
-     */
-    triggerClassName?: string;
 };
 
 const PERIOD_OPTIONS: {
@@ -161,7 +155,6 @@ function ReportDateInput({
 export function GenerateReportModal({
     href,
     label = 'Generate Report',
-    triggerClassName,
 }: Props) {
     const [open, setOpen] = useState(false);
     const [period, setPeriod] = useState<ReportPeriod>('daily');
@@ -179,6 +172,7 @@ export function GenerateReportModal({
         desktop: null,
         mobile: null,
     });
+    const clicked = useRef<'desktop' | 'mobile'>('desktop');
     const [origin, setOrigin] = useState<CSSProperties>({});
 
     // Layout effect so the fly-in vars are set before first paint — with a
@@ -188,7 +182,7 @@ export function GenerateReportModal({
             return;
         }
 
-        const el = triggerRef.current.mobile ?? triggerRef.current.desktop;
+        const el = triggerRef.current[clicked.current];
 
         if (!el) {
             return;
@@ -233,10 +227,10 @@ export function GenerateReportModal({
                     ref={(el) => {
                         triggerRef.current.desktop = el;
                     }}
-                    className={cn(
-                        'hidden shrink-0 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:inline-flex',
-                        triggerClassName,
-                    )}
+                    onClick={() => {
+                        clicked.current = 'desktop';
+                    }}
+                    className="hidden shrink-0 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:inline-flex"
                 >
                     <FileSpreadsheet className="size-4" />
                     {label}
@@ -251,6 +245,9 @@ export function GenerateReportModal({
                     ref={(el) => {
                         triggerRef.current.mobile = el;
                     }}
+                    onClick={() => {
+                        clicked.current = 'mobile';
+                    }}
                     aria-label={label}
                     className="rounded-xl bg-orange-500 text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:hidden"
                 >
@@ -259,7 +256,7 @@ export function GenerateReportModal({
             </DialogTrigger>
 
             <DialogContent className="gap-4" style={origin}>
-                <DialogHeader className="gap-2.5">
+                <DialogHeader className="gap-2.5 text-left">
                     <DialogTitle>Generate Report</DialogTitle>
                     <DialogDescription className="leading-relaxed">
                         Build an inventory summary for your stock — then print
@@ -404,6 +401,7 @@ export function GenerateReportModal({
                         variant="outline"
                         size="sm"
                         onClick={() => setOpen(false)}
+                        className="min-h-[44px] w-full sm:min-h-0 sm:w-auto"
                     >
                         Cancel
                     </Button>
@@ -415,6 +413,7 @@ export function GenerateReportModal({
                             period === 'custom' &&
                             (!dateFrom || !dateTo || dateFrom > dateTo)
                         }
+                        className="min-h-[44px] w-full bg-orange-500 text-zinc-900 hover:bg-orange-600 sm:min-h-0 sm:w-auto"
                     >
                         Generate
                     </Button>

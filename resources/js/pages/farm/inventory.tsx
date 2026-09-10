@@ -42,7 +42,6 @@ export default function FarmInventory({
             toolbarAction={
                 <GenerateReportModal
                     href={(query) => farmRoutes.inventory.report.url({ query })}
-                    triggerClassName="md:hidden"
                 />
             }
             pageTitle="Inventory"
