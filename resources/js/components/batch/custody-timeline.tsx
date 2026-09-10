@@ -1,6 +1,7 @@
 import {
     AlertTriangle,
     Building,
+    CalendarDays,
     CheckCircle2,
     Factory,
     MapPin,
@@ -10,23 +11,10 @@ import {
     Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { cn, formatDateTime } from '@/lib/utils';
+import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import type { CustodyAction, CustodyLog } from '@/types';
 
-const ACTION_META: Record<CustodyAction, { title: string; icon: LucideIcon }> =
-    {
-        MINTED: { title: 'Farm Origin', icon: Factory },
-        ACCEPTED: { title: 'Accepted', icon: CheckCircle2 },
-        REJECTED: { title: 'Rejected', icon: AlertTriangle },
-        RECALLED: { title: 'Recalled', icon: RotateCcw },
-    };
-
-/** Columns rendered for a handler detail row. */
-type HandlerDetail = {
-    label: string;
-    value: string;
-    icon: LucideIcon;
-};
+type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
 function RoleBadge({ role }: { role?: string }) {
     if (!role) {
@@ -42,61 +30,57 @@ function RoleBadge({ role }: { role?: string }) {
     );
 }
 
-type CustodyHandler = NonNullable<CustodyLog['to_user']>;
-
 /**
- * Build the real detail rows for a handler from whatever profile data
- * actually exists. Only rows with a value are returned — the timeline
- * never renders placeholders for missing data.
+ * One party in a transaction: role badge, business/person identity and the
+ * real location from their profile. Rows without data are not rendered.
  */
-function handlerDetails(handler: CustodyHandler | null): HandlerDetail[] {
-    if (!handler) {
-        return [];
-    }
-
-    const details: HandlerDetail[] = [];
-
-    if (handler.role) {
-        details.push({
-            label: 'Role',
-            value: handler.role.toUpperCase(),
-            icon: Building,
-        });
-    }
-
-    if (handler.business_name) {
-        details.push({
-            label: 'Business',
-            value: handler.business_name,
-            icon: Building,
-        });
-    }
-
-    if (handler.location) {
-        details.push({
-            label: 'Location',
-            value: handler.location,
-            icon: MapPin,
-        });
-    }
-
-    return details;
-}
-
-function HandlerDetailRow({ detail }: { detail: HandlerDetail }) {
-    const Icon = detail.icon;
+function PartyCard({
+    label,
+    handler,
+    tone,
+}: {
+    label: string;
+    handler: CustodyHandler | null;
+    tone: 'from' | 'to';
+}) {
+    const location = handler?.location;
 
     return (
-        <div className="flex items-start gap-2">
-            <Icon className="mt-0.5 size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
-            <div className="min-w-0">
-                <p className="font-pixel text-[10px] tracking-wide text-zinc-900/50 dark:text-zinc-100/50">
-                    {detail.label}
-                </p>
-                <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {detail.value}
-                </p>
+        <div
+            className={cn(
+                'min-w-0 flex-1 rounded-lg border-2 p-2.5',
+                tone === 'to'
+                    ? 'border-zinc-900 bg-orange-50 dark:border-zinc-100/25 dark:bg-orange-500/10'
+                    : 'border-zinc-200 bg-brand-white dark:border-zinc-100/15 dark:bg-zinc-800/60',
+            )}
+        >
+            <p className="font-pixel text-[10px] tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                {label}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <RoleBadge role={handler?.role} />
+                <span className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    {handler?.name ?? 'System'}
+                </span>
             </div>
+            {(handler?.business_name || location) && (
+                <div className="mt-1.5 flex flex-col gap-1">
+                    {handler?.business_name && (
+                        <p className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900/70 dark:text-zinc-100/70">
+                            <Building className="size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                            <span className="truncate">
+                                {handler.business_name}
+                            </span>
+                        </p>
+                    )}
+                    {location && (
+                        <p className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900/70 dark:text-zinc-100/70">
+                            <MapPin className="size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
+                            <span className="truncate">{location}</span>
+                        </p>
+                    )}
+                </div>
+            )}
         </div>
     );
 }
@@ -125,24 +109,38 @@ function MetricChip({
     );
 }
 
-export function CustodyTimeline({ logs, hideTitle = false }: {
+export function CustodyTimeline({
+    logs,
+    hideTitle = false,
+    harvestDate,
+}: {
     logs: CustodyLog[];
     hideTitle?: boolean;
+    /** Harvest (laying) date shown on the origin event. */
+    harvestDate?: string | null;
 }) {
-    if (logs.length === 0) {
-        return (
-            <p className="font-pixel text-lg tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
-                NO HANDLING EVENTS YET
-            </p>
-        );
-    }
-
     return (
         <ol className="relative flex flex-col">
             {logs.map((log, index) => {
-                const { title, icon: Icon } = ACTION_META[log.action];
+                const meta = {
+                    MINTED: {
+                        title: 'Harvested at Farm',
+                        icon: Factory as LucideIcon,
+                    },
+                    ACCEPTED: {
+                        title: 'Custody Transfer',
+                        icon: CheckCircle2 as LucideIcon,
+                    },
+                    REJECTED: {
+                        title: 'Rejected',
+                        icon: AlertTriangle as LucideIcon,
+                    },
+                    RECALLED: {
+                        title: 'Recalled',
+                        icon: RotateCcw as LucideIcon,
+                    },
+                }[log.action];
                 const isLast = index === logs.length - 1;
-                const receiverDetails = handlerDetails(log.to_user);
 
                 return (
                     <li
@@ -168,15 +166,15 @@ export function CustodyTimeline({ logs, hideTitle = false }: {
                                         : 'bg-yellow-400 text-zinc-900',
                             )}
                         >
-                            <Icon className="size-5 stroke-[2.5]" />
+                            <meta.icon className="size-5 stroke-[2.5]" />
                         </span>
 
                         <div className="min-w-0 flex-1">
-                            {/* ── Title row ── */}
+                            {/* ── Title + when it happened ── */}
                             {!hideTitle && (
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <h4 className="font-cartoon text-base font-bold tracking-wide text-zinc-900 uppercase dark:text-zinc-100">
-                                        {title}
+                                        {meta.title}
                                     </h4>
                                     <span className="font-pixel text-sm tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                                         {formatDateTime(log.created_at)}
@@ -184,35 +182,43 @@ export function CustodyTimeline({ logs, hideTitle = false }: {
                                 </div>
                             )}
 
-                            {/* ── Transfer direction + role badges ── */}
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2 font-sans text-sm">
-                                {log.from_user && (
+                            {/* ── The transaction: who → who ── */}
+                            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <PartyCard
+                                    label={
+                                        log.action === 'MINTED'
+                                            ? 'Produced by'
+                                            : log.action === 'ACCEPTED'
+                                              ? 'Sent by'
+                                              : 'Held by'
+                                    }
+                                    handler={log.from_user ?? log.to_user}
+                                    tone={
+                                        log.action === 'MINTED'
+                                            ? 'to'
+                                            : 'from'
+                                    }
+                                />
+                                {log.action !== 'MINTED' && (
                                     <>
-                                        <RoleBadge role={log.from_user.role} />
-                                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                            {log.from_user.name}
-                                        </span>
-                                        <span className="text-zinc-900/40 dark:text-zinc-100/40">
+                                        <span className="hidden self-center font-pixel text-sm text-zinc-900/40 sm:block dark:text-zinc-100/40">
                                             -&gt;
                                         </span>
+                                        <PartyCard
+                                            label="Received by"
+                                            handler={log.to_user}
+                                            tone="to"
+                                        />
                                     </>
                                 )}
-                                <RoleBadge role={log.to_user?.role} />
-                                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                                    {log.to_user?.name ?? 'System'}
-                                </span>
                             </div>
 
-                            {/* ── Receiver details — only real data ── */}
-                            {receiverDetails.length > 0 && (
-                                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1">
-                                    {receiverDetails.map((detail) => (
-                                        <HandlerDetailRow
-                                            key={`${log.id}-${detail.label}`}
-                                            detail={detail}
-                                        />
-                                    ))}
-                                </div>
+                            {/* ── Harvest date on the origin event ── */}
+                            {log.action === 'MINTED' && harvestDate && (
+                                <p className="mt-2 flex items-center gap-1.5 font-pixel text-sm tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
+                                    <CalendarDays className="size-3.5 stroke-[2.5]" />
+                                    HARVESTED ON {formatDate(harvestDate).toUpperCase()}
+                                </p>
                             )}
 
                             {/* ── Quantity moved (when recorded) ── */}

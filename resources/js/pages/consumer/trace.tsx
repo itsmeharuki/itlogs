@@ -174,7 +174,10 @@ export default function ConsumerTrace({
                         </span>
                     </CardHeader>
                     <CardContent>
-                        <CustodyTimeline logs={custodyLogs} />
+                        <CustodyTimeline
+                            logs={custodyLogs}
+                            harvestDate={batch.laying_date}
+                        />
                     </CardContent>
                 </Card>
             </div>
