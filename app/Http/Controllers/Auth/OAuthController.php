@@ -78,8 +78,6 @@ class OAuthController extends Controller
 
         $request->session()->regenerate();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('You are signed in.')]);
-
         // Google OAuth users skip OTP — go straight to the dashboard.
         // If their profile is incomplete, the dashboard will show the
         // CompleteProfileModal automatically.

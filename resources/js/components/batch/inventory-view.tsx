@@ -127,6 +127,12 @@ export function InventoryView({
                 {/* ── Mobile header ── */}
                 <div className="md:hidden">
                     <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                        {/* Page action lives inside the banner, top-right */}
+                        {toolbarAction && (
+                            <div className="mb-3 flex justify-end">
+                                {toolbarAction}
+                            </div>
+                        )}
                         <div className="flex items-start gap-4">
                             <img
                                 src="/images/mascot.png"
@@ -159,13 +165,6 @@ export function InventoryView({
                         {toolbarAction}
                     </div>
                 </div>
-
-                {/* ── Mobile header action row ── */}
-                {toolbarAction && (
-                    <div className="flex justify-end md:hidden">
-                        {toolbarAction}
-                    </div>
-                )}
 
                 {/* ── Inventory stats ── */}
                 <div className="grid grid-cols-3 gap-3">

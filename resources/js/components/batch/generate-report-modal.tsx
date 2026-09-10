@@ -237,7 +237,9 @@ export function GenerateReportModal({
                 </Button>
             </DialogTrigger>
 
-            {/* Mobile trigger — icon-only, 44px, aligned right (visible < md) */}
+            {/* Mobile trigger — icon-only, 44px, top-right inside the
+                orange banner; yellow on mobile so it doesn't melt into the
+                banner, orange on desktop. */}
             <DialogTrigger asChild>
                 <Button
                     type="button"
@@ -249,7 +251,7 @@ export function GenerateReportModal({
                         clicked.current = 'mobile';
                     }}
                     aria-label={label}
-                    className="rounded-xl bg-orange-500 text-zinc-900 shadow-cartoon-sm hover:bg-orange-600 md:hidden"
+                    className="rounded-xl bg-yellow-400 text-zinc-900 shadow-cartoon-sm hover:bg-yellow-500 md:hidden"
                 >
                     <FileSpreadsheet className="size-4" />
                 </Button>
