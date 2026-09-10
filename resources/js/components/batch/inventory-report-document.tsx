@@ -1,7 +1,9 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     ArrowDownToLine,
     ArrowUpFromLine,
+    ChevronLeft,
+    FileBarChart2,
     Package,
     Printer,
 } from 'lucide-react';
@@ -16,6 +18,8 @@ type Props = {
     report: InventoryReport;
     /** Section wording differs between farm and distributor. */
     variant: 'farm' | 'distributor';
+    /** Wayfinder URL back to this workspace's inventory page. */
+    backUrl: string;
 };
 
 const SECTIONS: {
@@ -53,7 +57,11 @@ function totalTrays(items: InventoryItem[]): number {
  * workspaces. The user reaches it from the Generate Report modal; from here
  * they print (or save as PDF) with one tap.
  */
-export function InventoryReportDocument({ report, variant }: Props) {
+export function InventoryReportDocument({
+    report,
+    variant,
+    backUrl,
+}: Props) {
     const { summary, period } = report;
 
     return (
@@ -61,12 +69,66 @@ export function InventoryReportDocument({ report, variant }: Props) {
             <Head title="Inventory Report" />
 
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 print:max-w-none print:p-0">
-                {/* ── Toolbar (screen only) ── */}
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-                    <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                        Tip: use your browser&apos;s &ldquo;Save as PDF&rdquo;
-                        destination to keep a digital copy.
-                    </p>
+                {/* ── Mobile page header — makes the report instantly
+                       recognizable and easy to leave on small screens ── */}
+                <div className="mb-4 print:hidden md:hidden">
+                    <div className="rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 text-white shadow-xl shadow-orange-500/25">
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => router.visit(backUrl)}
+                                aria-label="Back to inventory"
+                                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition-colors hover:bg-white/30 active:bg-white/40"
+                            >
+                                <ChevronLeft
+                                    className="size-5"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            <div className="min-w-0 flex-1">
+                                <p className="font-cartoon text-lg font-extrabold tracking-wide">
+                                    Inventory Report
+                                </p>
+                                <p className="mt-0.5 truncate text-[12px] leading-snug font-medium text-white/85">
+                                    {report.owner_label} · {period.label}
+                                </p>
+                            </div>
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
+                                <FileBarChart2
+                                    className="size-5"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </div>
+                    </div>
+                    <Button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="mt-3 h-11 w-full rounded-xl bg-orange-500 text-xs font-bold text-zinc-900 shadow-cartoon-sm hover:bg-orange-600"
+                    >
+                        <Printer className="size-4" />
+                        Print / Save PDF
+                    </Button>
+                </div>
+
+                {/* ── Desktop toolbar (screen only) ── */}
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden max-md:hidden">
+                    <div className="flex min-w-0 items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => router.visit(backUrl)}
+                            className="shrink-0 rounded-xl"
+                        >
+                            <ChevronLeft className="size-4" />
+                            Back to inventory
+                        </Button>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
+                            <FileBarChart2 className="size-3.5" />
+                            {period.label}
+                        </span>
+                    </div>
                     <Button
                         type="button"
                         size="sm"

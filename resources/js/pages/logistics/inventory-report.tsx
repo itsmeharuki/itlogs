@@ -1,4 +1,5 @@
 import { InventoryReportDocument } from '@/components/batch/inventory-report-document';
+import logisticsRoutes from '@/routes/logistics';
 import type { InventoryReport } from '@/types';
 
 type Props = {
@@ -12,5 +13,11 @@ type Props = {
  * sheet in CSS.
  */
 export default function LogisticsInventoryReport({ report }: Props) {
-    return <InventoryReportDocument report={report} variant="distributor" />;
+    return (
+        <InventoryReportDocument
+            report={report}
+            variant="distributor"
+            backUrl={logisticsRoutes.inventory.url()}
+        />
+    );
 }
