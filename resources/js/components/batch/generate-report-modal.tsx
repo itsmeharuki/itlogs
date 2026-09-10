@@ -121,18 +121,18 @@ export function GenerateReportModal({
                 </Button>
             </DialogTrigger>
 
-            <DialogContent className="sm:!max-w-md sm:max-w-md">
-                <DialogHeader>
+            <DialogContent className="gap-4">
+                <DialogHeader className="gap-2.5">
                     <DialogTitle>Generate Report</DialogTitle>
-                    <DialogDescription>
+                    <DialogDescription className="leading-relaxed">
                         Build an inventory summary for your stock — then print
                         it or download it as a spreadsheet.
                     </DialogDescription>
                 </DialogHeader>
 
                 {/* ── Period options ── */}
-                <div className="flex flex-col gap-2 py-1">
-                    <Label className="text-[11px]">Report type</Label>
+                <div className="flex flex-col gap-2.5 py-1.5">
+                    <Label className="text-[11px] leading-none">Report type</Label>
                     <div className="grid grid-cols-3 gap-2">
                         {PERIOD_OPTIONS.map((option) => (
                             <button
@@ -141,7 +141,7 @@ export function GenerateReportModal({
                                 onClick={() => setPeriod(option.key)}
                                 aria-pressed={period === option.key}
                                 className={cn(
-                                    'flex flex-col items-center gap-1 rounded-xl border-2 p-3 text-center transition-all',
+                                    'flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 text-center transition-all',
                                     period === option.key
                                         ? 'border-orange-500 bg-orange-50 dark:bg-orange-500/10'
                                         : 'border-zinc-200 hover:border-orange-300 dark:border-zinc-700',
@@ -158,7 +158,7 @@ export function GenerateReportModal({
                                 <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                                     {option.label}
                                 </span>
-                                <span className="text-[10px] leading-tight text-zinc-500 dark:text-zinc-400">
+                                <span className="text-[10px] leading-snug text-zinc-500 dark:text-zinc-400">
                                     {option.description}
                                 </span>
                             </button>
@@ -168,7 +168,7 @@ export function GenerateReportModal({
 
                 {/* ── Date pickers for the chosen period ── */}
                 {period === 'daily' && (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="report-day" className="text-[11px]">
                             Report day
                         </Label>
@@ -183,7 +183,7 @@ export function GenerateReportModal({
                 )}
 
                 {period === 'weekly' && (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="report-week" className="text-[11px]">
                             Any day within the week
                         </Label>
@@ -193,14 +193,14 @@ export function GenerateReportModal({
                             value={weekOf}
                             onChange={(e) => setWeekOf(e.target.value)}
                         />
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                             The report covers Monday to Sunday of that week.
                         </p>
                     </div>
                 )}
 
                 {period === 'custom' && (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                         <Label className="text-[11px]">Date range</Label>
                         <div className="grid grid-cols-2 gap-2">
                             <Input
@@ -219,7 +219,7 @@ export function GenerateReportModal({
                             />
                         </div>
                         {dateFrom > dateTo && (
-                            <p className="text-[11px] font-semibold text-orange-600 dark:text-orange-400">
+                            <p className="text-[11px] font-semibold leading-relaxed text-orange-600 dark:text-orange-400">
                                 The start date must come before the end date.
                             </p>
                         )}
@@ -227,8 +227,8 @@ export function GenerateReportModal({
                 )}
 
                 {/* ── Output format ── */}
-                <div className="flex flex-col gap-2 border-t border-zinc-100 pt-3 dark:border-white/10">
-                    <Label className="text-[11px]">Output</Label>
+                <div className="flex flex-col gap-2.5 border-t border-zinc-100 pt-4 dark:border-white/10">
+                    <Label className="text-[11px] leading-none">Output</Label>
                     <div className="grid grid-cols-2 gap-2">
                         {(
                             [
