@@ -126,10 +126,12 @@ export function InventoryView({
             <div className="flex flex-col gap-4 md:gap-6 lg:gap-10">
                 {/* ── Mobile header ── */}
                 <div className="md:hidden">
-                    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
-                        {/* Page action lives inside the banner, top-right */}
+                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 pb-6 text-white shadow-xl shadow-orange-500/25">
+                        {/* Page action floats inside the banner, top-right —
+                            absolutely positioned so the banner keeps its
+                            original height */}
                         {toolbarAction && (
-                            <div className="mb-3 flex justify-end">
+                            <div className="absolute top-3 right-3">
                                 {toolbarAction}
                             </div>
                         )}
