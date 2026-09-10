@@ -60,8 +60,8 @@ class ConsumerController extends Controller
         $batch->load([
             'farm:id,name,business_name,region,province,city,barangay,mobile,business_email',
             'currentOwner:id,name',
-            'custodyLogs.fromUser:id,name',
-            'custodyLogs.toUser:id,name',
+            'custodyLogs.fromUser:id,name,role,business_name,city,province',
+            'custodyLogs.toUser:id,name,role,business_name,city,province',
         ]);
 
         $liveHash = $this->hashService->computeBatchHash($batch);

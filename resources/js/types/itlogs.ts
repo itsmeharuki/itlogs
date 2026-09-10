@@ -114,8 +114,14 @@ export type InventoryReport = {
 export type CustodyLog = {
     id: string;
     action: CustodyAction;
-    from_user: HandlerWithRole | null;
-    to_user: HandlerWithRole | null;
+    from_user: (HandlerWithRole & {
+        business_name: string | null;
+        location: string | null;
+    }) | null;
+    to_user: (HandlerWithRole & {
+        business_name: string | null;
+        location: string | null;
+    }) | null;
     temperature_celsius: number | null;
     humidity_percentage: number | null;
     breakage_count: number;

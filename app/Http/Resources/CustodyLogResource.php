@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\CustodyLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,20 +19,11 @@ class CustodyLogResource extends JsonResource
         /** @var CustodyLog $log */
         $log = $this->resource;
 
-        $from = $log->fromUser;
-        $to = $log->toUser;
-
         return [
             'id' => $log->id,
             'action' => $log->action,
-            'from_user' => $from ? [
-                'id' => $from->id,
-                'name' => $from->name,
-            ] : null,
-            'to_user' => $to ? [
-                'id' => $to->id,
-                'name' => $to->name,
-            ] : null,
+            'from_user' => $this->handler($log->fromUser),
+            'to_user' => $this->handler($log->toUser),
             'temperature_celsius' => $log->temperature_celsius !== null
                 ? (float) $log->temperature_celsius
                 : null,
@@ -44,6 +36,29 @@ class CustodyLogResource extends JsonResource
             'rejection_reason' => $log->rejection_reason,
             'besu_tx_hash' => $log->besu_tx_hash,
             'created_at' => $log->created_at->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Serialize a handler with the profile fields the public timeline
+     * renders. Returns null when the log has no handler (e.g. system rows).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function handler(?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'role' => $user->role,
+            'business_name' => $user->business_name,
+            'location' => collect([$user->city, $user->province])
+                ->filter()
+                ->implode(', ') ?: null,
         ];
     }
 }
