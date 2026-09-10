@@ -251,7 +251,7 @@ export function GenerateReportModal({
                         clicked.current = 'mobile';
                     }}
                     aria-label={label}
-                    className="size-[42.5px] rounded-xl bg-yellow-400 text-zinc-900 shadow-cartoon-sm hover:bg-yellow-500 md:hidden"
+                    className="size-10 rounded-xl bg-yellow-400 text-zinc-900 shadow-cartoon-sm hover:bg-yellow-500 md:hidden"
                 >
                     <FileSpreadsheet className="size-4" />
                 </Button>
