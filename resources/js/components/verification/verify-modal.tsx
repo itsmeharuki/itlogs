@@ -543,16 +543,11 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             </span>
                         </div>
                         <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
-                            <CustodyTimeline logs={result.custodyLogs} />
+                            <CustodyTimeline
+                                logs={result.custodyLogs}
+                                originFarm={result.batch.farm}
+                            />
                         </div>
-                    </div>
-
-                    {/* Origin farm — collapsed reference below the journey */}
-                    <div>
-                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                            Origin Farm
-                        </p>
-                        <FarmOriginCard farm={result.batch.farm} />
                     </div>
                 </div>
             )}
@@ -943,20 +938,12 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     logs={
                                                         result.custodyLogs
                                                     }
+                                                    originFarm={
+                                                        result.batch.farm
+                                                    }
                                                 />
                                             </div>
                                         </div>
-
-                                        {/* Origin farm — collapsed below */}
-                                        <div className="flex items-center gap-3">
-                                            <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                                Origin Farm
-                                            </span>
-                                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-100/15" />
-                                        </div>
-                                        <FarmOriginCard
-                                            farm={result.batch.farm}
-                                        />
 
                                         {canApprove && (
                                             <div className="flex flex-col gap-2.5 pt-1">
