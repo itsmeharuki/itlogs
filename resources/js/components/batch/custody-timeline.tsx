@@ -17,8 +17,8 @@ import type { CustodyLog } from '@/types';
 
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
-/** Role badge: a hard-to-miss chip identifying the party's role. */
-function RoleBadge({ role }: { role?: string }) {
+/** Role chip for a party. */
+function RoleChip({ role }: { role?: string }) {
     if (!role) {
         return null;
     }
@@ -31,10 +31,10 @@ function RoleBadge({ role }: { role?: string }) {
 }
 
 /**
- * One party in a transaction: role badge, identity, business name and the
- * real location from their profile. Rows without data are not rendered.
+ * One party in a transaction: role chip, identity, business name and real
+ * location from their profile. Rows without data are not rendered.
  */
-function PartyCard({
+function Party({
     label,
     handler,
     tone,
@@ -49,7 +49,7 @@ function PartyCard({
     return (
         <div
             className={cn(
-                'min-w-0 flex-1 rounded-lg border-2 p-2.5',
+                'min-w-0 flex-1 rounded-xl border-2 p-3',
                 tone === 'to'
                     ? 'border-zinc-900 bg-orange-50 dark:border-zinc-100/25 dark:bg-orange-500/10'
                     : 'border-zinc-200 bg-brand-white dark:border-zinc-100/15 dark:bg-zinc-800/60',
@@ -59,7 +59,7 @@ function PartyCard({
                 {label}
             </p>
             <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
-                <RoleBadge role={handler?.role} />
+                <RoleChip role={handler?.role} />
                 <span className="min-w-0 break-words text-sm leading-snug font-bold text-zinc-900 dark:text-zinc-100">
                     {handler?.name ?? 'System'}
                 </span>
@@ -69,7 +69,9 @@ function PartyCard({
                     {handler?.business_name && (
                         <p className="flex items-start gap-1.5 text-xs leading-snug font-semibold text-zinc-900/70 dark:text-zinc-100/70">
                             <Building className="mt-0.5 size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
-                            <span className="min-w-0">{handler.business_name}</span>
+                            <span className="min-w-0">
+                                {handler.business_name}
+                            </span>
                         </p>
                     )}
                     {location && (
@@ -121,48 +123,52 @@ export function CustodyTimeline({
     return (
         <ol className="relative flex flex-col">
             {logs.map((log, index) => {
+                const isOrigin = log.action === 'MINTED';
                 const meta = {
                     MINTED: {
                         title: 'Harvested at Farm',
-                        summary:
-                            'Batch registered and permanently sealed at the origin farm.',
                         icon: Factory as LucideIcon,
+                        node: 'bg-yellow-400',
                     },
                     ACCEPTED: {
-                        title: 'Custody Transfer',
-                        summary: 'Batch received by the next handler.',
+                        title: 'Received by next handler',
                         icon: CheckCircle2 as LucideIcon,
+                        node: 'bg-orange-500',
                     },
                     REJECTED: {
-                        title: 'Rejected',
-                        summary: 'Batch transfer was rejected.',
+                        title: 'Transfer rejected',
                         icon: AlertTriangle as LucideIcon,
+                        node: 'bg-brand-white',
                     },
                     RECALLED: {
-                        title: 'Recalled',
-                        summary: 'Batch was marked for recall.',
+                        title: 'Batch recalled',
                         icon: RotateCcw as LucideIcon,
+                        node: 'bg-orange-500',
                     },
                 }[log.action];
                 const isLast = index === logs.length - 1;
-                const isOrigin = log.action === 'MINTED';
+                const receiver = log.to_user;
+
+                // The headline receiver of this event (dynamic, real data only).
+                const receiverTitle = isOrigin
+                    ? null
+                    : receiver
+                      ? (receiver.business_name ?? receiver.name)
+                      : null;
 
                 return (
                     <li
                         key={log.id}
                         className="relative flex gap-3 pb-5 last:pb-0 sm:gap-4 sm:pb-6"
                     >
-                        {/* Timeline rail: icon node + dashed connector */}
+                        {/* Timeline rail: node + dashed connector */}
                         <div className="flex flex-col items-center">
                             <span
                                 className={cn(
                                     'flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm sm:size-11 dark:border-zinc-100/25',
-                                    log.action === 'RECALLED' ||
-                                        log.action === 'ACCEPTED'
-                                        ? 'bg-orange-500 text-zinc-900'
-                                        : log.action === 'REJECTED'
-                                          ? 'bg-brand-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
-                                          : 'bg-yellow-400 text-zinc-900',
+                                    meta.node,
+                                    log.action === 'REJECTED' &&
+                                        'text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100',
                                 )}
                             >
                                 <meta.icon className="size-4.5 stroke-[2.5] sm:size-5" />
@@ -188,13 +194,9 @@ export function CustodyTimeline({
                                 </div>
                             )}
 
-                            <p className="mt-0.5 font-sans text-xs leading-snug font-semibold text-zinc-900/70 sm:text-sm dark:text-zinc-100/70">
-                                {meta.summary}
-                            </p>
-
-                            {/* ── The transaction: who sent → who received ── */}
+                            {/* ── Who sent → who received, with party info ── */}
                             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                                <PartyCard
+                                <Party
                                     label={
                                         isOrigin
                                             ? 'Produced by'
@@ -206,34 +208,33 @@ export function CustodyTimeline({
                                     tone={isOrigin ? 'to' : 'from'}
                                 />
                                 {log.action !== 'MINTED' && (
-                                    <PartyCard
+                                    <Party
                                         label="Received by"
-                                        handler={log.to_user}
+                                        handler={receiver}
                                         tone="to"
                                     />
                                 )}
                             </div>
 
-                            {/* ── Receiver line — the most important fact, on every event ── */}
-                            {log.action !== 'MINTED' && log.to_user && (
+                            {/* ── One-line receipt fact, receiver emphasized ── */}
+                            {log.action !== 'MINTED' && receiverTitle && (
                                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-pixel text-sm leading-relaxed tracking-wide text-zinc-900 dark:text-zinc-100">
                                     <UserRound className="size-3.5 shrink-0 stroke-[2.5] text-orange-500" />
                                     <span className="text-zinc-900/60 dark:text-zinc-100/60">
                                         RECEIVED BY
                                     </span>
-                                    <span className="break-words text-zinc-900 uppercase dark:text-zinc-100">
-                                        {(
-                                            log.to_user.business_name ??
-                                            log.to_user.name
-                                        ).toUpperCase()}
+                                    <span className="break-words uppercase">
+                                        {receiverTitle.toUpperCase()}
                                     </span>
                                     <span className="text-zinc-900/60 dark:text-zinc-100/60">
                                         ON{' '}
-                                        {formatDateTime(log.created_at).toUpperCase()}
+                                        {formatDateTime(
+                                            log.created_at,
+                                        ).toUpperCase()}
                                     </span>
-                                    {log.to_user.role && (
+                                    {receiver?.role && (
                                         <span className="rounded-md border-2 border-zinc-900 bg-orange-500 px-1.5 py-0.5 text-[10px] leading-none font-bold text-zinc-900 dark:border-zinc-100/25">
-                                            {log.to_user.role.toUpperCase()}
+                                            {receiver.role.toUpperCase()}
                                         </span>
                                     )}
                                 </p>
@@ -324,4 +325,3 @@ export function CustodyTimeline({
         </ol>
     );
 }
-
