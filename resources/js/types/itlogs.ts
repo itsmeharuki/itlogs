@@ -117,10 +117,14 @@ export type CustodyLog = {
     from_user: (HandlerWithRole & {
         business_name: string | null;
         location: string | null;
+        barangay: string | null;
+        region: string | null;
     }) | null;
     to_user: (HandlerWithRole & {
         business_name: string | null;
         location: string | null;
+        barangay: string | null;
+        region: string | null;
     }) | null;
     temperature_celsius: number | null;
     humidity_percentage: number | null;

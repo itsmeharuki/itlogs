@@ -106,7 +106,7 @@ export default function ConsumerTrace({
         <>
             <Head title={`Trace ${batch.reference_code}`} />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 sm:gap-6">
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-6">
                 {/* ═══ 1. VERDICT HERO — the scan answer, front and center ═══ */}
                 <div className="flex flex-col items-center gap-2 text-center">
                     <span className="inline-flex items-center gap-2 rounded-lg border-2 border-zinc-900 bg-yellow-400 px-2.5 py-1 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25">

@@ -1,12 +1,10 @@
 import {
     AlertTriangle,
     ArrowRight,
-    Building,
     CalendarDays,
     CheckCircle2,
     ChevronDown,
     Factory,
-    MapPin,
     RotateCcw,
     ShieldCheck,
     ThermometerSun,
@@ -51,14 +49,14 @@ function displayName(handler: CustodyHandler | null): string {
     return handler.business_name ?? handler.name;
 }
 
-/** One labeled row in the details panel. Empty values are not rendered. */
+/** One labeled row inside a detail block. Empty values are not rendered. */
 function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
     if (value === null || value === undefined || value === '') {
         return null;
     }
 
     return (
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-1">
             <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
                 {label}
             </span>
@@ -70,10 +68,10 @@ function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
 }
 
 /**
- * Full party block inside the details panel: role chip, identity, business
- * name and real location from their profile. Rows without data are skipped.
+ * Full-width profile block for one party: role chip, identity, and every
+ * address/contact field their profile holds. Rows without data are skipped.
  */
-function DetailParty({
+function PartyBlock({
     heading,
     handler,
     tone,
@@ -82,45 +80,38 @@ function DetailParty({
     handler: CustodyHandler | null;
     tone: 'from' | 'to';
 }) {
-    const location = handler?.location;
-    const hasInfo = Boolean(handler?.business_name || location);
+    if (!handler) {
+        return null;
+    }
 
     return (
         <div
             className={cn(
-                'min-w-0 flex-1 rounded-xl border-2 p-3',
+                'rounded-xl border-2 p-3.5 sm:p-4',
                 tone === 'to'
                     ? 'border-zinc-900 bg-orange-50 dark:border-zinc-100/25 dark:bg-orange-500/10'
                     : 'border-zinc-200 bg-brand-white dark:border-zinc-100/15 dark:bg-zinc-800/60',
             )}
         >
-            <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                {heading}
-            </p>
-            <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
-                <RoleChip role={handler?.role} />
-                <span className="min-w-0 break-words text-sm leading-snug font-bold text-zinc-900 dark:text-zinc-100">
-                    {handler?.name ?? 'System'}
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                    {heading}
                 </span>
+                <RoleChip role={handler.role} />
             </div>
-            {hasInfo && (
-                <div className="mt-1.5 flex flex-col gap-1">
-                    {handler?.business_name && (
-                        <p className="flex items-start gap-1.5 text-xs leading-snug font-semibold text-zinc-900/70 dark:text-zinc-100/70">
-                            <Building className="mt-0.5 size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
-                            <span className="min-w-0">
-                                {handler.business_name}
-                            </span>
-                        </p>
-                    )}
-                    {location && (
-                        <p className="flex items-start gap-1.5 text-xs leading-snug font-semibold text-zinc-900/70 dark:text-zinc-100/70">
-                            <MapPin className="mt-0.5 size-3.5 shrink-0 stroke-[2.5] text-zinc-900/50 dark:text-zinc-100/50" />
-                            <span className="min-w-0">{location}</span>
-                        </p>
-                    )}
-                </div>
-            )}
+            <p className="mt-1.5 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
+                {displayName(handler)}
+            </p>
+            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
+                <DetailRow
+                    label="Business"
+                    value={handler.business_name}
+                />
+                <DetailRow label="Contact" value={handler.name} />
+                <DetailRow label="Barangay" value={handler.barangay} />
+                <DetailRow label="Location" value={handler.location} />
+                <DetailRow label="Region" value={handler.region} />
+            </div>
         </div>
     );
 }
@@ -192,6 +183,7 @@ function TimelineStop({
     // ── Role-visible stop title ──
     // e.g. "Received by Distributor", "Rejected", "Harvested at Farm".
     let title: string;
+
     if (isOrigin) {
         title = 'Harvested at Farm';
     } else if (log.action === 'ACCEPTED') {
@@ -209,12 +201,6 @@ function TimelineStop({
         : log.action === 'ACCEPTED'
           ? 'Sent by'
           : 'Held by';
-
-    const hasMetrics =
-        log.temperature_celsius !== null ||
-        log.humidity_percentage !== null ||
-        log.breakage_count > 0 ||
-        log.vehicle_plate_no !== null;
 
     return (
         <li className="relative flex gap-3 pb-5 last:pb-0 sm:gap-4 sm:pb-6">
@@ -278,8 +264,7 @@ function TimelineStop({
                 {isOrigin && harvestDate && (
                     <p className="mt-1.5 flex items-center gap-1.5 font-pixel text-sm leading-relaxed tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
                         <CalendarDays className="size-3.5 shrink-0 stroke-[2.5]" />
-                        HARVESTED ON{' '}
-                        {formatDate(harvestDate).toUpperCase()}
+                        HARVESTED ON {formatDate(harvestDate).toUpperCase()}
                     </p>
                 )}
 
@@ -296,7 +281,7 @@ function TimelineStop({
                 <button
                     type="button"
                     onClick={() => setExpanded((v) => !v)}
-                    className="mt-2 inline-flex items-center gap-1 rounded-lg border-2 border-zinc-900 bg-brand-white px-2 py-1 font-pixel text-[11px] leading-none tracking-wide text-zinc-900 shadow-cartoon-sm transition-colors hover:bg-yellow-50 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                    className="mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-2.5 py-1.5 font-pixel text-[11px] leading-none tracking-wide text-zinc-900 shadow-cartoon-sm transition-colors hover:bg-yellow-50 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                     aria-expanded={expanded}
                 >
                     {expanded ? 'HIDE DETAILS' : 'VIEW DETAILS'}
@@ -308,119 +293,141 @@ function TimelineStop({
                     />
                 </button>
 
-                {/* ── Detail panel: source & receiver profiles + transaction ── */}
+                {/* ── Detail panel: full party profiles + transaction ── */}
                 {expanded && (
-                    <div className="mt-2.5 flex flex-col gap-2.5 rounded-xl border-2 border-dashed border-zinc-900/25 p-2.5 dark:border-zinc-100/20">
-                        {/* Origin farm full credentials — only on the origin stop */}
+                    <div className="mt-3 flex flex-col gap-3 rounded-xl border-2 border-dashed border-zinc-900/25 p-3 dark:border-zinc-100/20">
+                        {/* Origin farm credentials — the source of it all */}
                         {isOrigin && originFarm && (
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border-2 border-zinc-900 bg-yellow-400/40 p-3 sm:grid-cols-3 dark:border-zinc-100/25 dark:bg-yellow-400/10">
-                                <DetailRow
-                                    label="Farm / Business"
-                                    value={originFarm.business_name?.trim() || null}
-                                />
-                                <DetailRow
-                                    label="Owner"
-                                    value={originFarm.name}
-                                />
-                                <DetailRow
-                                    label="Barangay"
-                                    value={originFarm.barangay}
-                                />
-                                <DetailRow
-                                    label="City / Municipality"
-                                    value={originFarm.city}
-                                />
-                                <DetailRow
-                                    label="Province"
-                                    value={originFarm.province}
-                                />
-                                <DetailRow
-                                    label="Region"
-                                    value={originFarm.region}
-                                />
+                            <div className="rounded-xl border-2 border-zinc-900 bg-yellow-400/40 p-3.5 sm:p-4 dark:border-zinc-100/25 dark:bg-yellow-400/10">
+                                <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                    Farm Details
+                                </p>
+                                <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
+                                    <DetailRow
+                                        label="Farm / Business"
+                                        value={
+                                            originFarm.business_name?.trim() ||
+                                            null
+                                        }
+                                    />
+                                    <DetailRow
+                                        label="Owner"
+                                        value={originFarm.name}
+                                    />
+                                    <DetailRow
+                                        label="Barangay"
+                                        value={originFarm.barangay}
+                                    />
+                                    <DetailRow
+                                        label="City / Municipality"
+                                        value={originFarm.city}
+                                    />
+                                    <DetailRow
+                                        label="Province"
+                                        value={originFarm.province}
+                                    />
+                                    <DetailRow
+                                        label="Region"
+                                        value={originFarm.region}
+                                    />
+                                </div>
                             </div>
                         )}
 
-                        {/* Parties */}
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                            <DetailParty
-                                heading={sourceHeading}
-                                handler={source}
-                                tone={isOrigin ? 'to' : 'from'}
+                        {/* Sender profile */}
+                        <PartyBlock
+                            heading={sourceHeading}
+                            handler={source}
+                            tone={isOrigin ? 'to' : 'from'}
+                        />
+
+                        {/* Receiver profile */}
+                        {log.action !== 'MINTED' && (
+                            <PartyBlock
+                                heading="Received by"
+                                handler={receiver}
+                                tone="to"
                             />
-                            {log.action !== 'MINTED' && (
-                                <DetailParty
-                                    heading="Received by"
-                                    handler={receiver}
-                                    tone="to"
-                                />
-                            )}
-                        </div>
+                        )}
 
                         {/* Transaction details — only real, recorded data */}
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
-                            {log.action === 'ACCEPTED' &&
-                                log.quantity_trays > 0 && (
+                        {(log.action === 'ACCEPTED' ||
+                            log.temperature_celsius !== null ||
+                            log.humidity_percentage !== null ||
+                            log.breakage_count > 0 ||
+                            log.vehicle_plate_no) && (
+                            <div className="rounded-xl border-2 border-zinc-200 bg-brand-white p-3.5 dark:border-zinc-100/15 dark:bg-zinc-800/60">
+                                <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                    Transaction
+                                </p>
+                                <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
+                                    {log.action === 'ACCEPTED' &&
+                                        log.quantity_trays > 0 && (
+                                            <DetailRow
+                                                label="Trays Received"
+                                                value={log.quantity_trays}
+                                            />
+                                        )}
                                     <DetailRow
-                                        label="Trays Received"
-                                        value={log.quantity_trays}
+                                        label="Recorded At"
+                                        value={formatDateTime(log.created_at)}
                                     />
-                                )}
-                            <DetailRow
-                                label="Recorded At"
-                                value={formatDateTime(log.created_at)}
-                            />
-                            {log.temperature_celsius !== null && (
-                                <DetailRow
-                                    label="Temperature"
-                                    value={`${log.temperature_celsius}°C`}
-                                />
-                            )}
-                            {log.humidity_percentage !== null && (
-                                <DetailRow
-                                    label="Humidity"
-                                    value={`${log.humidity_percentage}% RH`}
-                                />
-                            )}
-                            {log.breakage_count > 0 && (
-                                <DetailRow
-                                    label="Broken Eggs"
-                                    value={log.breakage_count}
-                                />
-                            )}
-                            {log.vehicle_plate_no && (
-                                <DetailRow
-                                    label="Vehicle"
-                                    value={log.vehicle_plate_no}
-                                />
-                            )}
-                        </div>
+                                    {log.temperature_celsius !== null && (
+                                        <DetailRow
+                                            label="Temperature"
+                                            value={`${log.temperature_celsius}°C`}
+                                        />
+                                    )}
+                                    {log.humidity_percentage !== null && (
+                                        <DetailRow
+                                            label="Humidity"
+                                            value={`${log.humidity_percentage}% RH`}
+                                        />
+                                    )}
+                                    {log.breakage_count > 0 && (
+                                        <DetailRow
+                                            label="Broken Eggs"
+                                            value={log.breakage_count}
+                                        />
+                                    )}
+                                    {log.vehicle_plate_no && (
+                                        <DetailRow
+                                            label="Vehicle"
+                                            value={log.vehicle_plate_no}
+                                        />
+                                    )}
+                                </div>
 
-                        {/* Condition summary chips */}
-                        {hasMetrics && (
-                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                {log.temperature_celsius !== null && (
-                                    <MetricChip
-                                        icon={ThermometerSun}
-                                        tone="warn"
-                                    >
-                                        {log.temperature_celsius}C
-                                    </MetricChip>
-                                )}
-                                {log.humidity_percentage !== null && (
-                                    <MetricChip icon={ThermometerSun}>
-                                        {log.humidity_percentage}% RH
-                                    </MetricChip>
-                                )}
-                                {log.breakage_count > 0 && (
-                                    <MetricChip tone="warn">
-                                        {log.breakage_count} BROKEN
-                                    </MetricChip>
-                                )}
-                                {log.vehicle_plate_no && (
-                                    <MetricChip icon={Truck}>
-                                        {log.vehicle_plate_no}
-                                    </MetricChip>
+                                {/* Condition summary chips */}
+                                {(log.temperature_celsius !== null ||
+                                    log.humidity_percentage !== null ||
+                                    log.breakage_count > 0 ||
+                                    log.vehicle_plate_no) && (
+                                    <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
+                                        {log.temperature_celsius !== null && (
+                                            <MetricChip
+                                                icon={ThermometerSun}
+                                                tone="warn"
+                                            >
+                                                {log.temperature_celsius}C
+                                            </MetricChip>
+                                        )}
+                                        {log.humidity_percentage !== null && (
+                                            <MetricChip icon={ThermometerSun}>
+                                                {log.humidity_percentage}% RH
+                                            </MetricChip>
+                                        )}
+                                        {log.breakage_count > 0 && (
+                                            <MetricChip tone="warn">
+                                                {log.breakage_count} BROKEN
+                                            </MetricChip>
+                                        )}
+                                        {log.vehicle_plate_no && (
+                                            <MetricChip icon={Truck}>
+                                                {log.vehicle_plate_no}
+                                            </MetricChip>
+                                        )}
+                                    </div>
                                 )}
                             </div>
                         )}
@@ -460,9 +467,7 @@ export function CustodyTimeline({
                     log={log}
                     isLast={index === logs.length - 1}
                     hideTitle={hideTitle}
-                    harvestDate={
-                        log.action === 'MINTED' ? harvestDate : null
-                    }
+                    harvestDate={log.action === 'MINTED' ? harvestDate : null}
                     originFarm={originFarm}
                 />
             ))}

@@ -59,6 +59,8 @@ class CustodyLogResource extends JsonResource
             'location' => collect([$user->city, $user->province])
                 ->filter()
                 ->implode(', ') ?: null,
+            'barangay' => $user->barangay,
+            'region' => $user->region,
         ];
     }
 }
