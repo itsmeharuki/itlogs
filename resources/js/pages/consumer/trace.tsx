@@ -1,11 +1,19 @@
 import { Head } from '@inertiajs/react';
-import { AlertTriangle, CalendarDays, CheckCircle2, QrCode, ShieldCheck } from 'lucide-react';
+import {
+    AlertTriangle,
+    CalendarDays,
+    CheckCircle2,
+    QrCode,
+    ShieldCheck,
+} from 'lucide-react';
 import { useState } from 'react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { CustodyTimeline } from '@/components/batch/custody-timeline';
-import { FarmOriginCard } from '@/components/batch/farm-origin-card';
-import { SignatureNote, TamperBadge } from '@/components/verification/tamper-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    SignatureNote,
+    TamperBadge,
+} from '@/components/verification/tamper-badge';
 import { formatDate } from '@/lib/utils';
 import type { CustodyLog, EggBatch, Verification } from '@/types';
 
@@ -83,6 +91,22 @@ export default function ConsumerTrace({
 
                 <Card>
                     <CardHeader>
+                        <CardTitle>Transaction History</CardTitle>
+                        <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
+                            {custodyLogs.length} EVENTS
+                        </span>
+                    </CardHeader>
+                    <CardContent>
+                        <CustodyTimeline
+                            logs={custodyLogs}
+                            harvestDate={batch.laying_date}
+                            originFarm={batch.farm}
+                        />
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <QrCode className="size-5 stroke-[2.5]" />
                             Batch Details
@@ -94,12 +118,6 @@ export default function ConsumerTrace({
                     <CardContent>
                         <div className="grid gap-4 lg:grid-cols-2">
                             <div className="flex flex-col gap-4">
-                                <FarmOriginCard
-                                    farm={batch.farm}
-                                    showContact={false}
-                                    className="shadow-none"
-                                />
-
                                 <div className="rounded-xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800">
                                     <BatchDetail batch={batch} />
                                 </div>
@@ -124,8 +142,9 @@ export default function ConsumerTrace({
                                         </p>
                                         <p className="mt-1 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
                                             {verification.verified
-                                                ? 'The details on this tray match the farm\'s original sealed record. Every step of its journey is safely locked in and cannot be altered.'
-                                                : verification.ledger_hash === null
+                                                ? "The details on this tray match the farm's original sealed record. Every step of its journey is safely locked in and cannot be altered."
+                                                : verification.ledger_hash ===
+                                                    null
                                                   ? 'This batch was created but its permanent seal is still being prepared. Please check back in a moment.'
                                                   : 'The details on this tray no longer match the sealed record. The batch may have been tampered with — treat it with caution.'}
                                         </p>
@@ -163,21 +182,6 @@ export default function ConsumerTrace({
                                 </div>
                             </div>
                         </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Handling History</CardTitle>
-                        <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
-                            {custodyLogs.length} EVENTS
-                        </span>
-                    </CardHeader>
-                    <CardContent>
-                        <CustodyTimeline
-                            logs={custodyLogs}
-                            harvestDate={batch.laying_date}
-                        />
                     </CardContent>
                 </Card>
             </div>

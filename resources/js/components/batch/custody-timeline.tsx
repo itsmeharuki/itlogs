@@ -11,8 +11,9 @@ import {
     Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { FarmOriginCard } from '@/components/batch/farm-origin-card';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
-import type { CustodyAction, CustodyLog } from '@/types';
+import type { CustodyLog, FarmProfile } from '@/types';
 
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
@@ -113,11 +114,14 @@ export function CustodyTimeline({
     logs,
     hideTitle = false,
     harvestDate,
+    originFarm,
 }: {
     logs: CustodyLog[];
     hideTitle?: boolean;
     /** Harvest (laying) date shown on the origin event. */
     harvestDate?: string | null;
+    /** Farm profile shown inside the batch's origin transaction. */
+    originFarm?: FarmProfile | null;
 }) {
     return (
         <ol className="relative flex flex-col">
@@ -194,9 +198,7 @@ export function CustodyTimeline({
                                     }
                                     handler={log.from_user ?? log.to_user}
                                     tone={
-                                        log.action === 'MINTED'
-                                            ? 'to'
-                                            : 'from'
+                                        log.action === 'MINTED' ? 'to' : 'from'
                                     }
                                 />
                                 {log.action !== 'MINTED' && (
@@ -217,8 +219,17 @@ export function CustodyTimeline({
                             {log.action === 'MINTED' && harvestDate && (
                                 <p className="mt-2 flex items-center gap-1.5 font-pixel text-sm tracking-wide text-zinc-900/70 dark:text-zinc-100/70">
                                     <CalendarDays className="size-3.5 stroke-[2.5]" />
-                                    HARVESTED ON {formatDate(harvestDate).toUpperCase()}
+                                    HARVESTED ON{' '}
+                                    {formatDate(harvestDate).toUpperCase()}
                                 </p>
+                            )}
+
+                            {log.action === 'MINTED' && originFarm && (
+                                <FarmOriginCard
+                                    farm={originFarm}
+                                    showContact={false}
+                                    className="mt-3 rounded-xl shadow-none"
+                                />
                             )}
 
                             {/* ── Quantity moved (when recorded) ── */}
