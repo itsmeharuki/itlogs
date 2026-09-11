@@ -222,6 +222,7 @@ export default function ConsumerTrace({
                         <CustodyTimeline
                             logs={custodyLogs}
                             harvestDate={batch.laying_date}
+                            originFarm={batch.farm}
                         />
                     </CardContent>
                 </Card>
