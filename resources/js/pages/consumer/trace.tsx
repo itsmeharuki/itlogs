@@ -1,10 +1,8 @@
 import { Head } from '@inertiajs/react';
 import {
     AlertTriangle,
-    CalendarDays,
     CheckCircle2,
     Egg,
-    Factory,
     History,
     ShieldCheck,
 } from 'lucide-react';
@@ -81,7 +79,6 @@ export default function ConsumerTrace({
     const [checking, setChecking] = useState(false);
 
     const isRecalled = batch.status === 'RECALLED';
-    const farm = batch.farm;
 
     /** Re-run the live check from the server on user request. */
     const recheck = async () => {
@@ -155,56 +152,11 @@ export default function ConsumerTrace({
                     </div>
 
                     <div className="flex flex-col gap-4 p-4 sm:p-5">
-                        {/* Origin farm — the starting point of the journey */}
-                        <div className="rounded-xl border-2 border-zinc-900 bg-yellow-400/40 p-3 sm:p-3.5 dark:border-zinc-100/25 dark:bg-yellow-400/10">
-                            <div className="flex items-center gap-3">
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-yellow-400 shadow-cartoon-sm sm:size-11 dark:border-zinc-100/25">
-                                    <Factory className="size-4.5 stroke-[2.5] sm:size-5" />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                        WHERE IT BEGAN
-                                    </p>
-                                    <p className="mt-1 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
-                                        {farm?.business_name?.trim() ||
-                                            farm?.name ||
-                                            'Origin Farm'}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
-                                <Fact
-                                    label="Owner"
-                                    value={farm?.name}
-                                />
-                                <Fact
-                                    label="Location"
-                                    value={
-                                        [
-                                            farm?.city,
-                                            farm?.province,
-                                        ]
-                                            .filter(Boolean)
-                                            .join(', ') || null
-                                    }
-                                />
-                                <Fact
-                                    label="Harvested"
-                                    value={formatDate(
-                                        batch.laying_date,
-                                    ).toUpperCase()}
-                                />
-                                <Fact
-                                    label="Region"
-                                    value={farm?.region}
-                                />
-                            </div>
-                        </div>
-
                         {/* Custody chain — every stop with received-by emphasis */}
                         <CustodyTimeline
                             logs={custodyLogs}
                             harvestDate={batch.laying_date}
+                            originFarm={batch.farm}
                         />
 
                         {/* What this means — plain-language security note */}

@@ -16,7 +16,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
-import type { CustodyLog } from '@/types';
+import type { CustodyLog, FarmProfile } from '@/types';
 
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
@@ -155,11 +155,14 @@ function TimelineStop({
     isLast,
     hideTitle = false,
     harvestDate,
+    originFarm,
 }: {
     log: CustodyLog;
     isLast: boolean;
     hideTitle?: boolean;
     harvestDate?: string | null;
+    /** Full farm profile for the origin stop's details panel. */
+    originFarm?: FarmProfile | null;
 }) {
     const [expanded, setExpanded] = useState(false);
 
@@ -308,6 +311,36 @@ function TimelineStop({
                 {/* ── Detail panel: source & receiver profiles + transaction ── */}
                 {expanded && (
                     <div className="mt-2.5 flex flex-col gap-2.5 rounded-xl border-2 border-dashed border-zinc-900/25 p-2.5 dark:border-zinc-100/20">
+                        {/* Origin farm full credentials — only on the origin stop */}
+                        {isOrigin && originFarm && (
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border-2 border-zinc-900 bg-yellow-400/40 p-3 sm:grid-cols-3 dark:border-zinc-100/25 dark:bg-yellow-400/10">
+                                <DetailRow
+                                    label="Farm / Business"
+                                    value={originFarm.business_name?.trim() || null}
+                                />
+                                <DetailRow
+                                    label="Owner"
+                                    value={originFarm.name}
+                                />
+                                <DetailRow
+                                    label="Barangay"
+                                    value={originFarm.barangay}
+                                />
+                                <DetailRow
+                                    label="City / Municipality"
+                                    value={originFarm.city}
+                                />
+                                <DetailRow
+                                    label="Province"
+                                    value={originFarm.province}
+                                />
+                                <DetailRow
+                                    label="Region"
+                                    value={originFarm.region}
+                                />
+                            </div>
+                        )}
+
                         {/* Parties */}
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
                             <DetailParty
@@ -410,11 +443,14 @@ export function CustodyTimeline({
     logs,
     hideTitle = false,
     harvestDate,
+    originFarm,
 }: {
     logs: CustodyLog[];
     hideTitle?: boolean;
     /** Harvest (laying) date shown on the origin event. */
     harvestDate?: string | null;
+    /** Farm profile rendered inside the origin stop's details panel. */
+    originFarm?: FarmProfile | null;
 }) {
     return (
         <ol className="relative flex flex-col">
@@ -427,6 +463,7 @@ export function CustodyTimeline({
                     harvestDate={
                         log.action === 'MINTED' ? harvestDate : null
                     }
+                    originFarm={originFarm}
                 />
             ))}
         </ol>
