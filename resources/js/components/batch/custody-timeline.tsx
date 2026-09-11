@@ -3,11 +3,8 @@ import {
     Building,
     CalendarDays,
     CheckCircle2,
-    ChevronDown,
     Factory,
-    Mail,
     MapPin,
-    Phone,
     RotateCcw,
     ShieldCheck,
     ThermometerSun,
@@ -15,9 +12,8 @@ import {
     UserRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useState } from 'react';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
-import type { CustodyLog, FarmProfile } from '@/types';
+import type { CustodyLog } from '@/types';
 
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
@@ -112,142 +108,18 @@ function MetricChip({
     );
 }
 
-function FarmOriginDetails({ farm }: { farm: FarmProfile }) {
-    const [expanded, setExpanded] = useState(false);
-
-    const business = farm.business_name?.trim();
-    const title = business || farm.name || 'Registered Farm';
-
-    const rows: { label: string; value?: string | null; href?: string }[] = [];
-
-    if (business && business !== farm.name) {
-        rows.push({ label: 'Farm / Business', value: business });
-    }
-
-    if (farm.name) {
-        rows.push({ label: 'Owner', value: farm.name });
-    }
-
-    if (farm.barangay) {
-        rows.push({ label: 'Barangay', value: farm.barangay });
-    }
-
-    if (farm.city) {
-        rows.push({ label: 'City / Municipality', value: farm.city });
-    }
-
-    if (farm.province) {
-        rows.push({ label: 'Province', value: farm.province });
-    }
-
-    if (farm.region) {
-        rows.push({ label: 'Region', value: farm.region });
-    }
-
-    if (farm.mobile) {
-        rows.push({ label: 'Mobile', value: farm.mobile, href: `tel:${farm.mobile}` });
-    }
-
-    if (farm.business_email) {
-        rows.push({ label: 'Email', value: farm.business_email, href: `mailto:${farm.business_email}` });
-    }
-
-    return (
-        <div className="rounded-xl border-2 border-zinc-900 bg-brand-white dark:border-zinc-100/25 dark:bg-zinc-800">
-            <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className="flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-400/10 sm:p-3.5"
-            >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-yellow-400 shadow-cartoon-sm sm:size-11 dark:border-zinc-100/25">
-                    <Factory className="size-4.5 stroke-[2.5] sm:size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                    <span className="block font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                        Origin Farm
-                    </span>
-                    <span className="mt-0.5 block min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
-                        {title}
-                    </span>
-                </span>
-                <ChevronDown
-                    className={cn(
-                        'size-4 shrink-0 stroke-[2.5] text-zinc-900/50 transition-transform duration-200 dark:text-zinc-100/50',
-                        expanded && 'rotate-180',
-                    )}
-                />
-            </button>
-
-            {expanded && (
-                <dl className="divide-y divide-dashed divide-zinc-900/15 border-t-2 border-dashed border-zinc-900/15 px-3.5 sm:px-4 dark:divide-zinc-100/15 dark:border-zinc-100/15">
-                    {rows.map(({ label, value, href }, index) => {
-                        const Icon =
-                            label === 'Mobile'
-                                ? Phone
-                                : label === 'Email'
-                                  ? Mail
-                                  : label === 'Owner'
-                                    ? Factory
-                                    : MapPin;
-
-                        const content = (
-                            <span className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words dark:text-zinc-100">
-                                {value}
-                            </span>
-                        );
-
-                        return (
-                            <div
-                                key={`${label}-${index}`}
-                                className="flex items-start gap-3 py-2.5"
-                            >
-                                <span className="flex shrink-0 items-center gap-1.5 pt-0.5">
-                                    <Icon className="size-3.5 shrink-0 text-orange-500" />
-                                    <dt className="font-cartoon text-[10px] leading-tight font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-                                        {label}
-                                    </dt>
-                                </span>
-                                {href ? (
-                                    <a
-                                        href={href}
-                                        className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words transition-colors hover:text-orange-600 dark:text-zinc-100 dark:hover:text-yellow-400"
-                                    >
-                                        {value}
-                                    </a>
-                                ) : (
-                                    content
-                                )}
-                            </div>
-                        );
-                    })}
-                </dl>
-            )}
-        </div>
-    );
-}
-
 export function CustodyTimeline({
     logs,
     hideTitle = false,
     harvestDate,
-    originFarm,
 }: {
     logs: CustodyLog[];
     hideTitle?: boolean;
     /** Harvest (laying) date shown on the origin event. */
     harvestDate?: string | null;
-    /** Farm profile shown as an expandable origin block at the top. */
-    originFarm?: FarmProfile | null;
 }) {
     return (
-        <div className="flex flex-col gap-4">
-            {/* ── Expandable origin farm — the source, not a timeline entry ── */}
-            {originFarm && (
-                <FarmOriginDetails farm={originFarm} />
-            )}
-
-            {/* ── Custody chain timeline ── */}
-            <ol className="relative flex flex-col">
+        <ol className="relative flex flex-col">
             {logs.map((log, index) => {
                 const meta = {
                     MINTED: {
@@ -449,7 +321,7 @@ export function CustodyTimeline({
                     </li>
                 );
             })}
-            </ol>
-        </div>
+        </ol>
     );
 }
+
