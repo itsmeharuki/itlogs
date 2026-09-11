@@ -89,14 +89,18 @@ export default function ConsumerTrace({
 
                 <SignatureNote valid={verification.signature_valid} />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Transaction History</CardTitle>
+                <Card className="border-4 shadow-cartoon-xl">
+                    <CardHeader className="bg-orange-500">
+                        <CardTitle>Custody History</CardTitle>
                         <span className="font-pixel text-base tracking-wide text-zinc-900/60 dark:text-zinc-100/60">
                             {custodyLogs.length} EVENTS
                         </span>
                     </CardHeader>
                     <CardContent>
+                        <p className="mb-4 font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
+                            Follow what happened to this batch from its origin
+                            farm through every custody transfer.
+                        </p>
                         <CustodyTimeline
                             logs={custodyLogs}
                             harvestDate={batch.laying_date}

@@ -128,19 +128,24 @@ export function CustodyTimeline({
             {logs.map((log, index) => {
                 const meta = {
                     MINTED: {
-                        title: 'Harvested at Farm',
+                        title: 'Origin Farm Registration',
+                        summary:
+                            'Batch registered and sealed at the origin farm.',
                         icon: Factory as LucideIcon,
                     },
                     ACCEPTED: {
                         title: 'Custody Transfer',
+                        summary: 'Batch received by the next handler.',
                         icon: CheckCircle2 as LucideIcon,
                     },
                     REJECTED: {
                         title: 'Rejected',
+                        summary: 'Batch transfer was rejected.',
                         icon: AlertTriangle as LucideIcon,
                     },
                     RECALLED: {
                         title: 'Recalled',
+                        summary: 'Batch was marked for recall.',
                         icon: RotateCcw as LucideIcon,
                     },
                 }[log.action];
@@ -149,12 +154,16 @@ export function CustodyTimeline({
                 return (
                     <li
                         key={log.id}
-                        className="relative flex gap-4 pb-6 last:pb-0"
+                        className={cn(
+                            'relative flex gap-4 pb-6 last:pb-0',
+                            log.action === 'MINTED' &&
+                                'rounded-xl border-2 border-orange-500/60 bg-orange-50/60 p-3 dark:bg-orange-500/10',
+                        )}
                     >
                         {!isLast && (
                             <span
                                 aria-hidden
-                                className="absolute top-12 left-[22px] h-[calc(100%-3rem)] w-1 border-x-2 border-dashed border-zinc-900 dark:border-zinc-100/25"
+                                className="absolute top-12 left-5.5 h-[calc(100%-3rem)] w-1 border-x-2 border-dashed border-zinc-900 dark:border-zinc-100/25"
                             />
                         )}
 
@@ -185,6 +194,10 @@ export function CustodyTimeline({
                                     </span>
                                 </div>
                             )}
+
+                            <p className="mt-1 font-sans text-sm font-semibold text-zinc-900/70 dark:text-zinc-100/70">
+                                {meta.summary}
+                            </p>
 
                             {/* ── The transaction: who → who ── */}
                             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-stretch">
