@@ -531,18 +531,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         onVerify={recheck}
                     />
 
-                    {/* Full origin farm credentials */}
-                    <div>
-                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
-                            Origin Farm
-                        </p>
-                        <FarmOriginCard
-                            farm={result.batch.farm}
-                            defaultExpanded
-                        />
-                    </div>
-
-                    {/* History */}
+                    {/* Custody history — the journey first */}
                     <div>
                         <div className="mb-2 flex items-center gap-1.5">
                             <History className="size-3.5 text-zinc-400" />
@@ -553,9 +542,17 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                 {result.custodyLogs.length}
                             </span>
                         </div>
-                        <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
+                        <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
                             <CustodyTimeline logs={result.custodyLogs} />
                         </div>
+                    </div>
+
+                    {/* Origin farm — collapsed reference below the journey */}
+                    <div>
+                        <p className="mb-2 font-cartoon text-xs font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                            Origin Farm
+                        </p>
+                        <FarmOriginCard farm={result.batch.farm} />
                     </div>
                 </div>
             )}
@@ -927,7 +924,30 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                             </div>
                                         </div>
 
-                                        {/* Origin farm */}
+                                        {/* Custody history — the journey first */}
+                                        <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
+                                            <div className="mb-3 flex items-center gap-1.5">
+                                                <History className="size-4 text-zinc-400" />
+                                                <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                                    Custody History
+                                                </span>
+                                                <span className="ml-auto text-xs text-zinc-400">
+                                                    {
+                                                        result.custodyLogs
+                                                            .length
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                                <CustodyTimeline
+                                                    logs={
+                                                        result.custodyLogs
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Origin farm — collapsed below */}
                                         <div className="flex items-center gap-3">
                                             <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
                                                 Origin Farm
@@ -936,32 +956,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         </div>
                                         <FarmOriginCard
                                             farm={result.batch.farm}
-                                            defaultExpanded
                                         />
-
-                                        {result.custodyLogs.length > 0 && (
-                                            <div className="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800">
-                                                <div className="mb-3 flex items-center gap-1.5">
-                                                    <History className="size-4 text-zinc-400" />
-                                                    <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                                        Custody History
-                                                    </span>
-                                                    <span className="ml-auto text-xs text-zinc-400">
-                                                        {
-                                                            result.custodyLogs
-                                                                .length
-                                                        }
-                                                    </span>
-                                                </div>
-                                                <div className="max-h-44 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
-                                                    <CustodyTimeline
-                                                        logs={
-                                                            result.custodyLogs
-                                                        }
-                                                    />
-                                                </div>
-                                            </div>
-                                        )}
 
                                         {canApprove && (
                                             <div className="flex flex-col gap-2.5 pt-1">
