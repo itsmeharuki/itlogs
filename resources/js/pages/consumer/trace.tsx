@@ -1,10 +1,8 @@
 import { Head } from '@inertiajs/react';
 import {
     AlertTriangle,
-    CheckCircle2,
     Egg,
     History,
-    ShieldCheck,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -158,32 +156,6 @@ export default function ConsumerTrace({
                             harvestDate={batch.laying_date}
                             originFarm={batch.farm}
                         />
-
-                        {/* What this means — plain-language security note */}
-                        <div
-                            className={cn(
-                                'flex items-start gap-3 rounded-xl border-2 border-zinc-900 p-3 dark:border-zinc-100/25',
-                                verification.verified
-                                    ? 'bg-yellow-100 dark:bg-yellow-400/15'
-                                    : 'bg-orange-50 dark:bg-orange-500/10',
-                            )}
-                        >
-                            {verification.verified ? (
-                                <CheckCircle2 className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
-                            ) : (
-                                <ShieldCheck className="mt-0.5 size-5 shrink-0 stroke-[2.5] text-orange-500" />
-                            )}
-                            <div>
-                                <p className="font-cartoon text-xs font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                    What this means
-                                </p>
-                                <p className="mt-1 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
-                                    Every step above was recorded the moment it
-                                    happened and sealed permanently — nobody
-                                    can rewrite this history.
-                                </p>
-                            </div>
-                        </div>
                     </div>
                 </section>
 
@@ -248,10 +220,6 @@ export default function ConsumerTrace({
                             <Fact
                                 label="Health Cert"
                                 value={batch.health_cert_no}
-                            />
-                            <Fact
-                                label="Harvest Date"
-                                value={formatDate(batch.laying_date)}
                             />
                             <Fact
                                 label="Harvest Time"

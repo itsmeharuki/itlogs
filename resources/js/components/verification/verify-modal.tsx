@@ -2,10 +2,8 @@ import { router } from '@inertiajs/react';
 import { CheckCircle2, History, RotateCcw, X, XCircle } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
-import type { CameraQrScannerHandle } from '@/components/verification/camera-qr-scanner';
 import { CustodyTimeline } from '@/components/batch/custody-timeline';
 import { FarmOriginCard } from '@/components/batch/farm-origin-card';
-import { TamperBadge } from '@/components/verification/tamper-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -15,20 +13,35 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import type { CameraQrScannerHandle } from '@/components/verification/camera-qr-scanner';
+import { TamperBadge } from '@/components/verification/tamper-badge';
 import { formatDate } from '@/lib/utils';
 import { pickup } from '@/routes/logistics/batches';
 import { receive } from '@/routes/retail/batches';
 import { show } from '@/routes/trace';
-import type { CustodyLog, EggBatch, UserRole, Verification } from '@/types';
+import type { CustodyLog, EggBatch, Verification } from '@/types';
 
 /** Detect role from URL path — safe outside Inertia context. */
 function detectRoleFromPath():
     'farm' | 'distributor' | 'retail' | 'customer' | undefined {
     const path = window.location.pathname;
-    if (path.startsWith('/farm')) return 'farm';
-    if (path.startsWith('/logistics')) return 'distributor';
-    if (path.startsWith('/retail')) return 'retail';
-    if (path.startsWith('/consumer')) return 'customer';
+
+    if (path.startsWith('/farm')) {
+return 'farm';
+}
+
+    if (path.startsWith('/logistics')) {
+return 'distributor';
+}
+
+    if (path.startsWith('/retail')) {
+return 'retail';
+}
+
+    if (path.startsWith('/consumer')) {
+return 'customer';
+}
+
     return undefined;
 }
 
@@ -73,6 +86,7 @@ function useIsMobile() {
             setIsMobile(e.matches);
         handler(mql);
         mql.addEventListener('change', handler);
+
         return () => mql.removeEventListener('change', handler);
     }, []);
 
@@ -126,6 +140,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         if (open && isMobile && state === 'scan') {
             const timer = setTimeout(() => {
                 const el = document.getElementById('scan-region-highlight');
+
                 if (el) {
                     el.style.background = 'transparent';
                     el.style.borderColor = 'transparent';
@@ -135,6 +150,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     });
                 }
             }, 1200);
+
             return () => clearTimeout(timer);
         }
     }, [open, isMobile, state, session]);
@@ -209,6 +225,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
         if (role === 'distributor' && batch.status === 'CREATED') {
             setTransferMessage('Taking custody...');
+
             try {
                 const transferRes = await fetch(pickup(id).url, {
                     method: 'POST',
@@ -223,6 +240,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         ),
                     },
                 });
+
                 if (transferRes.ok) {
                     setTransferMessage(
                         `✅ Batch ${batch.reference_code} is now in your custody!`,
@@ -246,6 +264,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
             (batch.status === 'IN_CUSTODY' || batch.status === 'CREATED')
         ) {
             setTransferMessage('Receiving delivery...');
+
             try {
                 const transferRes = await fetch(receive(id).url, {
                     method: 'POST',
@@ -260,6 +279,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         ),
                     },
                 });
+
                 if (transferRes.ok) {
                     setTransferMessage(
                         `✅ Batch ${batch.reference_code} received and delivered!`,
@@ -542,7 +562,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                 {result.custodyLogs.length}
                             </span>
                         </div>
-                        <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
+                        <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-zinc-100 p-3 dark:border-zinc-100/10 dark:bg-zinc-900/30">
                             <CustodyTimeline
                                 logs={result.custodyLogs}
                                 originFarm={result.batch.farm}
@@ -933,7 +953,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     }
                                                 </span>
                                             </div>
-                                            <div className="max-h-72 overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
+                                            <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
                                                 <CustodyTimeline
                                                     logs={
                                                         result.custodyLogs
