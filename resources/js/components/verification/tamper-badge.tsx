@@ -1,11 +1,12 @@
 import { CheckCircle2, Loader2, RefreshCw, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
  * Plain-language blockchain verification badge.
  *
- * No raw hashes or ledger jargon — just a clear verdict and a short
- * explanation that a non-technical user can understand.
+ * Compact horizontal strip — verdict + short explanation. No raw hashes or
+ * ledger jargon, and no wasted vertical space on mobile.
  */
 export function TamperBadge({
     verified,
@@ -20,86 +21,73 @@ export function TamperBadge({
     /** When provided, renders a "Verify again" action under the verdict. */
     onVerify?: () => void;
 }) {
-    let content;
+    const states = {
+        sealing: {
+            icon: ShieldQuestion as LucideIcon,
+            title: 'Still Being Sealed',
+            body: "This batch was created but hasn't been permanently sealed yet. Please try again in a moment.",
+            bg: 'bg-zinc-100 dark:bg-zinc-800',
+        },
+        verified: {
+            icon: ShieldCheck as LucideIcon,
+            title: 'Verified Authentic',
+            body: "This batch's record matches its permanently sealed copy — nothing has been changed since it left the farm.",
+            bg: 'bg-yellow-400',
+        },
+        mismatch: {
+            icon: ShieldAlert as LucideIcon,
+            title: 'Does Not Match',
+            body: 'The record no longer matches its sealed copy. Do not accept it, and report it to the sender.',
+            bg: 'bg-orange-400',
+        },
+    };
 
-    // Nothing has been sealed to the record yet.
-    if (ledgerHash === null) {
-        content = (
-            <>
-                <ShieldQuestion className="size-8 stroke-[2.5] text-zinc-500 dark:text-zinc-400" />
-                <p className="font-cartoon text-lg leading-tight font-bold tracking-wider text-zinc-900 uppercase dark:text-zinc-100">
-                    Still Being Sealed
-                </p>
-                <p className="font-sans text-sm leading-relaxed font-medium text-zinc-600 dark:text-zinc-300">
-                    This batch was created but hasn't been permanently sealed
-                    yet. Please try again in a moment — no action is needed on
-                    your end.
-                </p>
-            </>
-        );
-    } else if (verified) {
-        content = (
-            <>
-                <ShieldCheck className="size-8 stroke-[2.5] text-zinc-900" />
-                <p className="font-cartoon text-lg leading-tight font-bold tracking-wider text-zinc-900 uppercase">
-                    Verified Authentic
-                </p>
-                <p className="font-sans text-sm leading-relaxed font-medium text-zinc-800">
-                    This batch's record matches its permanently sealed copy.
-                    Nothing has been changed or tampered with since it left the
-                    farm — you can trust it.
-                </p>
-            </>
-        );
-    } else {
-        content = (
-            <>
-                <ShieldAlert className="size-8 stroke-[2.5] text-zinc-900" />
-                <p className="font-cartoon text-lg leading-tight font-bold tracking-wider text-zinc-900 uppercase">
-                    Does Not Match
-                </p>
-                <p className="font-sans text-sm leading-relaxed font-medium text-zinc-800">
-                    The current record no longer matches the permanently sealed
-                    copy. The batch may have been tampered with — do not accept
-                    it, and report it to the sender.
-                </p>
-            </>
-        );
-    }
+    const state =
+        ledgerHash === null
+            ? states.sealing
+            : verified
+              ? states.verified
+              : states.mismatch;
+    const Icon = state.icon;
 
     return (
         <div
             className={cn(
-                'flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-zinc-900 p-5 text-center shadow-cartoon-lg dark:border-zinc-100/25',
-                ledgerHash === null
-                    ? 'bg-zinc-100 dark:bg-zinc-800'
-                    : verified
-                      ? 'bg-yellow-400'
-                      : 'bg-orange-400',
+                'flex w-full items-start gap-3 rounded-2xl border-2 border-zinc-900 p-3.5 text-left shadow-cartoon-lg sm:items-center dark:border-zinc-100/25',
+                state.bg,
             )}
         >
-            {content}
+            <Icon className="size-7 shrink-0 stroke-[2.5] text-zinc-900 sm:size-8" />
 
-            {onVerify && (
-                <button
-                    type="button"
-                    onClick={onVerify}
-                    disabled={checking}
-                    className="mt-1 flex items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-3 py-1.5 font-pixel text-xs tracking-wide text-zinc-900 shadow-cartoon-sm transition-all hover:-translate-y-0.5 hover:bg-yellow-50 disabled:pointer-events-none disabled:opacity-60 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-                >
-                    {checking ? (
-                        <>
-                            <Loader2 className="size-3.5 animate-spin stroke-[2.5]" />
-                            CHECKING...
-                        </>
-                    ) : (
-                        <>
-                            <RefreshCw className="size-3.5 stroke-[2.5]" />
-                            VERIFY AGAIN
-                        </>
-                    )}
-                </button>
-            )}
+            <div className="min-w-0 flex-1">
+                <p className="font-cartoon text-sm leading-tight font-bold tracking-wider text-zinc-900 uppercase sm:text-base">
+                    {state.title}
+                </p>
+                <p className="mt-0.5 font-sans text-xs leading-snug font-medium text-zinc-900/80 sm:text-sm">
+                    {state.body}
+                </p>
+
+                {onVerify && (
+                    <button
+                        type="button"
+                        onClick={onVerify}
+                        disabled={checking}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-2.5 py-1 font-pixel text-[11px] leading-none tracking-wide text-zinc-900 shadow-cartoon-sm transition-all hover:-translate-y-0.5 hover:bg-yellow-50 disabled:pointer-events-none disabled:opacity-60 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                    >
+                        {checking ? (
+                            <>
+                                <Loader2 className="size-3 animate-spin stroke-[2.5]" />
+                                CHECKING...
+                            </>
+                        ) : (
+                            <>
+                                <RefreshCw className="size-3 stroke-[2.5]" />
+                                VERIFY AGAIN
+                            </>
+                        )}
+                    </button>
+                )}
+            </div>
         </div>
     );
 }
