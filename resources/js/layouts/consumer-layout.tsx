@@ -28,7 +28,7 @@ export default function ConsumerLayout({
                     'dark:bg-transparent dark:backdrop-blur-lg',
                 )}
             >
-                <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-3 py-3 sm:px-4">
+                <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-2 py-3 sm:px-4">
                     <Link href="/" className="flex items-center gap-2.5">
                         <img
                             src="/images/Itlogs.png"
@@ -49,7 +49,7 @@ export default function ConsumerLayout({
                 </div>
             </header>
 
-            <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-6 sm:px-4 sm:py-8">
+            <main className="mx-auto w-full max-w-4xl flex-1 px-2 py-6 sm:px-4 sm:py-8">
                 {children}
             </main>
 

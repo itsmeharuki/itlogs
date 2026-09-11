@@ -70,15 +70,20 @@ function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
 /**
  * Full-width profile block for one party: role chip, identity, and every
  * address/contact field their profile holds. Rows without data are skipped.
+ * On the origin stop the full farm profile is merged in (it has the richer
+ * address fields), so there is exactly ONE source block — no duplication.
  */
 function PartyBlock({
     heading,
     handler,
     tone,
+    farmProfile,
 }: {
     heading: string;
     handler: CustodyHandler | null;
     tone: 'from' | 'to';
+    /** Enriches the block with the farm-only fields (barangay etc.). */
+    farmProfile?: FarmProfile | null;
 }) {
     if (!handler) {
         return null;
@@ -105,12 +110,37 @@ function PartyBlock({
             <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
                 <DetailRow
                     label="Business"
-                    value={handler.business_name}
+                    value={
+                        farmProfile?.business_name?.trim() ||
+                        handler.business_name
+                    }
                 />
                 <DetailRow label="Contact" value={handler.name} />
-                <DetailRow label="Barangay" value={handler.barangay} />
-                <DetailRow label="Location" value={handler.location} />
-                <DetailRow label="Region" value={handler.region} />
+                <DetailRow
+                    label="Barangay"
+                    value={farmProfile?.barangay ?? handler.barangay}
+                />
+                {farmProfile ? (
+                    <>
+                        <DetailRow
+                            label="City / Municipality"
+                            value={farmProfile.city}
+                        />
+                        <DetailRow
+                            label="Province"
+                            value={farmProfile.province}
+                        />
+                    </>
+                ) : (
+                    <DetailRow
+                        label="Location"
+                        value={handler.location}
+                    />
+                )}
+                <DetailRow
+                    label="Region"
+                    value={farmProfile?.region ?? handler.region}
+                />
             </div>
         </div>
     );
@@ -296,49 +326,12 @@ function TimelineStop({
                 {/* ── Detail panel: full party profiles + transaction ── */}
                 {expanded && (
                     <div className="mt-3 flex flex-col gap-3 rounded-xl border-2 border-dashed border-zinc-900/25 p-3 dark:border-zinc-100/20">
-                        {/* Origin farm credentials — the source of it all */}
-                        {isOrigin && originFarm && (
-                            <div className="rounded-xl border-2 border-zinc-900 bg-yellow-400/40 p-3.5 sm:p-4 dark:border-zinc-100/25 dark:bg-yellow-400/10">
-                                <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                    Farm Details
-                                </p>
-                                <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
-                                    <DetailRow
-                                        label="Farm / Business"
-                                        value={
-                                            originFarm.business_name?.trim() ||
-                                            null
-                                        }
-                                    />
-                                    <DetailRow
-                                        label="Owner"
-                                        value={originFarm.name}
-                                    />
-                                    <DetailRow
-                                        label="Barangay"
-                                        value={originFarm.barangay}
-                                    />
-                                    <DetailRow
-                                        label="City / Municipality"
-                                        value={originFarm.city}
-                                    />
-                                    <DetailRow
-                                        label="Province"
-                                        value={originFarm.province}
-                                    />
-                                    <DetailRow
-                                        label="Region"
-                                        value={originFarm.region}
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Sender profile */}
+                        {/* Sender profile — carries the full farm credentials on the origin stop */}
                         <PartyBlock
                             heading={sourceHeading}
                             handler={source}
                             tone={isOrigin ? 'to' : 'from'}
+                            farmProfile={isOrigin ? originFarm : null}
                         />
 
                         {/* Receiver profile */}
