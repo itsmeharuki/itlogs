@@ -220,7 +220,7 @@ export default function ConsumerTrace({
                             </div>
                         </div>
 
-                        <div className="flex flex-col gap-2 p-4 sm:gap-3 sm:p-5">
+                        <div className="flex flex-col gap-2 p-3 sm:gap-3 sm:p-5">
                             <CustodyTimeline
                                 logs={custodyLogs}
                                 harvestDate={batch.laying_date}
@@ -249,7 +249,7 @@ export default function ConsumerTrace({
                             </div>
                         </div>
 
-                        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-5">
+                        <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5">
                             {/* Key stat tiles */}
                             <div className="grid grid-cols-3 gap-2">
                                 <Stat label="Trays" value={String(batch.quantity_trays)} accent delay={0} />
