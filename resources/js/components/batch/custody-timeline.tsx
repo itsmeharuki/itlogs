@@ -42,7 +42,7 @@ function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
     if (value === null || value === undefined || value === '') return null;
 
     return (
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-1">
             <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
@@ -69,7 +69,7 @@ function PartyBlock({
     return (
         <div
             className={cn(
-                'rounded-xl p-3 sm:p-3.5',
+                'rounded-xl p-3.5 sm:p-4',
                 tone === 'to'
                     ? 'bg-orange-50 dark:bg-orange-500/10'
                     : 'bg-zinc-50 dark:bg-zinc-700/50',
@@ -81,10 +81,10 @@ function PartyBlock({
                 </span>
                 <RoleChip role={handler.role} />
             </div>
-            <p className="mt-1.5 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
+            <p className="mt-2 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
                 {displayName(handler)}
             </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 <DetailRow label="Business" value={farmProfile?.business_name?.trim() || handler.business_name} />
                 <DetailRow label="Contact" value={handler.name} />
                 <DetailRow label="Barangay" value={farmProfile?.barangay ?? handler.barangay} />
@@ -251,10 +251,10 @@ function TimelineStop({
                 </div>
 
                 {/* Content */}
-                <div className="min-w-0 flex-1 pb-4 last:pb-0">
+                <div className="min-w-0 flex-1 pb-5 last:pb-0">
                     {/* Title + date */}
                     {!hideTitle && (
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <h4 className="font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
                                 {title}
                             </h4>
@@ -265,7 +265,7 @@ function TimelineStop({
                     )}
 
                     {/* Flow line */}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-sm leading-snug font-semibold text-zinc-700 dark:text-zinc-300">
+                    <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-sm leading-snug font-semibold text-zinc-700 dark:text-zinc-300">
                         {isOrigin ? (
                             <>
                                 <RoleChip role={source?.role} />
@@ -289,7 +289,7 @@ function TimelineStop({
 
                     {/* Harvest date */}
                     {isOrigin && harvestDate && (
-                        <p className="mt-1 flex items-center gap-1.5 font-pixel text-xs tracking-wide text-zinc-500 sm:text-sm dark:text-zinc-400">
+                        <p className="mt-1.5 flex items-center gap-1.5 font-pixel text-xs tracking-wide text-zinc-500 sm:text-sm dark:text-zinc-400">
                             <CalendarDays className="size-3 shrink-0 stroke-[2.5]" />
                             HARVESTED ON {formatDate(harvestDate).toUpperCase()}
                         </p>
@@ -298,7 +298,7 @@ function TimelineStop({
                     {/* Rejection / recall reason */}
                     {(log.action === 'RECALLED' || log.action === 'REJECTED') &&
                         log.rejection_reason && (
-                            <p className="mt-1.5 rounded-lg bg-orange-50 px-2.5 py-1.5 font-pixel text-xs tracking-wide text-orange-700 dark:bg-orange-500/10 dark:text-orange-400 sm:text-sm">
+                            <p className="mt-2 rounded-lg bg-orange-50 px-2.5 py-1.5 font-pixel text-xs tracking-wide text-orange-700 dark:bg-orange-500/10 dark:text-orange-400 sm:text-sm">
                                 {log.action === 'REJECTED' ? 'REASON: ' : ''}
                                 {log.rejection_reason.toUpperCase()}
                             </p>
@@ -308,7 +308,7 @@ function TimelineStop({
                     <button
                         type="button"
                         onClick={() => setExpanded((v) => !v)}
-                        className="mt-2 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 font-pixel text-[11px] leading-none tracking-wide text-zinc-600 transition-all hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
+                        className="mt-3 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 font-pixel text-[11px] leading-none tracking-wide text-zinc-600 transition-all hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
                         aria-expanded={expanded}
                     >
                         {expanded ? 'HIDE DETAILS' : 'VIEW DETAILS'}
@@ -322,7 +322,7 @@ function TimelineStop({
 
                     {/* Expanded detail panel */}
                     {expanded && (
-                        <div className="mt-3 flex flex-col gap-2 rounded-xl bg-zinc-50 p-3 sm:gap-2.5 dark:bg-zinc-700/50">
+                        <div className="mt-3 flex flex-col gap-3 rounded-xl bg-zinc-50 p-3.5 sm:gap-4 sm:p-4 dark:bg-zinc-700/50">
                             <PartyBlock
                                 heading={sourceHeading}
                                 handler={source}
@@ -348,7 +348,7 @@ function TimelineStop({
                                     <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
                                         Transaction
                                     </p>
-                                    <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+                                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                                         {log.action === 'ACCEPTED' && log.quantity_trays > 0 && (
                                             <DetailRow label="Trays Received" value={log.quantity_trays} />
                                         )}
@@ -367,12 +367,12 @@ function TimelineStop({
                                         )}
                                     </div>
 
-                                    {/* Condition chips */}
-                                    {(log.temperature_celsius !== null ||
-                                        log.humidity_percentage !== null ||
-                                        log.breakage_count > 0 ||
-                                        log.vehicle_plate_no) && (
-                                        <div className="mt-3 flex flex-wrap gap-1.5">
+                                {/* Condition chips */}
+                                {(log.temperature_celsius !== null ||
+                                    log.humidity_percentage !== null ||
+                                    log.breakage_count > 0 ||
+                                    log.vehicle_plate_no) && (
+                                    <div className="mt-3.5 flex flex-wrap gap-2">
                                             {log.temperature_celsius !== null && (
                                                 <MetricChip icon={ThermometerSun} tone="warn">
                                                     {log.temperature_celsius}C
