@@ -21,13 +21,13 @@ type Props = {
     verification: Verification;
 };
 
-/** One labeled fact in the batch facts grid. Empty values are not rendered. */
+/** One labeled fact. Empty values not rendered. */
 function Fact({ label, value }: { label: string; value?: ReactNode }) {
     if (value === null || value === undefined || value === '') return null;
 
     return (
         <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
             <span className="min-w-0 break-words font-pixel text-sm leading-relaxed tracking-wide text-zinc-900 dark:text-zinc-100">
@@ -37,7 +37,7 @@ function Fact({ label, value }: { label: string; value?: ReactNode }) {
     );
 }
 
-/** Animated stat tile — bounces in on scroll. */
+/** Animated stat tile. */
 function Stat({
     label,
     value,
@@ -72,17 +72,17 @@ function Stat({
         <div
             ref={ref}
             className={cn(
-                'flex min-w-0 flex-col gap-0.5 rounded-xl border-2 border-zinc-900 p-3 transition-all duration-500 ease-out dark:border-zinc-100/25 sm:p-3.5',
+                'flex min-w-0 flex-col gap-0.5 rounded-xl p-3 transition-all duration-500 ease-out sm:p-3.5',
                 accent
-                    ? 'bg-gradient-to-br from-yellow-400 to-amber-400 shadow-cartoon-sm'
-                    : 'bg-brand-white shadow-cartoon-sm dark:bg-zinc-800',
+                    ? 'bg-gradient-to-br from-yellow-400 to-amber-400'
+                    : 'bg-zinc-100 dark:bg-zinc-800',
                 visible
                     ? 'translate-y-0 opacity-100'
                     : 'translate-y-2 opacity-0',
             )}
             style={{ transitionDelay: `${delay}ms` }}
         >
-            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
+            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
             <span className="min-w-0 break-words font-pixel text-lg leading-relaxed tracking-wide text-zinc-900 sm:text-xl dark:text-zinc-100">
@@ -174,12 +174,12 @@ export default function ConsumerTrace({
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:gap-5">
                 {/* ═══ 1. VERDICT HERO ═══ */}
                 <FadeSection className="flex flex-col items-center gap-2 text-center">
-                    <span className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-900 bg-gradient-to-r from-yellow-400 to-amber-400 px-3 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 shadow-cartoon-sm dark:border-zinc-100/25 sm:text-base">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-yellow-400 to-amber-400 px-4 py-1.5 font-pixel text-sm tracking-wide text-zinc-900 shadow-sm sm:text-base">
                         <Egg className="size-4 stroke-[2.5] sm:size-5" />
                         BATCH {batch.reference_code}
                     </span>
                     {isRecalled && (
-                        <span className="inline-flex animate-pulse items-center gap-2 rounded-xl border-2 border-zinc-900 bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1.5 font-cartoon text-xs font-bold tracking-wider text-zinc-900 uppercase shadow-cartoon-sm dark:border-zinc-100/25 sm:text-sm">
+                        <span className="inline-flex animate-pulse items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-4 py-1.5 font-cartoon text-xs font-bold tracking-wider text-white uppercase sm:text-sm">
                             <AlertTriangle className="size-3.5 stroke-[2.5] sm:size-4" />
                             Recalled — Do Not Consume
                         </span>
@@ -202,31 +202,25 @@ export default function ConsumerTrace({
 
                 {/* ═══ 3. BATCH JOURNEY ═══ */}
                 <FadeSection delay={140}>
-                    <section className="overflow-hidden rounded-2xl border-4 border-zinc-900 bg-brand-white shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800">
-                        {/* Gradient header */}
-                        <div className="flex items-center gap-3 border-b-2 border-zinc-900 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-400 p-3.5 sm:p-4 dark:border-zinc-100/25">
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-sm sm:size-10 dark:border-zinc-100/25 dark:bg-zinc-800">
-                                <History className="size-4 stroke-[2.5] sm:size-4.5" />
+                    <section className="overflow-hidden rounded-2xl bg-white shadow-md dark:bg-zinc-800">
+                        {/* Header */}
+                        <div className="flex items-center gap-3 bg-gradient-to-r from-orange-500 to-amber-400 px-4 py-3 sm:px-5 sm:py-4">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-sm sm:size-10">
+                                <History className="size-4 text-orange-600 sm:size-4.5" />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <h2 className="font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
+                                <h2 className="font-cartoon text-sm font-bold tracking-wide text-white uppercase sm:text-base">
                                     Batch Journey
                                 </h2>
-                                <p className="font-pixel text-xs tracking-wide text-zinc-900/60 sm:text-sm dark:text-zinc-100/60">
+                                <p className="font-pixel text-xs tracking-wide text-white/70 sm:text-sm">
                                     {custodyLogs.length}{' '}
-                                    {custodyLogs.length === 1
-                                        ? 'STOP'
-                                        : 'STOPS'}{' '}
+                                    {custodyLogs.length === 1 ? 'STOP' : 'STOPS'}{' '}
                                     FROM THE FARM
                                 </p>
                             </div>
-                            {/* Step count badge */}
-                            <span className="flex size-8 items-center justify-center rounded-full border-2 border-zinc-900 bg-brand-white font-pixel text-sm font-bold text-zinc-900 shadow-cartoon-sm sm:size-9 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100">
-                                {custodyLogs.length}
-                            </span>
                         </div>
 
-                        <div className="flex flex-col gap-2 p-3 sm:gap-3 sm:p-4">
+                        <div className="flex flex-col gap-2 p-4 sm:gap-3 sm:p-5">
                             <CustodyTimeline
                                 logs={custodyLogs}
                                 harvestDate={batch.laying_date}
@@ -238,98 +232,53 @@ export default function ConsumerTrace({
 
                 {/* ═══ 4. ABOUT THE EGGS ═══ */}
                 <FadeSection delay={200}>
-                    <section className="overflow-hidden rounded-2xl border-4 border-zinc-900 bg-brand-white shadow-cartoon-xl dark:border-zinc-100/25 dark:bg-zinc-800">
-                        {/* Gradient header */}
-                        <div className="flex items-center gap-3 border-b-2 border-zinc-900 bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 p-3.5 sm:p-4 dark:border-zinc-100/25">
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-brand-white shadow-cartoon-sm sm:size-10 dark:border-zinc-100/25 dark:bg-zinc-800">
-                                <Egg className="size-4 stroke-[2.5] sm:size-4.5" />
+                    <section className="overflow-hidden rounded-2xl bg-white shadow-md dark:bg-zinc-800">
+                        {/* Header */}
+                        <div className="flex items-center gap-3 bg-gradient-to-r from-yellow-400 to-amber-300 px-4 py-3 sm:px-5 sm:py-4">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-sm sm:size-10">
+                                <Egg className="size-4 text-amber-600 sm:size-4.5" />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <h2 className="font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
+                                <h2 className="font-cartoon text-sm font-bold tracking-wide text-white uppercase sm:text-base">
                                     About The Eggs
                                 </h2>
-                                <p className="font-pixel text-xs tracking-wide text-zinc-900/60 sm:text-sm dark:text-zinc-100/60">
+                                <p className="font-pixel text-xs tracking-wide text-white/70 sm:text-sm">
                                     GRADE {batch.egg_grade} ·{' '}
-                                    {batch.status
-                                        .replace('_', ' ')
-                                        .toUpperCase()}
+                                    {batch.status.replace('_', ' ').toUpperCase()}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-4">
-                            {/* Key stat tiles — the numbers buyers care about */}
+                        <div className="flex flex-col gap-3 p-4 sm:gap-4 sm:p-5">
+                            {/* Key stat tiles */}
                             <div className="grid grid-cols-3 gap-2">
-                                <Stat
-                                    label="Trays"
-                                    value={String(batch.quantity_trays)}
-                                    accent
-                                    delay={0}
-                                />
-                                <Stat
-                                    label="Eggs"
-                                    value={batch.total_egg_count.toLocaleString()}
-                                    delay={60}
-                                />
-                                <Stat
-                                    label="Days Fresh"
-                                    value={`${batch.days_remaining ?? 0}`}
-                                    delay={120}
-                                />
+                                <Stat label="Trays" value={String(batch.quantity_trays)} accent delay={0} />
+                                <Stat label="Eggs" value={batch.total_egg_count.toLocaleString()} delay={60} />
+                                <Stat label="Days Fresh" value={`${batch.days_remaining ?? 0}`} delay={120} />
                             </div>
 
                             {/* Full spec grid */}
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border-2 border-zinc-900 p-3 sm:grid-cols-3 sm:gap-y-3 sm:p-3.5 dark:border-zinc-100/25">
-                                <Fact
-                                    label="Batch Code"
-                                    value={batch.reference_code}
-                                />
-                                <Fact
-                                    label="Egg Grade"
-                                    value={batch.egg_grade}
-                                />
-                                <Fact
-                                    label="Shell Quality"
-                                    value={batch.shell_quality.replace(
-                                        'GRADE_',
-                                        'Grade ',
-                                    )}
-                                />
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl bg-zinc-50 p-3 sm:grid-cols-3 sm:gap-y-3 sm:p-4 dark:bg-zinc-700/50">
+                                <Fact label="Batch Code" value={batch.reference_code} />
+                                <Fact label="Egg Grade" value={batch.egg_grade} />
+                                <Fact label="Shell Quality" value={batch.shell_quality.replace('GRADE_', 'Grade ')} />
                                 <Fact label="Flock" value={batch.flock_id} />
-                                <Fact
-                                    label="Coop / Shed"
-                                    value={batch.coop_number}
-                                />
-                                <Fact
-                                    label="Hen Age"
-                                    value={`${batch.hen_age_weeks} weeks`}
-                                />
-                                <Fact
-                                    label="Health Cert"
-                                    value={batch.health_cert_no}
-                                />
-                                <Fact
-                                    label="Harvest Time"
-                                    value={batch.laying_time_batch}
-                                />
-                                <Fact
-                                    label="Expires"
-                                    value={formatDate(batch.expiry_date)}
-                                />
-                                <Fact
-                                    label="Shelf Life"
-                                    value={`${batch.shelf_life_days} days`}
-                                />
+                                <Fact label="Coop / Shed" value={batch.coop_number} />
+                                <Fact label="Hen Age" value={`${batch.hen_age_weeks} weeks`} />
+                                <Fact label="Health Cert" value={batch.health_cert_no} />
+                                <Fact label="Harvest Time" value={batch.laying_time_batch} />
+                                <Fact label="Expires" value={formatDate(batch.expiry_date)} />
+                                <Fact label="Shelf Life" value={`${batch.shelf_life_days} days`} />
                             </div>
 
                             {/* Trust note */}
-                            <div className="flex items-start gap-2.5 rounded-xl border-2 border-zinc-900/15 bg-yellow-50/50 p-3 dark:border-zinc-100/15 dark:bg-yellow-400/5">
+                            <div className="flex items-start gap-2.5 rounded-xl bg-yellow-50 p-3 dark:bg-yellow-500/10">
                                 <ShieldCheck className="mt-0.5 size-4 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
                                 <div>
-                                    <p className="font-cartoon text-[10px] font-bold tracking-wider text-zinc-900/60 uppercase dark:text-zinc-100/60">
+                                    <p className="font-cartoon text-[10px] font-bold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                                         How It's Kept Safe
                                     </p>
-                                    <p className="mt-0.5 font-sans text-xs leading-relaxed font-medium text-zinc-900/70 dark:text-zinc-100/70">
+                                    <p className="mt-0.5 font-sans text-xs leading-relaxed font-medium text-zinc-600 dark:text-zinc-400">
                                         Every batch detail is permanently sealed
                                         on a secure digital record. Each custody
                                         step is added too. Scanning re-checks

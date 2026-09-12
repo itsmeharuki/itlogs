@@ -18,36 +18,32 @@ import type { CustodyLog, FarmProfile } from '@/types';
 
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
-/** "DISTRIBUTOR" -> "Distributor" for natural-language titles. */
 function capRole(role?: string | null): string | null {
     if (!role) return null;
     return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
 }
 
-/** Role chip — small coloured tag. */
 function RoleChip({ role }: { role?: string | null }) {
     if (!role) return null;
 
     return (
-        <span className="inline-flex shrink-0 items-center rounded-md border-2 border-zinc-900 bg-yellow-400 px-1.5 py-0.5 font-pixel text-[10px] leading-none font-bold tracking-widest text-zinc-900 dark:border-zinc-100/25 dark:text-zinc-100">
+        <span className="inline-flex shrink-0 items-center rounded-full bg-yellow-100 px-2 py-0.5 font-pixel text-[10px] leading-none font-bold tracking-widest text-amber-700 dark:bg-yellow-400/20 dark:text-yellow-500">
             {role.toUpperCase()}
         </span>
     );
 }
 
-/** Best display name for a handler. */
 function displayName(handler: CustodyHandler | null): string {
     if (!handler) return 'System';
     return handler.business_name ?? handler.name;
 }
 
-/** One labeled row. Empty values not rendered. */
 function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
     if (value === null || value === undefined || value === '') return null;
 
     return (
-        <div className="flex min-w-0 flex-col gap-1">
-            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-900/50 uppercase dark:text-zinc-100/50">
+        <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
             <span className="min-w-0 break-words font-sans text-sm leading-snug font-semibold text-zinc-900 dark:text-zinc-100">
@@ -57,10 +53,6 @@ function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
     );
 }
 
-/**
- * Full-width profile block for one party. Merges farm profile on origin stop
- * so there is exactly ONE source block — no duplication.
- */
 function PartyBlock({
     heading,
     handler,
@@ -77,14 +69,14 @@ function PartyBlock({
     return (
         <div
             className={cn(
-                'rounded-xl border-2 p-3 sm:p-3.5',
+                'rounded-xl p-3 sm:p-3.5',
                 tone === 'to'
-                    ? 'border-orange-300 bg-orange-50 dark:border-orange-500/30 dark:bg-orange-500/10'
-                    : 'border-zinc-200 bg-brand-white dark:border-zinc-100/15 dark:bg-zinc-800/60',
+                    ? 'bg-orange-50 dark:bg-orange-500/10'
+                    : 'bg-zinc-50 dark:bg-zinc-700/50',
             )}
         >
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                <span className="font-pixel text-[10px] leading-none tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
                     {heading}
                 </span>
                 <RoleChip role={handler.role} />
@@ -93,45 +85,23 @@ function PartyBlock({
                 {displayName(handler)}
             </p>
             <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-                <DetailRow
-                    label="Business"
-                    value={
-                        farmProfile?.business_name?.trim() ||
-                        handler.business_name
-                    }
-                />
+                <DetailRow label="Business" value={farmProfile?.business_name?.trim() || handler.business_name} />
                 <DetailRow label="Contact" value={handler.name} />
-                <DetailRow
-                    label="Barangay"
-                    value={farmProfile?.barangay ?? handler.barangay}
-                />
+                <DetailRow label="Barangay" value={farmProfile?.barangay ?? handler.barangay} />
                 {farmProfile ? (
                     <>
-                        <DetailRow
-                            label="City / Municipality"
-                            value={farmProfile.city}
-                        />
-                        <DetailRow
-                            label="Province"
-                            value={farmProfile.province}
-                        />
+                        <DetailRow label="City / Municipality" value={farmProfile.city} />
+                        <DetailRow label="Province" value={farmProfile.province} />
                     </>
                 ) : (
-                    <DetailRow
-                        label="Location"
-                        value={handler.location}
-                    />
+                    <DetailRow label="Location" value={handler.location} />
                 )}
-                <DetailRow
-                    label="Region"
-                    value={farmProfile?.region ?? handler.region}
-                />
+                <DetailRow label="Region" value={farmProfile?.region ?? handler.region} />
             </div>
         </div>
     );
 }
 
-/** Metric chip inside the transaction block. */
 function MetricChip({
     icon: Icon,
     children,
@@ -144,10 +114,10 @@ function MetricChip({
     return (
         <span
             className={cn(
-                'inline-flex items-center gap-1 rounded-md border-2 border-zinc-900 px-2 py-0.5 font-pixel text-xs tracking-wide text-zinc-900 sm:text-sm dark:border-zinc-100/25 dark:text-zinc-100',
+                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-pixel text-xs tracking-wide sm:text-sm',
                 tone === 'warn'
-                    ? 'bg-orange-500'
-                    : 'bg-yellow-100 dark:bg-yellow-400/20',
+                    ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400'
+                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300',
             )}
         >
             {Icon && <Icon className="size-3 stroke-[2.5]" />}
@@ -156,7 +126,6 @@ function MetricChip({
     );
 }
 
-/** Fade-in on scroll wrapper. */
 function FadeIn({
     children,
     delay = 0,
@@ -192,9 +161,7 @@ function FadeIn({
             ref={ref}
             className={cn(
                 'transition-all duration-500 ease-out',
-                visible
-                    ? 'translate-y-0 opacity-100'
-                    : 'translate-y-3 opacity-0',
+                visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
                 className,
             )}
             style={{ transitionDelay: `${delay}ms` }}
@@ -204,7 +171,6 @@ function FadeIn({
     );
 }
 
-/** One stop on the journey: numbered node + expandable detail panel. */
 function TimelineStop({
     log,
     isLast,
@@ -227,30 +193,20 @@ function TimelineStop({
     const receiver = log.to_user;
     const stepNumber = index + 1;
 
-    const meta = {
-        MINTED: {
-            icon: Factory as LucideIcon,
-            gradient: 'from-yellow-400 to-amber-500',
-            ring: 'ring-yellow-400/30',
-        },
-        ACCEPTED: {
-            icon: CheckCircle2 as LucideIcon,
-            gradient: 'from-orange-400 to-orange-600',
-            ring: 'ring-orange-400/30',
-        },
-        REJECTED: {
-            icon: AlertTriangle as LucideIcon,
-            gradient: 'from-zinc-300 to-zinc-400',
-            ring: 'ring-zinc-300/30',
-        },
-        RECALLED: {
-            icon: RotateCcw as LucideIcon,
-            gradient: 'from-orange-500 to-red-500',
-            ring: 'ring-orange-500/30',
-        },
+    const nodeBg = {
+        MINTED: 'bg-yellow-400 text-amber-800',
+        ACCEPTED: 'bg-orange-500 text-white',
+        REJECTED: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-600 dark:text-zinc-300',
+        RECALLED: 'bg-red-500 text-white',
     }[log.action];
 
-    // Role-visible title
+    const connectorColor = {
+        MINTED: 'from-yellow-300 to-orange-300',
+        ACCEPTED: 'from-orange-300 to-orange-300',
+        REJECTED: 'from-zinc-200 to-zinc-200',
+        RECALLED: 'from-red-300 to-orange-300',
+    }[log.action];
+
     let title: string;
     if (isOrigin) {
         title = 'Harvested at Farm';
@@ -273,29 +229,28 @@ function TimelineStop({
     return (
         <li className="relative flex gap-3 last:pb-0 sm:gap-4">
             <FadeIn delay={index * 80} className="contents">
-                {/* ── Timeline rail ── */}
-                <div className="flex flex-col items-center pt-0.5">
-                    {/* Numbered node */}
+                {/* Timeline rail */}
+                <div className="flex flex-col items-center">
                     <span
                         className={cn(
-                            'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-zinc-900 bg-gradient-to-br font-pixel text-sm font-bold text-zinc-900 shadow-cartoon-sm sm:size-11 sm:text-base dark:border-zinc-100/25',
-                            meta.gradient,
+                            'flex size-10 shrink-0 items-center justify-center rounded-full font-pixel text-sm font-bold sm:size-11 sm:text-base',
+                            nodeBg,
                         )}
                     >
                         {stepNumber}
                     </span>
-                    {/* Connector line */}
                     {!isLast && (
-                        <div className="relative mt-1 flex w-0 flex-1 justify-center">
-                            <span
-                                aria-hidden
-                                className="min-h-6 w-0.5 bg-gradient-to-b from-zinc-900/30 to-zinc-900/10 dark:from-zinc-100/30 dark:to-zinc-100/10"
-                            />
-                        </div>
+                        <span
+                            aria-hidden
+                            className={cn(
+                                'mt-1 min-h-6 w-0.5 rounded-full bg-gradient-to-b',
+                                connectorColor,
+                            )}
+                        />
                     )}
                 </div>
 
-                {/* ── Content ── */}
+                {/* Content */}
                 <div className="min-w-0 flex-1 pb-4 last:pb-0">
                     {/* Title + date */}
                     {!hideTitle && (
@@ -303,18 +258,18 @@ function TimelineStop({
                             <h4 className="font-cartoon text-sm font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
                                 {title}
                             </h4>
-                            <span className="font-pixel text-xs tracking-wide text-zinc-900/50 sm:text-sm dark:text-zinc-100/50">
+                            <span className="font-pixel text-xs tracking-wide text-zinc-400 sm:text-sm dark:text-zinc-500">
                                 {formatDateTime(log.created_at)}
                             </span>
                         </div>
                     )}
 
-                    {/* Compact flow line: source ➜ receiver */}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-sm leading-snug font-semibold text-zinc-900/80 dark:text-zinc-100/80">
+                    {/* Flow line */}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-sm leading-snug font-semibold text-zinc-700 dark:text-zinc-300">
                         {isOrigin ? (
                             <>
                                 <RoleChip role={source?.role} />
-                                <span className="min-w-0 break-words">
+                                <span className="min-w-0 break-words text-zinc-900 dark:text-zinc-100">
                                     {displayName(source)}
                                 </span>
                             </>
@@ -323,7 +278,7 @@ function TimelineStop({
                                 <span className="min-w-0 break-words">
                                     {displayName(source)}
                                 </span>
-                                <ArrowRight className="size-3.5 shrink-0 stroke-[2.5] text-orange-500" />
+                                <ArrowRight className="size-3.5 shrink-0 stroke-[2.5] text-orange-400" />
                                 <span className="min-w-0 break-words font-bold text-zinc-900 dark:text-zinc-100">
                                     {displayName(receiver)}
                                 </span>
@@ -332,9 +287,9 @@ function TimelineStop({
                         )}
                     </p>
 
-                    {/* Harvest date — origin stop only */}
+                    {/* Harvest date */}
                     {isOrigin && harvestDate && (
-                        <p className="mt-1.5 flex items-center gap-1.5 font-pixel text-xs tracking-wide text-zinc-900/60 sm:text-sm dark:text-zinc-100/60">
+                        <p className="mt-1 flex items-center gap-1.5 font-pixel text-xs tracking-wide text-zinc-500 sm:text-sm dark:text-zinc-400">
                             <CalendarDays className="size-3 shrink-0 stroke-[2.5]" />
                             HARVESTED ON {formatDate(harvestDate).toUpperCase()}
                         </p>
@@ -343,17 +298,17 @@ function TimelineStop({
                     {/* Rejection / recall reason */}
                     {(log.action === 'RECALLED' || log.action === 'REJECTED') &&
                         log.rejection_reason && (
-                            <p className="mt-1.5 rounded-lg border-2 border-orange-300 bg-orange-50 p-2 font-pixel text-xs tracking-wide text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-400 sm:text-sm">
+                            <p className="mt-1.5 rounded-lg bg-orange-50 px-2.5 py-1.5 font-pixel text-xs tracking-wide text-orange-700 dark:bg-orange-500/10 dark:text-orange-400 sm:text-sm">
                                 {log.action === 'REJECTED' ? 'REASON: ' : ''}
                                 {log.rejection_reason.toUpperCase()}
                             </p>
                         )}
 
-                    {/* ── View Details toggle ── */}
+                    {/* View Details toggle */}
                     <button
                         type="button"
                         onClick={() => setExpanded((v) => !v)}
-                        className="mt-2.5 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-2.5 py-1 font-pixel text-[11px] leading-none tracking-wide text-zinc-900 shadow-cartoon-sm transition-all hover:-translate-y-0.5 hover:bg-yellow-50 active:translate-y-0 dark:border-zinc-100/25 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                        className="mt-2 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 font-pixel text-[11px] leading-none tracking-wide text-zinc-600 transition-all hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
                         aria-expanded={expanded}
                     >
                         {expanded ? 'HIDE DETAILS' : 'VIEW DETAILS'}
@@ -365,10 +320,9 @@ function TimelineStop({
                         />
                     </button>
 
-                    {/* ── Expanded detail panel ── */}
+                    {/* Expanded detail panel */}
                     {expanded && (
-                        <div className="mt-3 flex flex-col gap-2.5 rounded-xl border-2 border-dashed border-zinc-900/20 p-3 sm:gap-3 dark:border-zinc-100/15">
-                            {/* Source / Farm block */}
+                        <div className="mt-3 flex flex-col gap-2 rounded-xl bg-zinc-50 p-3 sm:gap-2.5 dark:bg-zinc-700/50">
                             <PartyBlock
                                 heading={sourceHeading}
                                 handler={source}
@@ -376,7 +330,6 @@ function TimelineStop({
                                 farmProfile={isOrigin ? originFarm : null}
                             />
 
-                            {/* Receiver block — not on MINTED */}
                             {log.action !== 'MINTED' && (
                                 <PartyBlock
                                     heading="Received by"
@@ -385,53 +338,32 @@ function TimelineStop({
                                 />
                             )}
 
-                            {/* Transaction details — real recorded data only */}
+                            {/* Transaction details */}
                             {(log.action === 'ACCEPTED' ||
                                 log.temperature_celsius !== null ||
                                 log.humidity_percentage !== null ||
                                 log.breakage_count > 0 ||
                                 log.vehicle_plate_no) && (
-                                <div className="rounded-xl border-2 border-zinc-200 bg-brand-white p-3 dark:border-zinc-100/15 dark:bg-zinc-800/60">
-                                    <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-900/50 uppercase dark:text-zinc-100/50">
+                                <div className="rounded-xl bg-white p-3 dark:bg-zinc-800">
+                                    <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
                                         Transaction
                                     </p>
                                     <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-                                        {log.action === 'ACCEPTED' &&
-                                            log.quantity_trays > 0 && (
-                                                <DetailRow
-                                                    label="Trays Received"
-                                                    value={log.quantity_trays}
-                                                />
-                                            )}
-                                        <DetailRow
-                                            label="Recorded At"
-                                            value={formatDateTime(
-                                                log.created_at,
-                                            )}
-                                        />
+                                        {log.action === 'ACCEPTED' && log.quantity_trays > 0 && (
+                                            <DetailRow label="Trays Received" value={log.quantity_trays} />
+                                        )}
+                                        <DetailRow label="Recorded At" value={formatDateTime(log.created_at)} />
                                         {log.temperature_celsius !== null && (
-                                            <DetailRow
-                                                label="Temperature"
-                                                value={`${log.temperature_celsius}°C`}
-                                            />
+                                            <DetailRow label="Temperature" value={`${log.temperature_celsius}°C`} />
                                         )}
                                         {log.humidity_percentage !== null && (
-                                            <DetailRow
-                                                label="Humidity"
-                                                value={`${log.humidity_percentage}% RH`}
-                                            />
+                                            <DetailRow label="Humidity" value={`${log.humidity_percentage}% RH`} />
                                         )}
                                         {log.breakage_count > 0 && (
-                                            <DetailRow
-                                                label="Broken Eggs"
-                                                value={log.breakage_count}
-                                            />
+                                            <DetailRow label="Broken Eggs" value={log.breakage_count} />
                                         )}
                                         {log.vehicle_plate_no && (
-                                            <DetailRow
-                                                label="Vehicle"
-                                                value={log.vehicle_plate_no}
-                                            />
+                                            <DetailRow label="Vehicle" value={log.vehicle_plate_no} />
                                         )}
                                     </div>
 
@@ -441,17 +373,12 @@ function TimelineStop({
                                         log.breakage_count > 0 ||
                                         log.vehicle_plate_no) && (
                                         <div className="mt-3 flex flex-wrap gap-1.5">
-                                            {log.temperature_celsius !==
-                                                null && (
-                                                <MetricChip
-                                                    icon={ThermometerSun}
-                                                    tone="warn"
-                                                >
+                                            {log.temperature_celsius !== null && (
+                                                <MetricChip icon={ThermometerSun} tone="warn">
                                                     {log.temperature_celsius}C
                                                 </MetricChip>
                                             )}
-                                            {log.humidity_percentage !==
-                                                null && (
+                                            {log.humidity_percentage !== null && (
                                                 <MetricChip icon={ThermometerSun}>
                                                     {log.humidity_percentage}% RH
                                                 </MetricChip>
@@ -473,7 +400,7 @@ function TimelineStop({
 
                             {/* Blockchain seal */}
                             {log.besu_tx_hash && (
-                                <div className="flex items-center gap-1.5 rounded-lg border-2 border-yellow-300 bg-yellow-50 px-2.5 py-1.5 dark:border-yellow-500/30 dark:bg-yellow-500/10">
+                                <div className="flex items-center gap-1.5 rounded-lg bg-yellow-50 px-2.5 py-1.5 dark:bg-yellow-500/10">
                                     <ShieldCheck className="size-3.5 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
                                     <span className="font-pixel text-xs tracking-wide text-yellow-700 dark:text-yellow-400 sm:text-sm">
                                         SEALED ON PERMANENT RECORD

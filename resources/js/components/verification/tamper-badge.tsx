@@ -4,9 +4,6 @@ import { cn } from '@/lib/utils';
 
 /**
  * Plain-language blockchain verification badge.
- *
- * Compact horizontal strip — verdict + short explanation. No raw hashes or
- * ledger jargon, and no wasted vertical space on mobile.
  */
 export function TamperBadge({
     verified,
@@ -16,9 +13,7 @@ export function TamperBadge({
 }: {
     verified: boolean;
     ledgerHash: string | null;
-    /** Whether a user-triggered re-check is currently running. */
     checking?: boolean;
-    /** When provided, renders a "Verify again" action under the verdict. */
     onVerify?: () => void;
 }) {
     const states = {
@@ -35,7 +30,7 @@ export function TamperBadge({
             title: 'Verified Authentic',
             body: "Record matches its sealed copy — nothing changed since it left the farm.",
             bg: 'bg-gradient-to-br from-yellow-400 via-yellow-300 to-orange-400',
-            iconBg: 'bg-brand-white dark:bg-zinc-800',
+            iconBg: 'bg-white/90',
             accent: 'text-zinc-900',
         },
         mismatch: {
@@ -43,8 +38,8 @@ export function TamperBadge({
             title: 'Does Not Match',
             body: 'Record differs from sealed copy. Do not accept — report to sender.',
             bg: 'bg-gradient-to-br from-orange-500 to-orange-400',
-            iconBg: 'bg-brand-white dark:bg-zinc-800',
-            accent: 'text-zinc-900',
+            iconBg: 'bg-white/90',
+            accent: 'text-white',
         },
     };
 
@@ -59,14 +54,13 @@ export function TamperBadge({
     return (
         <div
             className={cn(
-                'flex w-full items-start gap-3 rounded-2xl border-2 border-zinc-900 p-3.5 text-left shadow-cartoon-lg sm:items-center dark:border-zinc-100/25',
+                'flex w-full items-start gap-3 rounded-2xl p-3.5 text-left shadow-md sm:items-center sm:gap-4',
                 state.bg,
             )}
         >
-            {/* Animated icon container */}
             <span
                 className={cn(
-                    'flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm sm:size-11 dark:border-zinc-100/25',
+                    'flex size-10 shrink-0 items-center justify-center rounded-full shadow-sm sm:size-11',
                     state.iconBg,
                     !checking && ledgerHash !== null && 'animate-[sticker-wobble_3s_ease-in-out_infinite]',
                 )}
@@ -94,7 +88,9 @@ export function TamperBadge({
                         'mt-0.5 font-sans text-xs leading-snug font-medium sm:text-sm',
                         ledgerHash === null
                             ? 'text-zinc-500 dark:text-zinc-400'
-                            : 'text-zinc-900/70 dark:text-zinc-100/70',
+                            : verified
+                              ? 'text-zinc-900/70 dark:text-white/80'
+                              : 'text-white/80',
                     )}
                 >
                     {state.body}
@@ -105,7 +101,7 @@ export function TamperBadge({
                         type="button"
                         onClick={onVerify}
                         disabled={checking}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border-2 border-zinc-900 bg-brand-white px-2.5 py-1 font-pixel text-[11px] leading-none tracking-wide text-zinc-900 shadow-cartoon-sm transition-all hover:-translate-y-0.5 hover:bg-yellow-50 disabled:pointer-events-none disabled:opacity-60 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 font-pixel text-[11px] leading-none tracking-wide text-zinc-700 shadow-sm transition-all hover:bg-white hover:shadow active:translate-y-px disabled:pointer-events-none disabled:opacity-60 dark:bg-zinc-800 dark:text-zinc-200"
                     >
                         {checking ? (
                             <>
