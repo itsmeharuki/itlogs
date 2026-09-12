@@ -69,7 +69,7 @@ function PartyBlock({
     return (
         <div
             className={cn(
-                'rounded-xl p-3 sm:p-3.5',
+                'min-w-0 rounded-xl p-3 sm:p-3.5',
                 tone === 'to'
                     ? 'bg-orange-50 dark:bg-orange-500/10'
                     : 'bg-zinc-50 dark:bg-zinc-700/50',
@@ -84,7 +84,7 @@ function PartyBlock({
             <p className="mt-2 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
                 {displayName(handler)}
             </p>
-            <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid min-w-0 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                 <DetailRow label="Business" value={farmProfile?.business_name?.trim() || handler.business_name} />
                 <DetailRow label="Contact" value={handler.name} />
                 <DetailRow label="Barangay" value={farmProfile?.barangay ?? handler.barangay} />
@@ -322,7 +322,7 @@ function TimelineStop({
 
                     {/* Expanded detail panel */}
                     {expanded && (
-                        <div className="mt-3 flex flex-col gap-3 rounded-xl bg-zinc-50 p-3 sm:p-3.5 dark:bg-zinc-700/50">
+                        <div className="mt-3 flex min-w-0 flex-col gap-3 rounded-xl bg-zinc-50 p-3 sm:p-3.5 dark:bg-zinc-700/50">
                             <PartyBlock
                                 heading={sourceHeading}
                                 handler={source}
@@ -344,11 +344,11 @@ function TimelineStop({
                                 log.humidity_percentage !== null ||
                                 log.breakage_count > 0 ||
                                 log.vehicle_plate_no) && (
-                                <div className="rounded-xl bg-white p-3 dark:bg-zinc-800">
+                                <div className="min-w-0 rounded-xl bg-white p-3 dark:bg-zinc-800">
                                     <p className="font-pixel text-[10px] leading-none tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
                                         Transaction
                                     </p>
-                                    <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                                    <div className="mt-3 grid min-w-0 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                                         {log.action === 'ACCEPTED' && log.quantity_trays > 0 && (
                                             <DetailRow label="Trays Received" value={log.quantity_trays} />
                                         )}
@@ -400,7 +400,7 @@ function TimelineStop({
 
                             {/* Blockchain seal */}
                             {log.besu_tx_hash && (
-                                <div className="flex items-center gap-1.5 rounded-lg bg-yellow-50 px-2.5 py-1.5 dark:bg-yellow-500/10">
+                                <div className="flex min-w-0 items-center gap-1.5 rounded-lg bg-yellow-50 px-2.5 py-1.5 dark:bg-yellow-500/10">
                                     <ShieldCheck className="size-3.5 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
                                     <span className="font-pixel text-xs tracking-wide text-yellow-700 dark:text-yellow-400 sm:text-sm">
                                         SEALED ON PERMANENT RECORD
