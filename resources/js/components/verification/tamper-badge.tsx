@@ -25,20 +25,26 @@ export function TamperBadge({
         sealing: {
             icon: ShieldQuestion as LucideIcon,
             title: 'Still Being Sealed',
-            body: "This batch was created but hasn't been permanently sealed yet. Please try again in a moment.",
+            body: "This batch hasn't been permanently sealed yet. Please try again in a moment.",
             bg: 'bg-zinc-100 dark:bg-zinc-800',
+            iconBg: 'bg-zinc-200 dark:bg-zinc-700',
+            accent: 'text-zinc-600 dark:text-zinc-400',
         },
         verified: {
             icon: ShieldCheck as LucideIcon,
             title: 'Verified Authentic',
-            body: "This batch's record matches its permanently sealed copy — nothing has been changed since it left the farm.",
-            bg: 'bg-yellow-400',
+            body: "Record matches its sealed copy — nothing changed since it left the farm.",
+            bg: 'bg-gradient-to-br from-yellow-400 via-yellow-300 to-orange-400',
+            iconBg: 'bg-brand-white dark:bg-zinc-800',
+            accent: 'text-zinc-900',
         },
         mismatch: {
             icon: ShieldAlert as LucideIcon,
             title: 'Does Not Match',
-            body: 'The record no longer matches its sealed copy. Do not accept it, and report it to the sender.',
-            bg: 'bg-orange-400',
+            body: 'Record differs from sealed copy. Do not accept — report to sender.',
+            bg: 'bg-gradient-to-br from-orange-500 to-orange-400',
+            iconBg: 'bg-brand-white dark:bg-zinc-800',
+            accent: 'text-zinc-900',
         },
     };
 
@@ -57,13 +63,40 @@ export function TamperBadge({
                 state.bg,
             )}
         >
-            <Icon className="size-7 shrink-0 stroke-[2.5] text-zinc-900 sm:size-8" />
+            {/* Animated icon container */}
+            <span
+                className={cn(
+                    'flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 shadow-cartoon-sm sm:size-11 dark:border-zinc-100/25',
+                    state.iconBg,
+                    !checking && ledgerHash !== null && 'animate-[sticker-wobble_3s_ease-in-out_infinite]',
+                )}
+            >
+                <Icon
+                    className={cn(
+                        'size-5 stroke-[2.5] sm:size-6',
+                        state.accent,
+                        checking && 'animate-spin',
+                    )}
+                />
+            </span>
 
             <div className="min-w-0 flex-1">
-                <p className="font-cartoon text-sm leading-tight font-bold tracking-wider text-zinc-900 uppercase sm:text-base">
+                <p
+                    className={cn(
+                        'font-cartoon text-sm leading-tight font-bold tracking-wider uppercase sm:text-base',
+                        state.accent,
+                    )}
+                >
                     {state.title}
                 </p>
-                <p className="mt-0.5 font-sans text-xs leading-snug font-medium text-zinc-900/80 sm:text-sm">
+                <p
+                    className={cn(
+                        'mt-0.5 font-sans text-xs leading-snug font-medium sm:text-sm',
+                        ledgerHash === null
+                            ? 'text-zinc-500 dark:text-zinc-400'
+                            : 'text-zinc-900/70 dark:text-zinc-100/70',
+                    )}
+                >
                     {state.body}
                 </p>
 
@@ -95,17 +128,17 @@ export function TamperBadge({
 export function SignatureNote({ valid }: { valid: boolean }) {
     if (valid) {
         return (
-            <p className="flex items-center justify-center gap-1.5 font-pixel text-base tracking-wide text-yellow-600 dark:text-yellow-400">
-                <CheckCircle2 className="size-4 stroke-[2.5]" />
+            <p className="flex items-center justify-center gap-1.5 font-pixel text-sm tracking-wide text-yellow-600 dark:text-yellow-400 sm:text-base">
+                <CheckCircle2 className="size-3.5 stroke-[2.5] sm:size-4" />
                 SCANNED FROM THE OFFICIAL TRAY LABEL
             </p>
         );
     }
 
     return (
-        <p className="flex items-center justify-center gap-1.5 font-pixel text-base tracking-wide text-orange-600">
-            <ShieldQuestion className="size-4 stroke-[2.5]" />
-            MANUAL ENTRY — SCAN THE TRAY LABEL QR FOR A FULL CHECK
+        <p className="flex items-center justify-center gap-1.5 font-pixel text-sm tracking-wide text-orange-600 sm:text-base">
+            <ShieldQuestion className="size-3.5 stroke-[2.5] sm:size-4" />
+            MANUAL ENTRY — SCAN THE QR FOR FULL CHECK
         </p>
     );
 }
