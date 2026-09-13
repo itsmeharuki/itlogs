@@ -30,6 +30,8 @@ Every batch of eggs is sealed the moment it leaves the farm, checked and signed 
 - [Blockchain & Data Integrity](#blockchain--data-integrity)
 - [Security](#security)
 - [Getting Started](#getting-started)
+- [Smart Contract & Hardhat Setup](#smart-contract--hardhat-setup)
+- [Hyperledger Besu Local Network Setup](#hyperledger-besu-local-network-setup)
 - [Development Team](#development-team)
 
 ---
@@ -142,7 +144,7 @@ itLogs anchors every batch event on **Hyperledger Besu**, an enterprise-grade, E
 ### How anchoring works today
 
 - **`BesuBlockchainInterface`** (contract) — the single abstraction for ledger reads/writes.
-- **`MockBesuBlockchainService`** — the current implementation. It emulates the Besu ledger in the application cache with deterministic `0x…` transaction hashes, so the full dynamic-verification pipeline works and can be demoed **without a live Besu RPC node**.
+- **`MockBesuBlockchainService`** — the current implementation. It emulates the Besu ledger in the application cache with deterministic `0x…` transaction hashes, so the full dynamic-verification pipeline can be developed and demoed **without a live Besu RPC node**.
 - **Swapping to a live network** — because all domain code depends only on the contract, connecting a real Besu node is a one-line change in `AppServiceProvider`: bind a `web3.php`-backed implementation to the same interface. No domain code changes required.
 
 ### Dynamic hashing (no static hashes stored)
@@ -204,22 +206,314 @@ php artisan serve
 
 ---
 
+## Smart Contract & Hardhat Setup
 
+This section explains how to deploy and interact with the Solidity smart contract that powers the blockchain anchoring in itLogs, and how to configure Hyperledger Besu for local development.
 
+### Hardhat Installation & Setup
 
-## Development Team
+**1. Install Hardhat**
 
-**The team behind itLogs — building supply chain transparency from farm to shelf.**
+```bash
+# From the project root
+cd itLogs
 
-* **Josh** – Lead Developer & Blockchain Engineer | [GitHub](https://github.com/itsmeharuki) • [LinkedIn](https://www.linkedin.com/in/joshuaesc/) • [Email](https://www.google.com/search?q=mailto%3Aescarezjohnjoshuamanalo%40gmail.com)
-* **Jem** – QA Engineer | [GitHub](https://github.com/jemzztone)
-* **Keizy** – Founder & Product Lead / Project Manager | [Facebook](https://www.facebook.com/keizy.aala.06)
-* **Lorence** – Frontend UI/UX Designer | [Facebook](https://www.facebook.com/Renzo.Renzlo)
+# Initialize Hardhat (if not already done)
+npm init hardhat@latest
 
+# Or install Hardhat as a dev dependency
+npm install --save-dev hardhat
 
+# Install the Toolbox bundle (recommended)
+npm install --save-dev @nomicfoundation/hardhat-toolbox
+```
+
+**2. Hardhat Configuration**
+
+Create or update `hardhat.config.js`:
+
+```javascript
+/** @type import('hardhat/config').HardhatUserConfig */
+module.exports = {
+  solidity: "0.8.24",
+  networks: {
+    // Local Besu network (default dev network)
+    localhost: {
+      url: "http://127.0.0.1:8545",
+      chainId: 31337,
+    },
+    // Your custom Besu network
+    besu: {
+      url: "http://127.0.0.1:8545", // or your RPC endpoint
+      chainId: 9999,
+      gas: "auto",
+      gasPrice: "auto",
+    },
+  },
+};
+```
+
+**3. The Solidity Contract**
+
+The contract `contracts/EggBatch.sol` provides on-chain anchoring:
+
+```solidity
+// Key functions:
+// - createBatch(bytes32 _stateHash, uint256 _quantity, string calldata _action)
+// - transferBatch(uint256 _batchId, bytes32 _stateHash, address _from, address _to, uint256 _quantity, string calldata _action)
+// - recallBatch(uint256 _batchId, bytes32 _stateHash, address _actor, string calldata _action)
+// - getBatchStateHash(uint256 _batchId) view
+// - getTransactions(uint256 _batchId) view
+// - isHealthy() view
+```
+
+**4. Deploy the Contract**
+
+```bash
+# Compile the contract
+npx hardhat compile
+
+# Deploy to local Besu network
+npx hardhat run scripts/deploy_eggbatch.js --network besu
+
+# Expected output:
+# Deploying the EggBatch contract...
+# EggBatch contract deployed to: 0xAbC123... (your contract address)
+# Transaction hash: 0xTransactionHash...
+```
+
+**5. Interact with the Deployed Contract**
+
+```bash
+# Check contract status
+npx hardhat verify --network besu <CONTRACT_ADDRESS>
+
+# Call a view function
+npx hardhat console --network besu
+# > await eggBatch.getBatchStateHash(1);
+# > await eggBatch.isHealthy();
+```
+
+**6. Laravel Integration**
+
+Update `app/Providers/AppServiceProvider.php` to bind the real implementation:
+
+```php
+// In the register() method, when using real Besu:
+$useRealBesu = $this->app->environment('production') || config('blockchain.use_real_besu', false);
+
+if ($useRealBesu) {
+    $rpcUrl = config('blockchain.rpc_url', 'http://127.0.0.1:8545');
+    $this->app->bind(BesuBlockchainInterface::class, function () use ($rpcUrl) {
+        return new RealBesuBlockchainService($rpcUrl);
+    });
+} else {
+    // Default to mock for development/testing
+    $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
+}
+```
 
 ---
 
+## Hyperledger Besu Local Network Setup
+
+This section explains how to run Hyperledger Besu on your local machine for development and testing.
+
+### 1. Prerequisites
+
+- **Java 21** (required for Besu 24.8.0)
+- **Docker** (optional, for containerized deployment)
+- **sufficient disk space** (at least 20GB for blockchain data)
+
+### 2. Install Besu
+
+```bash
+# Download from:
+# https://besu.hyperledger.org/releases/besu-24.8.0/
+
+# Verify installation
+besu --version
+# Should output: besu/v24.8.0/linux-x86_64/openjdk-java-21
+```
+
+### 3. Run Besu Locally (Development Mode)
+
+```bash
+# Create data directory
+mkdir -p ~/besu-data
+
+# Initialize with dev configuration
+besu --miner-enabled \
+     --miner-coinbase=0x0000000000000000000000000000000000000001 \
+     --rpc-http-enabled \
+     --rpc-http-api=ETH,NET,IBFT,ADMIN \
+     --rpc-http-host=0.0.0.0 \
+     --rpc-http-port=8545 \
+     --rpc-http-cors-origins="*" \
+     --network-id=9999 \
+     --chain-id=9999 \
+     --profile=dev \
+     --data-path=~/besu-data
+
+# Or use the provided start script in the itLogs project
+# (ensure you're in the besu-data directory)
+```
+
+### 4. Verify Besu is Running
+
+```bash
+# Check if node is listening
+curl -s -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}'
+
+# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x539"}
+
+# Check block number
+curl -s -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+
+# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x1"}
+```
+
+### 5. Required Packages
+
+```bash
+# Install web3.php for PHP integration
+composer require web3p/web3.php
+
+# Or via the project's composer.json (already included)
+# "web3p/web3.php": "^0.1.6"
+```
+
+### 6. Besu Configuration Files
+
+Create `~/besu-data/devnet-config.toml`:
+
+```toml
+[ibft]
+genesisAccounts = [
+  { "address": "0x0000000000000000000000000000000000000001", "balance": "0x2000000000000000000000000000000000000000000000000000000000000000" },
+  { "address": "0x0000000000000000000000000000000000000002", "balance": "0x200000000000000000000000000000000000000000000000000000000000000" },
+  { "address": "0x0000000000000000000000000000000000000003", "balance": "0x20000000000000000000000000000000000000000000000000000000000000" },
+  { "address": "0x0000000000000000000000000000000000000004", "balance": "0x200000000000000000000000000000000000000000000000000000000000000" }
+]
+blockValidators = [
+  "0x0000000000000000000000000000000000000001",
+  "0x000000000000000000000000000000000000002",
+  "0x000000000000000000000000000000000000003",
+  "0x0000000000000000000000000000000000000004"
+]
+blockValidatorPeriodSecs = 5
+epochLength = 30000
+```
+
+### 7. Stopping and Restarting Besu
+
+```bash
+# Stop the running Besu node
+# Find the process
+ps aux | grep besu
+
+# Kill it
+kill <PID>
+
+# Or use Ctrl+C in the terminal where it's running
+
+# To restart, run the same command again
+```
+
+---
+
+## Full Development Workflow
+
+### 1. Start Besu
+
+```bash
+# In one terminal
+cd ~/besu-data
+besu --miner-enabled --miner-coinbase=0x00000000000000000000000000000000000000001 \
+     --rpc-http-enabled --rpc-http-api=ETH,NET,IBFT,ADMIN \
+     --rpc-http-host=0.0.0.0 --rpc-http-port=8545 \
+     --rpc-http-cors-origins="*" --network-id=9999 --chain-id=9999 --profile=dev --data-path=~/besu-data
+```
+
+### 2. Install Dependencies
+
+```bash
+cd itLogs
+composer install
+npm install
+```
+
+### 3. Configure Environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+# Set blockchain settings in .env
+echo "BLOCKCHAIN_USE_REAL=true" >> .env
+echo "BLOCKCHAIN_RPC_URL=http://127.0.0.1:8545" >> .env
+```
+
+### 4. Migrate & Build
+
+```bash
+php artisan migrate
+npm run dev
+```
+
+### 4. Deploy Contract
+
+```bash
+# Terminal 2
+npx hardhat compile
+npx hardhat run scripts/deploy_eggbatch.js --network besu
+# Note the contract address
+
+# Terminal 3 (or same after deployment)
+# Update .env or config if needed to point to contract
+```
+
+### 5. Serve the Application
+
+```bash
+php artisan serve
+# Visit: http://localhost:8000
+```
+
+### 6. Test the Full Flow
+
+1. **Create a batch** - Use the farm workspace or API
+2. **Verify hash anchoring** - The batch hash is computed from DB fields and anchored to Besu
+3. **Scan QR** - Verify the batch integrity by comparing live hash vs ledger hash
+4. **Transfer custody** - Distributor/retailer scans and transfers, hash is re-anchored
+
+---
+
+## Troubleshooting
+
+| Issue | Solution |
+|---|---|
+| **Besu not starting** | Ensure Java 21 is installed. Check `which java` |
+| **Connection refused (port 8545)** | Verify Besu is running. Check `curl http://127.0.0.1:8545` |
+| **Contract deployment fails** | Ensure `hardhat.config.js` network settings match your Besu config |
+| **Hash mismatch in verification** | Ensure the original hash was anchored when batch was created (`CreateEggBatchAction` / `TransferCustodyAction`) |
+| **Out of gas errors** | Increase gas limit in `hardhat.config.js` or adjust miner settings in Besu |
+
+---
+
+## Production Considerations
+
+- **Never run Besu with `--dev-permissioned` in production** - use proper permissioning
+- **Use a proper IBFT configuration** with multiple validators for block production resilience
+- **Set up private transaction privacy** if handling sensitive supply chain data
+- **Configure metrics and monitoring** (Prometheus endpoint on port 9545)
+- **Backup the data directory** (`~/besu-data`) regularly
+- **Use a proper RPC endpoint** with authentication for production deployments
+
+---
 
 <div align="center">
 

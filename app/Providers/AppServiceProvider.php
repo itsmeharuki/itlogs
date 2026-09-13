@@ -6,6 +6,7 @@ use App\Contracts\BesuBlockchainInterface;
 use App\Models\EggBatch;
 use App\Models\User;
 use App\Services\Blockchain\MockBesuBlockchainService;
+use App\Services\Blockchain\RealBesuBlockchainService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -20,9 +21,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Route all ledger reads/writes through the mock until a live Besu
-        // node is available. Swap this binding for a web3.php implementation.
-        $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
+        // Determine whether to use the real Besu node or the mock based on env
+        $useRealBesu = $this->app->environment('production') || 
+                       config('blockchain.use_real_besu', false);
+
+        if ($useRealBesu) {
+            $rpcUrl = config('blockchain.rpc_url', 'http://127.0.0.1:8545');
+            $this->app->bind(BesuBlockchainInterface::class, function () use ($rpcUrl) {
+                return new RealBesuBlockchainService($rpcUrl);
+            });
+        } else {
+            // Default to mock for development/testing
+            $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
+        }
     }
 
     /**
