@@ -515,6 +515,24 @@ php artisan serve
 
 ---
 
+
+
+
+## Development Team
+
+**The team behind itLogs — building supply chain transparency from farm to shelf.**
+
+* **Josh** – Lead Developer & Blockchain Engineer | [GitHub](https://github.com/itsmeharuki) • [LinkedIn](https://www.linkedin.com/in/joshuaesc/) • [Email](https://www.google.com/search?q=mailto%3Aescarezjohnjoshuamanalo%40gmail.com)
+* **Jem** – QA Engineer | [GitHub](https://github.com/jemzztone)
+* **Keizy** – Founder & Product Lead / Project Manager | [Facebook](https://www.facebook.com/keizy.aala.06)
+* **Lorence** – Frontend UI/UX Designer | [Facebook](https://www.facebook.com/Renzo.Renzlo)
+
+
+---
+
+
+
+
 <div align="center">
 
 **itLogs** — building supply chain transparency from farm to shelf.
