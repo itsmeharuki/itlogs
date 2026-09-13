@@ -44,6 +44,19 @@ if grep -q "APP_KEY=$" .env 2>/dev/null || grep -q "APP_KEY=\n" .env 2>/dev/null
     echo "🔑 Generated new APP_KEY"
 fi
 
+# ---- 3b. Blockchain configuration reminder ----
+echo "🔗 Checking blockchain configuration..."
+if grep -q "BLOCKCHAIN_USE_REAL=true" .env 2>/dev/null; then
+    RPC_URL=$(grep BLOCKCHAIN_RPC_URL .env 2>/dev/null | cut -d'=' -f2)
+    CONTRACT_ADDRESS=$(grep BLOCKCHAIN_CONTRACT_ADDRESS .env 2>/dev/null | cut -d'=' -f2)
+    if [ -z "$RPC_URL" ]; then
+        echo "⚠️  WARNING: BLOCKCHAIN_USE_REAL is true but BLOCKCHAIN_RPC_URL is not set in .env!"
+    fi
+    if [ -z "$CONTRACT_ADDRESS" ]; then
+        echo "⚠️  WARNING: BLOCKCHAIN_USE_REAL is true but BLOCKCHAIN_CONTRACT_ADDRESS is not set in .env!"
+    fi
+fi
+
 # ---- 4. Storage symlink ----
 echo "🔗 Setting up storage symlink..."
 php artisan storage:link --force 2>&1 || true
