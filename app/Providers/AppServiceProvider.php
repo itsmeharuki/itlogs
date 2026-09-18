@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\BesuBlockchainInterface;
+use App\Exceptions\BlockchainException;
 use App\Models\EggBatch;
 use App\Models\User;
 use App\Services\Blockchain\MockBesuBlockchainService;
@@ -21,19 +22,56 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Determine whether to use the real Besu node or the mock based on env
-        $useRealBesu = $this->app->environment('production') || 
-                       config('blockchain.use_real_besu', false);
+        // The binding is env-driven so behaviour is the same in every
+        // environment: BLOCKCHAIN_USE_REAL=true anchors to a live Besu node,
+        // otherwise the cache-backed mock keeps the app usable without one.
+        if (config('blockchain.use_real_besu', false)) {
+            $this->app->bind(BesuBlockchainInterface::class, function (): RealBesuBlockchainService {
+                $artifact = $this->publishedContract();
 
-        if ($useRealBesu) {
-            $rpcUrl = config('blockchain.rpc_url', 'http://127.0.0.1:8545');
-            $this->app->bind(BesuBlockchainInterface::class, function () use ($rpcUrl) {
-                return new RealBesuBlockchainService($rpcUrl);
+                /** @var array<int, array<string, mixed>> $abi */
+                $abi = is_array($artifact['abi'] ?? null) ? $artifact['abi'] : [];
+
+                return new RealBesuBlockchainService(
+                    rpcUrl: (string) config('blockchain.rpc_url'),
+                    chainId: (int) config('blockchain.chain_id'),
+                    fromAddress: (string) config('blockchain.from_address'),
+                    privateKey: (string) config('blockchain.private_key'),
+                    // The published artifact is authoritative: a container deploy
+                    // records the address there, so it never has to be copied
+                    // into .env. BLOCKCHAIN_CONTRACT_ADDRESS still wins when set.
+                    contractAddress: (string) (config('blockchain.contract_address') ?: ($artifact['address'] ?? '')),
+                    abi: $abi,
+                    timeout: (int) config('blockchain.rpc_timeout'),
+                    gasLimit: (int) config('blockchain.gas_limit'),
+                    receiptTimeout: (int) config('blockchain.receipt_timeout'),
+                );
             });
-        } else {
-            // Default to mock for development/testing
-            $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
+
+            return;
         }
+
+        $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
+    }
+
+    /**
+     * The published EggBatch artifact, written by scripts/deploy_eggbatch.js.
+     *
+     * @return array<string, mixed>
+     */
+    protected function publishedContract(): array
+    {
+        $path = base_path((string) config('blockchain.artifact_path'));
+
+        if (! is_file($path)) {
+            throw BlockchainException::notConfigured(
+                'the published EggBatch ABI — run `node scripts/deploy_eggbatch.js`'
+            );
+        }
+
+        $artifact = json_decode((string) file_get_contents($path), true);
+
+        return is_array($artifact) ? $artifact : [];
     }
 
     /**

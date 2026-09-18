@@ -1,0 +1,189 @@
+# =============================================================================
+# itLogs — full stack for local development and a single-command VPS deploy.
+#
+#   besu       Hyperledger Besu dev network (chain 1337)
+#   mysql      application database
+#   contracts  one-shot: compiles and deploys the EggBatch contract
+#   app        Laravel + Inertia/React (php-fpm)
+#   web        nginx front end
+#
+# Values are read from .env (copy .env.docker.example if you do not have one).
+# Anything defined under a service's `environment:` overrides .env, which is
+# what keeps the container network addresses correct.
+#
+#   docker compose up -d --build
+#
+# =============================================================================
+
+name: itlogs
+
+services:
+  # --------------------------------------------------------------------------
+  # Hyperledger Besu — the ledger.
+  #
+  # --network=dev ships a genesis with the pre-funded account below, enables
+  # instant mining and reports chain id 1337. Besu has no --chain-id flag, so
+  # BLOCKCHAIN_CHAIN_ID must be 1337 to match. --min-gas-price=0 is what allows
+  # the zero-priced anchoring transactions.
+  # --------------------------------------------------------------------------
+  besu:
+    image: hyperledger/besu:24.8.0
+    restart: unless-stopped
+    command:
+      - "--network=dev"
+      - "--miner-enabled"
+      - "--miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73"
+      - "--rpc-http-enabled"
+      - "--rpc-http-api=ETH,NET,WEB3"
+      - "--rpc-http-host=0.0.0.0"
+      - "--rpc-http-port=8545"
+      - "--rpc-http-cors-origins=all"
+      - "--host-allowlist=*"
+      - "--min-gas-price=0"
+      - "--data-path=/opt/besu/data"
+    volumes:
+      - besu-data:/opt/besu/data
+    ports:
+      # Published so you can curl the node, or point Hardhat at it from the host.
+      - "${BESU_RPC_PORT:-8545}:8545"
+    healthcheck:
+      # The image has no curl/wget/nc, but it does have bash.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8545' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # --------------------------------------------------------------------------
+  # MySQL — application database.
+  #
+  # Change DB_PASSWORD and DB_ROOT_PASSWORD in .env before exposing this host
+  # to the internet.
+  # --------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-itlogs}
+      MYSQL_USER: ${DB_USERNAME:-itlogs}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-itlogs_secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_secret}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  # --------------------------------------------------------------------------
+  # One-shot contract deploy.
+  #
+  # Waits for Besu, then deploys EggBatch and publishes the ABI + address to
+  # resources/blockchain/, which the app container mounts. Re-running it is
+  # safe: it skips while the recorded contract is still live on chain (use
+  # `docker compose run --rm contracts node scripts/deploy_eggbatch.js --force`
+  # to deploy a fresh instance).
+  # --------------------------------------------------------------------------
+  contracts:
+    build:
+      context: .
+      dockerfile: docker/contracts/Dockerfile
+    depends_on:
+      besu:
+        condition: service_healthy
+    environment:
+      BLOCKCHAIN_RPC_URL: http://besu:8545
+      BLOCKCHAIN_CHAIN_ID: ${BLOCKCHAIN_CHAIN_ID:-1337}
+      BLOCKCHAIN_FROM_ADDRESS: ${BLOCKCHAIN_FROM_ADDRESS:-0xfe3b557e8fb62b89f4916b721be55ceb828dbd73}
+      BLOCKCHAIN_PRIVATE_KEY: ${BLOCKCHAIN_PRIVATE_KEY:-0x8f2a55949038a9610f50fb23b5883af3b4ecb3c3bb792cbcefbd1542c692be63}
+    volumes:
+      - ./resources/blockchain:/app/resources/blockchain
+    restart: "no"
+
+  # --------------------------------------------------------------------------
+  # Laravel application (php-fpm).
+  # --------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      contracts:
+        condition: service_completed_successfully
+    env_file:
+      # Extra secrets (mail, Google, OpenRouter, ...) come from here.
+      - .env
+    environment:
+      # --- explicit overrides: these must NOT follow the host .env ---
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
+      APP_NAME: ${APP_NAME:-ItLogs}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-itlogs}
+      DB_USERNAME: ${DB_USERNAME:-itlogs}
+      DB_PASSWORD: ${DB_PASSWORD:-itlogs_secret}
+
+      # Container hostnames, not 127.0.0.1.
+      BLOCKCHAIN_USE_REAL: "true"
+      BLOCKCHAIN_RPC_URL: http://besu:8545
+      BLOCKCHAIN_CHAIN_ID: ${BLOCKCHAIN_CHAIN_ID:-1337}
+      # Blanked on purpose so a host .env cannot leak a contract address that
+      # only exists on the host's chain. The backend reads the address from the
+      # artifact the `contracts` service publishes.
+      BLOCKCHAIN_CONTRACT_ADDRESS: ""
+    volumes:
+      # Built assets, shared read-only with nginx.
+      - itlogs-public:/var/www/html/public
+      # Logs, framework cache and sessions survive container restarts.
+      - itlogs-storage:/var/www/html/storage
+      # ABI + deployed address published by the `contracts` service.
+      - ./resources/blockchain:/var/www/html/resources/blockchain:ro
+
+  # --------------------------------------------------------------------------
+  # nginx — the front end.
+  # --------------------------------------------------------------------------
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # Same assets and storage the app writes, so /storage/* resolves.
+      - itlogs-public:/var/www/html/public:ro
+      - itlogs-storage:/var/www/html/storage:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  besu-data:
+  mysql-data:
+  itlogs-public:
+  itlogs-storage:

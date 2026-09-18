@@ -1,5 +1,9 @@
 /.phpunit.cache
+/artifacts
 /bootstrap/cache
+/cache
+# JVM flight recordings Besu dumps into the working directory on exit
+*.jfr
 /bootstrap/ssr
 /node_modules
 /public/fonts-manifest.dev.json

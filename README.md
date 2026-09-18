@@ -273,45 +273,56 @@ The contract `contracts/EggBatch.sol` provides on-chain anchoring:
 # Compile the contract
 npx hardhat compile
 
-# Deploy to local Besu network
-npx hardhat run scripts/deploy_eggbatch.js --network besu
+# Deploy it, publish the ABI, and write the address into .env
+node scripts/deploy_eggbatch.js
 
 # Expected output:
-# Deploying the EggBatch contract...
-# EggBatch contract deployed to: 0xAbC123... (your contract address)
-# Transaction hash: 0xTransactionHash...
+# Deploying EggBatch
+#   rpc      : http://127.0.0.1:8545
+#   chainId  : 1337
+#   account  : 0xFE3B557E8Fb62b89F4916B721be55cEb828dBd73
+#   contract : 0x... (your contract address)
+#   published: resources/blockchain/EggBatch.json
+#   .env     : BLOCKCHAIN_CONTRACT_ADDRESS=0x...
 ```
+
+The script fills in any missing `BLOCKCHAIN_*` keys in `.env` and flips
+`BLOCKCHAIN_USE_REAL` to `true`, so it is the single step that wires the
+backend to the chain.
 
 **5. Interact with the Deployed Contract**
 
 ```bash
-# Check contract status
-npx hardhat verify --network besu <CONTRACT_ADDRESS>
+# Confirm the contract code is on chain (non-empty result = deployed)
+curl -s -X POST http://127.0.0.1:8545 \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"eth_getCode","params":["<CONTRACT_ADDRESS>","latest"],"id":1}'
 
-# Call a view function
-npx hardhat console --network besu
-# > await eggBatch.getBatchStateHash(1);
-# > await eggBatch.isHealthy();
+# Confirm the backend is bound to the live service rather than the mock
+php artisan tinker --execute 'echo get_class(app(App\Contracts\BesuBlockchainInterface::class));'
+# App\Services\Blockchain\RealBesuBlockchainService
 ```
 
 **6. Laravel Integration**
 
-Update `app/Providers/AppServiceProvider.php` to bind the real implementation:
+The binding is driven purely by `BLOCKCHAIN_USE_REAL` — no code change is
+needed to switch networks:
 
-```php
-// In the register() method, when using real Besu:
-$useRealBesu = $this->app->environment('production') || config('blockchain.use_real_besu', false);
+- `true` → `RealBesuBlockchainService` (signs and sends real transactions)
+- `false` → `MockBesuBlockchainService` (cache-backed, no node required)
 
-if ($useRealBesu) {
-    $rpcUrl = config('blockchain.rpc_url', 'http://127.0.0.1:8545');
-    $this->app->bind(BesuBlockchainInterface::class, function () use ($rpcUrl) {
-        return new RealBesuBlockchainService($rpcUrl);
-    });
-} else {
-    // Default to mock for development/testing
-    $this->app->bind(BesuBlockchainInterface::class, MockBesuBlockchainService::class);
-}
-```
+`phpunit.xml` pins `BLOCKCHAIN_USE_REAL=false`, so the test suite never tries
+to reach a node.
+
+**7. How transactions are signed**
+
+Besu does **not** implement `eth_sendTransaction` — it always returns
+`The method eth_sendTransaction is not supported. Use eth_sendRawTransaction`.
+The service therefore signs each transaction locally with
+`kornrunner/ethereum-offline-raw-tx` using `BLOCKCHAIN_PRIVATE_KEY`, and
+submits it with `eth_sendRawTransaction`. Every anchor then waits for the
+receipt, so a reverted transaction rolls the batch write back instead of
+recording an unproven hash.
 
 ---
 
@@ -339,24 +350,27 @@ besu --version
 ### 3. Run Besu Locally (Development Mode)
 
 ```bash
-# Create data directory
+# Create a fresh data directory. Keep it on the native filesystem: a Besu data
+# directory on a Windows mount (/mnt/c) is slow enough to fail on startup.
 mkdir -p ~/besu-data
 
-# Initialize with dev configuration
-besu --miner-enabled \
-     --miner-coinbase=0x0000000000000000000000000000000000000001 \
+# Start Besu's built-in dev network. Notes:
+#   --network=dev ships its own genesis with the pre-funded account below, so
+#     no genesis.json or config TOML file is required.
+#   The dev network's chain id is 1337 (confirm with eth_chainId). Besu has no
+#     --chain-id flag, so 9999 cannot be forced.
+#   --min-gas-price=0 accepts the zero-priced anchoring transactions.
+besu --network=dev \
+     --miner-enabled \
+     --miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73 \
      --rpc-http-enabled \
-     --rpc-http-api=ETH,NET,IBFT,ADMIN \
-     --rpc-http-host=0.0.0.0 \
+     --rpc-http-api=ETH,NET,WEB3 \
+     --rpc-http-host=127.0.0.1 \
      --rpc-http-port=8545 \
-     --rpc-http-cors-origins="*" \
-     --network-id=9999 \
-     --chain-id=9999 \
-     --profile=dev \
+     --rpc-http-cors-origins=all \
+     --host-allowlist='*' \
+     --min-gas-price=0 \
      --data-path=~/besu-data
-
-# Or use the provided start script in the itLogs project
-# (ensure you're in the besu-data directory)
 ```
 
 ### 4. Verify Besu is Running
@@ -367,7 +381,8 @@ curl -s -X POST http://127.0.0.1:8545 \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}'
 
-# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x539"}
+# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x539"}  (0x539 = 1337)
+# Note: this is NOT 9999, despite what earlier revisions of this file claimed.
 
 # Check block number
 curl -s -X POST http://127.0.0.1:8545 \
@@ -389,7 +404,13 @@ composer require web3p/web3.php
 
 ### 6. Besu Configuration Files
 
-Create `~/besu-data/devnet-config.toml`:
+**Not needed for the dev network.** `--network=dev` supplies its own genesis,
+so no `genesis.json` or TOML file is read. The block below is also not a valid
+Besu config file — IBFT settings belong in a genesis file's `config.ibft2`
+section — and was never used. It is kept only as a starting point if a
+permissioned network is built later.
+
+Legacy example (`devnet-config.toml`):
 
 ```toml
 [ibft]
@@ -432,11 +453,12 @@ kill <PID>
 
 ```bash
 # In one terminal
-cd ~/besu-data
-besu --miner-enabled --miner-coinbase=0x00000000000000000000000000000000000000001 \
-     --rpc-http-enabled --rpc-http-api=ETH,NET,IBFT,ADMIN \
-     --rpc-http-host=0.0.0.0 --rpc-http-port=8545 \
-     --rpc-http-cors-origins="*" --network-id=9999 --chain-id=9999 --profile=dev --data-path=~/besu-data
+besu --network=dev --miner-enabled \
+     --miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73 \
+     --rpc-http-enabled --rpc-http-api=ETH,NET,WEB3 \
+     --rpc-http-host=127.0.0.1 --rpc-http-port=8545 \
+     --rpc-http-cors-origins=all --host-allowlist='*' --min-gas-price=0 \
+     --data-path=~/besu-data
 ```
 
 ### 2. Install Dependencies
@@ -452,10 +474,20 @@ npm install
 ```bash
 cp .env.example .env
 php artisan key:generate
-# Set blockchain settings in .env
-echo "BLOCKCHAIN_USE_REAL=true" >> .env
-echo "BLOCKCHAIN_RPC_URL=http://127.0.0.1:8545" >> .env
 ```
+
+The blockchain settings are written by the deploy step below; you only need to
+touch `.env` yourself if you run a permissioned network instead of the dev
+network. The relevant keys are:
+
+| Key | Dev network value |
+|---|---|
+| `BLOCKCHAIN_USE_REAL` | `true` |
+| `BLOCKCHAIN_RPC_URL` | `http://127.0.0.1:8545` |
+| `BLOCKCHAIN_CHAIN_ID` | `1337` (must match the node exactly) |
+| `BLOCKCHAIN_FROM_ADDRESS` | `0xfe3b557e8fb62b89f4916b721be55ceb828dbd73` |
+| `BLOCKCHAIN_PRIVATE_KEY` | the pre-funded dev account's key |
+| `BLOCKCHAIN_CONTRACT_ADDRESS` | written by `scripts/deploy_eggbatch.js` |
 
 ### 4. Migrate & Build
 
@@ -469,11 +501,9 @@ npm run dev
 ```bash
 # Terminal 2
 npx hardhat compile
-npx hardhat run scripts/deploy_eggbatch.js --network besu
-# Note the contract address
-
-# Terminal 3 (or same after deployment)
-# Update .env or config if needed to point to contract
+node scripts/deploy_eggbatch.js
+# Publishes resources/blockchain/EggBatch.json and writes the contract
+# address into .env — no manual editing needed.
 ```
 
 ### 5. Serve the Application
@@ -497,10 +527,13 @@ php artisan serve
 | Issue | Solution |
 |---|---|
 | **Besu not starting** | Ensure Java 21 is installed. Check `which java` |
-| **Connection refused (port 8545)** | Verify Besu is running. Check `curl http://127.0.0.1:8545` |
-| **Contract deployment fails** | Ensure `hardhat.config.js` network settings match your Besu config |
-| **Hash mismatch in verification** | Ensure the original hash was anchored when batch was created (`CreateEggBatchAction` / `TransferCustodyAction`) |
-| **Out of gas errors** | Increase gas limit in `hardhat.config.js` or adjust miner settings in Besu |
+| **Connection refused (port 8545)** | The node is not running, or `--rpc-http-enabled` is missing. Check `curl -s -X POST http://127.0.0.1:8545 -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}'` |
+| **Besu dies shortly after start** | Do not put the data directory on a Windows mount (`/mnt/c/...`). Keep it on the native filesystem, e.g. `~/besu-data`. |
+| **`The method eth_sendTransaction is not supported`** | Expected — Besu only accepts pre-signed transactions. The service already signs locally and sends via `eth_sendRawTransaction`. |
+| **`Wrong chainId`** | `BLOCKCHAIN_CHAIN_ID` must match `eth_chainId` exactly. `--network=dev` is **1337**, not 9999. |
+| **Deployment reverts and consumes the full gas limit** | The contract was compiled for Shanghai. Besu's dev network is pre-Merge ethash, so `evmVersion` must stay `paris` in `hardhat.config.js`. |
+| **Hash mismatch in verification** | The batch was anchored under a different state. Re-anchor by creating/transferring through `CreateEggBatchAction` / `TransferCustodyAction` rather than editing rows directly. |
+| **Anchoring fails while the node is up** | Read the message: it names the failing call. Every anchor waits for its receipt, so a reverted transaction is reported instead of silently stored. |
 
 ---
 
