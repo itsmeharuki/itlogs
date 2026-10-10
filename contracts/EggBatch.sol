@@ -17,6 +17,36 @@ pragma solidity ^0.8.24;
  * written to the ledger.
  */
 contract EggBatch {
+    address public owner;
+    mapping(address => bool) public writers;
+    event WriterUpdated(address indexed writer, bool allowed);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+
+    constructor() {
+        owner = msg.sender;
+        writers[msg.sender] = true;
+        emit WriterUpdated(msg.sender, true);
+    }
+
+    modifier onlyWriter() {
+        require(writers[msg.sender], "Unauthorized writer");
+        _;
+    }
+
+    function setWriter(address writer, bool allowed) external {
+        require(msg.sender == owner, "Only owner");
+        require(writer != address(0), "Zero address");
+        writers[writer] = allowed;
+        emit WriterUpdated(writer, allowed);
+    }
+
+    // Ownership and write access are separate; revoke old writers explicitly.
+    function transferOwnership(address newOwner) external {
+        require(msg.sender == owner, "Only owner");
+        require(newOwner != address(0), "Zero address");
+        emit OwnershipTransferred(owner, newOwner);
+        owner = newOwner;
+    }
     struct BatchRecord {
         bytes32 stateHash;
         uint256 timestamp;
@@ -69,7 +99,7 @@ contract EggBatch {
         bytes32 _stateHash,
         uint256 _quantity,
         string calldata _action
-    ) external {
+    ) external onlyWriter {
         require(bytes(_batchId).length > 0, "batchId required");
         require(!batchAnchored[_batchId], "Batch already anchored");
 
@@ -99,7 +129,7 @@ contract EggBatch {
         bytes32 _stateHash,
         uint256 _quantity,
         string calldata _action
-    ) external {
+    ) external onlyWriter {
         require(batchAnchored[_batchId], "Unknown batch");
 
         BatchRecord storage record = batchRecords[_batchId];
@@ -123,7 +153,7 @@ contract EggBatch {
         string calldata _batchId,
         bytes32 _stateHash,
         string calldata _action
-    ) external {
+    ) external onlyWriter {
         require(batchAnchored[_batchId], "Unknown batch");
 
         BatchRecord storage record = batchRecords[_batchId];

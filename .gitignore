@@ -18,6 +18,9 @@
 .DS_Store
 .env
 .env.backup
+.env.*.local
+/resources/blockchain/docker/
+/resources/blockchain/*.backup.json
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

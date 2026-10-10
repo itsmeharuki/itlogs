@@ -8,13 +8,14 @@
  *   node scripts/deploy_eggbatch.js            # skips if already deployed
  *   node scripts/deploy_eggbatch.js --force    # always deploys again
  *
- * Settings are resolved from the process environment first (how docker-compose
- * passes them), then from .env, then from the dev-network defaults below. The
+ * Settings are resolved from process environment, then BLOCKCHAIN_ENV_FILE/.env.
+ * The public signing-key fallback requires --dev. The
  * pre-funded dev account key is published by Hyperledger and is only valid on
  * the local dev network.
  *
  * Writes:
- *   resources/blockchain/EggBatch.json  ABI + deployed address (the source of
+ *   BLOCKCHAIN_ARTIFACT_PATH (default resources/blockchain/EggBatch.json)
+ *                                       ABI + deployed address (the source of
  *                                       truth the backend reads)
  *   .env                                BLOCKCHAIN_CONTRACT_ADDRESS, when the
  *                                       file exists (host runs only)
@@ -22,11 +23,12 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { JsonRpcProvider, Wallet, ContractFactory, formatEther } from "ethers";
+import { JsonRpcProvider, Wallet, ContractFactory, Contract, FetchRequest, formatEther, keccak256 } from "ethers";
+import { envPath as selectedEnvPath, artifactPath as selectedArtifactPath } from './blockchain-config.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const envPath = resolve(root, ".env");
-const artifactOut = resolve(root, "resources/blockchain/EggBatch.json");
+const envPath = selectedEnvPath;
+const artifactOut = selectedArtifactPath;
 const force = process.argv.includes("--force");
 
 /** Hyperledger's pre-funded dev-network account. Not a secret; dev only. */
@@ -61,7 +63,10 @@ const envFile = readEnvFile();
 
 /** Process environment wins, so containers can override the checked-in file. */
 function setting(key) {
-  return process.env[key]?.trim() || envFile[key]?.trim() || DEV_DEFAULTS[key] || "";
+  const value = process.env[key] ?? envFile[key];
+  if (value?.trim()) return value.trim();
+  if (key === 'BLOCKCHAIN_PRIVATE_KEY' && !process.argv.includes('--dev')) return '';
+  return DEV_DEFAULTS[key] || '';
 }
 
 /**
@@ -92,7 +97,7 @@ function upsertEnv(changes) {
 }
 
 /**
- * On a host run, fill in any connection settings the app still needs. Container
+ * On a host run, persist the verified connection settings. Container
  * runs get these from docker-compose instead, so nothing is written there.
  */
 function provisionEnvDefaults() {
@@ -101,7 +106,7 @@ function provisionEnvDefaults() {
   }
 
   const missing = Object.fromEntries(
-    CONNECTION_KEYS.filter((key) => (envFile[key] ?? "") === "").map((key) => [key, DEV_DEFAULTS[key]]),
+    CONNECTION_KEYS.map((key) => [key, setting(key)]),
   );
 
   if (Object.keys(missing).length === 0) {
@@ -110,7 +115,7 @@ function provisionEnvDefaults() {
 
   upsertEnv(missing);
   Object.assign(envFile, missing);
-  console.log(`Provisioned .env defaults: ${Object.keys(missing).join(", ")}`);
+  console.log('Saved verified blockchain connection settings (key values omitted).');
 }
 
 /** The address already recorded in a previous deploy, if any. */
@@ -129,8 +134,6 @@ function publishedContract() {
 }
 
 async function main() {
-  provisionEnvDefaults();
-
   const rpcUrl = setting("BLOCKCHAIN_RPC_URL");
   const chainId = Number(setting("BLOCKCHAIN_CHAIN_ID"));
   const privateKey = setting("BLOCKCHAIN_PRIVATE_KEY");
@@ -143,11 +146,23 @@ async function main() {
     );
   }
 
-  const provider = new JsonRpcProvider(rpcUrl, { chainId, name: "besu" }, { staticNetwork: true });
+  if (setting('APP_ENV') === 'production' && privateKey.replace(/^0x/, '').toLowerCase() === DEV_DEFAULTS.BLOCKCHAIN_PRIVATE_KEY.slice(2)) {
+    throw new Error('Production cannot use the public Besu development key.');
+  }
+  if (process.argv.includes('--dev') && (chainId !== 1337 || !['127.0.0.1', 'localhost', 'besu'].includes(new URL(rpcUrl).hostname))) {
+    throw new Error('--dev requires a local chain 1337 endpoint.');
+  }
+  const request = new FetchRequest(rpcUrl);
+  request.timeout = 10000;
+  const provider = new JsonRpcProvider(request, { chainId, name: "besu" }, { staticNetwork: true });
+  const wallet = new Wallet(privateKey, provider);
+  if (wallet.address.toLowerCase() !== setting('BLOCKCHAIN_FROM_ADDRESS').toLowerCase()) {
+    throw new Error('BLOCKCHAIN_FROM_ADDRESS does not match the signing key.');
+  }
 
   let liveChainId;
   try {
-    liveChainId = Number((await provider.getNetwork()).chainId);
+    liveChainId = Number(await provider.send("eth_chainId", []));
   } catch (error) {
     throw new Error(
       `Cannot reach a Besu node at ${rpcUrl} (${error.message}).\n` +
@@ -165,11 +180,24 @@ async function main() {
   // Deploying again would leave the app pointing at a brand new contract and
   // orphan the anchors already on the old one, so skip when still live.
   const existing = publishedContract();
+  const configuredAddress = setting('BLOCKCHAIN_CONTRACT_ADDRESS');
+  if (!force && configuredAddress && configuredAddress.toLowerCase() !== existing?.address?.toLowerCase()) {
+    throw new Error('Environment and artifact addresses differ; restore/reconcile deployment metadata first.');
+  }
 
   if (existing && !force) {
+    if (existing.chainId !== chainId) throw new Error('Artifact belongs to a different chain; use a separate BLOCKCHAIN_ARTIFACT_PATH.');
     const code = await provider.getCode(existing.address);
 
     if (code && code !== "0x") {
+      await new Contract(existing.address, existing.abi, provider).totalBatches();
+      if (existing.runtimeCodeHash && existing.runtimeCodeHash !== keccak256(code)) throw new Error('Published runtime bytecode hash mismatch.');
+      const compiledPath = resolve(root, 'artifacts/contracts/EggBatch.sol/EggBatch.json');
+      if (existsSync(compiledPath) && JSON.parse(readFileSync(compiledPath, 'utf8')).deployedBytecode.toLowerCase() !== code.toLowerCase()) {
+        console.warn('Existing bytecode differs from compiled source; no automatic upgrade. See the migration guide.');
+      }
+      provisionEnvDefaults();
+      upsertEnvIfPresent(existing.address);
       console.log("EggBatch is already deployed — nothing to do.");
       console.log(`  contract : ${existing.address}`);
       console.log(`  chainId  : ${existing.chainId}`);
@@ -177,7 +205,7 @@ async function main() {
       return;
     }
 
-    console.log("Previous contract is gone from this chain — deploying a new one.");
+    throw new Error('Recorded contract is missing. Verify RPC/data directory. --force creates an empty ledger.');
   }
 
   const artifactPath = resolve(root, "artifacts/contracts/EggBatch.sol/EggBatch.json");
@@ -186,7 +214,6 @@ async function main() {
   }
 
   const artifact = JSON.parse(readFileSync(artifactPath, "utf8"));
-  const wallet = new Wallet(privateKey, provider);
 
   const balance = await provider.getBalance(wallet.address);
 
@@ -196,7 +223,7 @@ async function main() {
   console.log(`  account  : ${wallet.address}`);
   console.log(`  balance  : ${formatEther(balance)} ETH`);
 
-  if (balance === 0n) {
+  if (balance === 0n && chainId === 1337) {
     throw new Error(
       `Account ${wallet.address} has no balance on chain ${chainId}. ` +
         "Use the pre-funded Besu dev account (0xfe3b557e8fb62b89f4916b721be55ceb828dbd73).",
@@ -204,12 +231,14 @@ async function main() {
   }
 
   const factory = new ContractFactory(artifact.abi, artifact.bytecode, wallet);
+  if (existing) writeFileSync(`${artifactOut}.${Date.now()}.backup.json`, readFileSync(artifactOut));
 
   // Gas is free on the dev network, so anchoring costs nothing.
   const contract = await factory.deploy({ gasLimit, gasPrice: 0n });
 
   console.log(`  tx       : ${contract.deploymentTransaction().hash}`);
-  await contract.waitForDeployment();
+  const receipt = await provider.waitForTransaction(contract.deploymentTransaction().hash, 1, 120000);
+  if (!receipt || receipt.status !== 1) throw new Error('Deployment failed/timed out; inspect the transaction before retrying.');
 
   const address = await contract.getAddress();
   console.log(`  contract : ${address}`);
@@ -223,6 +252,10 @@ async function main() {
         address,
         chainId,
         deployedAt: new Date().toISOString(),
+        transactionHash: receipt.hash,
+        blockNumber: receipt.blockNumber,
+        deployer: wallet.address,
+        runtimeCodeHash: keccak256(await provider.getCode(address)),
         abi: artifact.abi,
       },
       null,
@@ -230,9 +263,10 @@ async function main() {
     )}\n`,
   );
 
-  console.log("  published: resources/blockchain/EggBatch.json");
+  console.log(`  published: ${artifactOut}`);
 
   if (existsSync(envPath)) {
+    provisionEnvDefaults();
     upsertEnv({ BLOCKCHAIN_USE_REAL: "true", BLOCKCHAIN_CONTRACT_ADDRESS: address });
     console.log("  .env     : BLOCKCHAIN_USE_REAL=true");
     console.log(`  .env     : BLOCKCHAIN_CONTRACT_ADDRESS=${address}`);
@@ -245,7 +279,11 @@ async function main() {
   console.log("\nDone — the backend is now wired to this contract.");
 }
 
-main().catch((error) => {
+function upsertEnvIfPresent(address) {
+  if (existsSync(envPath)) upsertEnv({ BLOCKCHAIN_USE_REAL: 'true', BLOCKCHAIN_CONTRACT_ADDRESS: address });
+}
+
+main().then(() => process.exit(0)).catch((error) => {
   console.error(`\nDeployment failed: ${error.message}`);
   process.exit(1);
 });

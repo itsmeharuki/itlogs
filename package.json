@@ -3,6 +3,10 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "blockchain:compile": "hardhat compile",
+        "blockchain:deploy": "node scripts/deploy_eggbatch.js",
+        "blockchain:check": "node scripts/check_blockchain.js",
+        "blockchain:test": "npm run blockchain:compile && node --test --test-concurrency=1 tests/blockchain/*.test.js",
         "build": "vite build",
         "build:ssr": "vite build && vite build --ssr",
         "dev": "vite",

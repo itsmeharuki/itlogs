@@ -1,5 +1,5 @@
 # =============================================================================
-# itLogs — full stack for local development and a single-command VPS deploy.
+# itLogs — development/demo stack. Production: docs/PRODUCTION_DEPLOYMENT.md.
 #
 #   besu       Hyperledger Besu dev network (chain 1337)
 #   mysql      application database
@@ -37,7 +37,6 @@ services:
       - "--rpc-http-api=ETH,NET,WEB3"
       - "--rpc-http-host=0.0.0.0"
       - "--rpc-http-port=8545"
-      - "--rpc-http-cors-origins=all"
       - "--host-allowlist=*"
       - "--min-gas-price=0"
       - "--data-path=/opt/besu/data"
@@ -45,7 +44,7 @@ services:
       - besu-data:/opt/besu/data
     ports:
       # Published so you can curl the node, or point Hardhat at it from the host.
-      - "${BESU_RPC_PORT:-8545}:8545"
+      - "127.0.0.1:${BESU_RPC_PORT:-8545}:8545"
     healthcheck:
       # The image has no curl/wget/nc, but it does have bash.
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8545' || exit 1"]
@@ -103,6 +102,8 @@ services:
         condition: service_healthy
     environment:
       BLOCKCHAIN_RPC_URL: http://besu:8545
+      APP_ENV: local
+      BLOCKCHAIN_ARTIFACT_PATH: resources/blockchain/docker/EggBatch.json
       BLOCKCHAIN_CHAIN_ID: ${BLOCKCHAIN_CHAIN_ID:-1337}
       BLOCKCHAIN_FROM_ADDRESS: ${BLOCKCHAIN_FROM_ADDRESS:-0xfe3b557e8fb62b89f4916b721be55ceb828dbd73}
       BLOCKCHAIN_PRIVATE_KEY: ${BLOCKCHAIN_PRIVATE_KEY:-0x8f2a55949038a9610f50fb23b5883af3b4ecb3c3bb792cbcefbd1542c692be63}
@@ -129,7 +130,7 @@ services:
       - .env
     environment:
       # --- explicit overrides: these must NOT follow the host .env ---
-      APP_ENV: production
+      APP_ENV: local
       APP_DEBUG: "false"
       APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
       APP_NAME: ${APP_NAME:-ItLogs}
@@ -147,6 +148,9 @@ services:
       BLOCKCHAIN_USE_REAL: "true"
       BLOCKCHAIN_RPC_URL: http://besu:8545
       BLOCKCHAIN_CHAIN_ID: ${BLOCKCHAIN_CHAIN_ID:-1337}
+      BLOCKCHAIN_FROM_ADDRESS: ${BLOCKCHAIN_FROM_ADDRESS:-0xfe3b557e8fb62b89f4916b721be55ceb828dbd73}
+      BLOCKCHAIN_PRIVATE_KEY: ${BLOCKCHAIN_PRIVATE_KEY:-0x8f2a55949038a9610f50fb23b5883af3b4ecb3c3bb792cbcefbd1542c692be63}
+      BLOCKCHAIN_ARTIFACT_PATH: resources/blockchain/docker/EggBatch.json
       # Blanked on purpose so a host .env cannot leak a contract address that
       # only exists on the host's chain. The backend reads the address from the
       # artifact the `contracts` service publishes.

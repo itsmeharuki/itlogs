@@ -144,14 +144,14 @@ itLogs anchors every batch event on **Hyperledger Besu**, an enterprise-grade, E
 ### How anchoring works today
 
 - **`BesuBlockchainInterface`** (contract) — the single abstraction for ledger reads/writes.
-- **`MockBesuBlockchainService`** — the current implementation. It emulates the Besu ledger in the application cache with deterministic `0x…` transaction hashes, so the full dynamic-verification pipeline can be developed and demoed **without a live Besu RPC node**.
-- **Swapping to a live network** — because all domain code depends only on the contract, connecting a real Besu node is a one-line change in `AppServiceProvider`: bind a `web3.php`-backed implementation to the same interface. No domain code changes required.
+- **`RealBesuBlockchainService`** — selected by `BLOCKCHAIN_USE_REAL=true`; signs transactions locally, submits them to Besu, and waits for receipts.
+- **`MockBesuBlockchainService`** — selected when `BLOCKCHAIN_USE_REAL=false`; emulates the ledger in application cache for offline development. No provider code edits are needed to switch implementations.
 
 ### Dynamic hashing (no static hashes stored)
 
 - **`DynamicHashService`** recomputes a canonical **SHA-256 hash** over every integrity-critical batch field (IDs, dates, quantities, grades, flock/health details, status).
 - The hash is **never persisted in MySQL** — it is computed on demand and compared against the anchor committed to the ledger at mint time.
-- Result: any direct database modification is instantly detectable during verification.
+- Changes to fields included in the canonical hash are detectable when compared with the latest valid on-chain anchor. This does not validate the truth of the original input or protect fields outside the hash.
 
 ---
 
@@ -208,348 +208,96 @@ php artisan serve
 
 ## Smart Contract & Hardhat Setup
 
-This section explains how to deploy and interact with the Solidity smart contract that powers the blockchain anchoring in itLogs, and how to configure Hyperledger Besu for local development.
+The repository already contains **Hardhat 3**, Solidity `contracts/EggBatch.sol`, ethers deployment tooling, and Laravel's signed Besu integration. Use the checked-in configuration; do not initialize another Hardhat project.
 
-### Hardhat Installation & Setup
-
-**1. Install Hardhat**
-
-```bash
-# From the project root
-cd itLogs
-
-# Initialize Hardhat (if not already done)
-npm init hardhat@latest
-
-# Or install Hardhat as a dev dependency
-npm install --save-dev hardhat
-
-# Install the Toolbox bundle (recommended)
-npm install --save-dev @nomicfoundation/hardhat-toolbox
+```powershell
+npm ci
+npm run blockchain:compile
+npm run blockchain:deploy -- --dev
+php artisan config:clear
+npm run blockchain:check
+php scripts/check_blockchain.php
 ```
 
-**2. Hardhat Configuration**
+Start Besu first using the commands below. `--dev` permits the public test key only for local chain 1337. Deployment validates the live chain and signer, preserves existing contracts, and publishes ABI/address metadata. A missing recorded contract causes an error so an incorrect data directory cannot silently create an empty replacement.
 
-Create or update `hardhat.config.js`:
+**Existing data:** the workstation's contract `0xa50a51c09a5c451C52BB714527E1974b686D8e77` had three batches at inspection and remains selected. It is a legacy unrestricted contract. The updated source restricts writes to authorized accounts; recompiling does not upgrade an existing contract. `npm run blockchain:test` tests the updated contract in an isolated deployment without changing the app's existing anchors.
 
-```javascript
-/** @type import('hardhat/config').HardhatUserConfig */
-module.exports = {
-  solidity: "0.8.24",
-  networks: {
-    // Local Besu network (default dev network)
-    localhost: {
-      url: "http://127.0.0.1:8545",
-      chainId: 31337,
-    },
-    // Your custom Besu network
-    besu: {
-      url: "http://127.0.0.1:8545", // or your RPC endpoint
-      chainId: 9999,
-      gas: "auto",
-      gasPrice: "auto",
-    },
-  },
-};
-```
-
-**3. The Solidity Contract**
-
-The contract `contracts/EggBatch.sol` provides on-chain anchoring:
-
-```solidity
-// Key functions:
-// - createBatch(bytes32 _stateHash, uint256 _quantity, string calldata _action)
-// - transferBatch(uint256 _batchId, bytes32 _stateHash, address _from, address _to, uint256 _quantity, string calldata _action)
-// - recallBatch(uint256 _batchId, bytes32 _stateHash, address _actor, string calldata _action)
-// - getBatchStateHash(uint256 _batchId) view
-// - getTransactions(uint256 _batchId) view
-// - isHealthy() view
-```
-
-**4. Deploy the Contract**
-
-```bash
-# Compile the contract
-npx hardhat compile
-
-# Deploy it, publish the ABI, and write the address into .env
-node scripts/deploy_eggbatch.js
-
-# Expected output:
-# Deploying EggBatch
-#   rpc      : http://127.0.0.1:8545
-#   chainId  : 1337
-#   account  : 0xFE3B557E8Fb62b89F4916B721be55cEb828dBd73
-#   contract : 0x... (your contract address)
-#   published: resources/blockchain/EggBatch.json
-#   .env     : BLOCKCHAIN_CONTRACT_ADDRESS=0x...
-```
-
-The script fills in any missing `BLOCKCHAIN_*` keys in `.env` and flips
-`BLOCKCHAIN_USE_REAL` to `true`, so it is the single step that wires the
-backend to the chain.
-
-**5. Interact with the Deployed Contract**
-
-```bash
-# Confirm the contract code is on chain (non-empty result = deployed)
-curl -s -X POST http://127.0.0.1:8545 \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"eth_getCode","params":["<CONTRACT_ADDRESS>","latest"],"id":1}'
-
-# Confirm the backend is bound to the live service rather than the mock
-php artisan tinker --execute 'echo get_class(app(App\Contracts\BesuBlockchainInterface::class));'
-# App\Services\Blockchain\RealBesuBlockchainService
-```
-
-**6. Laravel Integration**
-
-The binding is driven purely by `BLOCKCHAIN_USE_REAL` — no code change is
-needed to switch networks:
-
-- `true` → `RealBesuBlockchainService` (signs and sends real transactions)
-- `false` → `MockBesuBlockchainService` (cache-backed, no node required)
-
-`phpunit.xml` pins `BLOCKCHAIN_USE_REAL=false`, so the test suite never tries
-to reach a node.
-
-**7. How transactions are signed**
-
-Besu does **not** implement `eth_sendTransaction` — it always returns
-`The method eth_sendTransaction is not supported. Use eth_sendRawTransaction`.
-The service therefore signs each transaction locally with
-`kornrunner/ethereum-offline-raw-tx` using `BLOCKCHAIN_PRIVATE_KEY`, and
-submits it with `eth_sendRawTransaction`. Every anchor then waits for the
-receipt, so a reverted transaction rolls the batch write back instead of
-recording an unproven hash.
-
----
+**Do not use `--force` for a normal release.** It deploys an empty ledger and changes the address. See the migration procedure in the [production guide](docs/PRODUCTION_DEPLOYMENT.md#9-existing-legacy-contract-migration).
 
 ## Hyperledger Besu Local Network Setup
 
-This section explains how to run Hyperledger Besu on your local machine for development and testing.
+The local node is installed in WSL `kali-linux`. The verified app chain uses native Linux data at `/home/haruki/besu-data-dev`, RPC `http://127.0.0.1:8545`, and chain ID **1337**.
 
-### 1. Prerequisites
+The supplied Windows directory `C:\Users\escar\Music\besu-data` contains older files, including an incompatible chain-9999 genesis. It is preserved; it is not the directory containing the app's verified deployment.
 
-- **Java 21** (required for Besu 24.8.0)
-- **Docker** (optional, for containerized deployment)
-- **sufficient disk space** (at least 20GB for blockchain data)
+From the project root in PowerShell:
 
-### 2. Install Besu
-
-```bash
-# Download from:
-# https://besu.hyperledger.org/releases/besu-24.8.0/
-
-# Verify installation
-besu --version
-# Should output: besu/v24.8.0/linux-x86_64/openjdk-java-21
+```powershell
+wsl -d kali-linux -- bash /mnt/c/Users/escar/Music/ItLogs/scripts/besu-local.sh start
+wsl -d kali-linux -- bash /mnt/c/Users/escar/Music/ItLogs/scripts/besu-local.sh status
+npm run blockchain:check
+php scripts/check_blockchain.php
 ```
 
-### 3. Run Besu Locally (Development Mode)
+For logs or a graceful stop:
 
-```bash
-# Create a fresh data directory. Keep it on the native filesystem: a Besu data
-# directory on a Windows mount (/mnt/c) is slow enough to fail on startup.
-mkdir -p ~/besu-data
-
-# Start Besu's built-in dev network. Notes:
-#   --network=dev ships its own genesis with the pre-funded account below, so
-#     no genesis.json or config TOML file is required.
-#   The dev network's chain id is 1337 (confirm with eth_chainId). Besu has no
-#     --chain-id flag, so 9999 cannot be forced.
-#   --min-gas-price=0 accepts the zero-priced anchoring transactions.
-besu --network=dev \
-     --miner-enabled \
-     --miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73 \
-     --rpc-http-enabled \
-     --rpc-http-api=ETH,NET,WEB3 \
-     --rpc-http-host=127.0.0.1 \
-     --rpc-http-port=8545 \
-     --rpc-http-cors-origins=all \
-     --host-allowlist='*' \
-     --min-gas-price=0 \
-     --data-path=~/besu-data
+```powershell
+wsl -d kali-linux -- bash /mnt/c/Users/escar/Music/ItLogs/scripts/besu-local.sh logs
+wsl -d kali-linux -- bash /mnt/c/Users/escar/Music/ItLogs/scripts/besu-local.sh stop
 ```
 
-### 4. Verify Besu is Running
+Start again after reboot/WSL shutdown. RPC is loopback-only; active chain data stays on the native Linux filesystem.
 
-```bash
-# Check if node is listening
-curl -s -X POST http://127.0.0.1:8545 \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}'
-
-# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x539"}  (0x539 = 1337)
-# Note: this is NOT 9999, despite what earlier revisions of this file claimed.
-
-# Check block number
-curl -s -X POST http://127.0.0.1:8545 \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
-
-# Expected output: {"jsonrpc":"2.0","id":1,"result":"0x1"}
-```
-
-### 5. Required Packages
-
-```bash
-# Install web3.php for PHP integration
-composer require web3p/web3.php
-
-# Or via the project's composer.json (already included)
-# "web3p/web3.php": "^0.1.6"
-```
-
-### 6. Besu Configuration Files
-
-**Not needed for the dev network.** `--network=dev` supplies its own genesis,
-so no `genesis.json` or TOML file is read. The block below is also not a valid
-Besu config file — IBFT settings belong in a genesis file's `config.ibft2`
-section — and was never used. It is kept only as a starting point if a
-permissioned network is built later.
-
-Legacy example (`devnet-config.toml`):
-
-```toml
-[ibft]
-genesisAccounts = [
-  { "address": "0x0000000000000000000000000000000000000001", "balance": "0x2000000000000000000000000000000000000000000000000000000000000000" },
-  { "address": "0x0000000000000000000000000000000000000002", "balance": "0x200000000000000000000000000000000000000000000000000000000000000" },
-  { "address": "0x0000000000000000000000000000000000000003", "balance": "0x20000000000000000000000000000000000000000000000000000000000000" },
-  { "address": "0x0000000000000000000000000000000000000004", "balance": "0x200000000000000000000000000000000000000000000000000000000000000" }
-]
-blockValidators = [
-  "0x0000000000000000000000000000000000000001",
-  "0x000000000000000000000000000000000000002",
-  "0x000000000000000000000000000000000000003",
-  "0x0000000000000000000000000000000000000004"
-]
-blockValidatorPeriodSecs = 5
-epochLength = 30000
-```
-
-### 7. Stopping and Restarting Besu
-
-```bash
-# Stop the running Besu node
-# Find the process
-ps aux | grep besu
-
-# Kill it
-kill <PID>
-
-# Or use Ctrl+C in the terminal where it's running
-
-# To restart, run the same command again
-```
-
----
+The [detailed local guide](docs/BESU_LOCAL_DEVELOPMENT.md) covers prerequisites, fresh installation, environment variables, existing-chain preservation, Docker, troubleshooting and backups.
 
 ## Full Development Workflow
 
-### 1. Start Besu
-
-```bash
-# In one terminal
-besu --network=dev --miner-enabled \
-     --miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73 \
-     --rpc-http-enabled --rpc-http-api=ETH,NET,WEB3 \
-     --rpc-http-host=127.0.0.1 --rpc-http-port=8545 \
-     --rpc-http-cors-origins=all --host-allowlist='*' --min-gas-price=0 \
-     --data-path=~/besu-data
-```
-
-### 2. Install Dependencies
-
-```bash
-cd itLogs
-composer install
-npm install
-```
-
-### 3. Configure Environment
-
-```bash
-cp .env.example .env
-php artisan key:generate
-```
-
-The blockchain settings are written by the deploy step below; you only need to
-touch `.env` yourself if you run a permissioned network instead of the dev
-network. The relevant keys are:
-
-| Key | Dev network value |
-|---|---|
-| `BLOCKCHAIN_USE_REAL` | `true` |
-| `BLOCKCHAIN_RPC_URL` | `http://127.0.0.1:8545` |
-| `BLOCKCHAIN_CHAIN_ID` | `1337` (must match the node exactly) |
-| `BLOCKCHAIN_FROM_ADDRESS` | `0xfe3b557e8fb62b89f4916b721be55ceb828dbd73` |
-| `BLOCKCHAIN_PRIVATE_KEY` | the pre-funded dev account's key |
-| `BLOCKCHAIN_CONTRACT_ADDRESS` | written by `scripts/deploy_eggbatch.js` |
-
-### 4. Migrate & Build
-
-```bash
+```powershell
+# Existing project: preserve .env, APP_KEY, database and chain data.
+php composer.phar install
+npm ci
+wsl -d kali-linux -- bash /mnt/c/Users/escar/Music/ItLogs/scripts/besu-local.sh start
+npm run blockchain:compile
+npm run blockchain:deploy -- --dev
+php artisan config:clear
+npm run blockchain:check
+php scripts/check_blockchain.php
+php artisan migrate:status
 php artisan migrate
-npm run dev
+npm run build
+php composer.phar run dev
 ```
 
-### 4. Deploy Contract
+Laravel serves at `http://127.0.0.1:8000`; the Composer command also starts Vite and a queue listener. Besu runs separately. For a fresh checkout, create `.env` from `.env.example` and generate APP_KEY once before these steps. Set database credentials and follow the local guide for a fresh chain's separate artifact/address.
 
-```bash
-# Terminal 2
-npx hardhat compile
-node scripts/deploy_eggbatch.js
-# Publishes resources/blockchain/EggBatch.json and writes the contract
-# address into .env — no manual editing needed.
-```
-
-### 5. Serve the Application
-
-```bash
-php artisan serve
-# Visit: http://localhost:8000
-```
-
-### 6. Test the Full Flow
-
-1. **Create a batch** - Use the farm workspace or API
-2. **Verify hash anchoring** - The batch hash is computed from DB fields and anchored to Besu
-3. **Scan QR** - Verify the batch integrity by comparing live hash vs ledger hash
-4. **Transfer custody** - Distributor/retailer scans and transfers, hash is re-anchored
-
----
+The root `docker-compose.yml` is an optional **development/demo stack**, with a separate Docker chain and artifact at `resources/blockchain/docker/EggBatch.json`. Follow the [Docker instructions](docs/BESU_LOCAL_DEVELOPMENT.md#6-optional-docker-demo); do not run it on port 8545 alongside the WSL node.
 
 ## Troubleshooting
 
-| Issue | Solution |
-|---|---|
-| **Besu not starting** | Ensure Java 21 is installed. Check `which java` |
-| **Connection refused (port 8545)** | The node is not running, or `--rpc-http-enabled` is missing. Check `curl -s -X POST http://127.0.0.1:8545 -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}'` |
-| **Besu dies shortly after start** | Do not put the data directory on a Windows mount (`/mnt/c/...`). Keep it on the native filesystem, e.g. `~/besu-data`. |
-| **`The method eth_sendTransaction is not supported`** | Expected — Besu only accepts pre-signed transactions. The service already signs locally and sends via `eth_sendRawTransaction`. |
-| **`Wrong chainId`** | `BLOCKCHAIN_CHAIN_ID` must match `eth_chainId` exactly. `--network=dev` is **1337**, not 9999. |
-| **Deployment reverts and consumes the full gas limit** | The contract was compiled for Shanghai. Besu's dev network is pre-Merge ethash, so `evmVersion` must stay `paris` in `hardhat.config.js`. |
-| **Hash mismatch in verification** | The batch was anchored under a different state. Re-anchor by creating/transferring through `CreateEggBatchAction` / `TransferCustodyAction` rather than editing rows directly. |
-| **Anchoring fails while the node is up** | Read the message: it names the failing call. Every anchor waits for its receipt, so a reverted transaction is reported instead of silently stored. |
-
----
+| Problem | First check |
+| --- | --- |
+| RPC refused | Start Besu; inspect `besu-local.sh logs`. |
+| Missing Hardhat Windows native binding | Follow the local guide's npm platform dependency repair. |
+| Chain/address mismatch | Verify RPC, active data directory, `.env`, and the published artifact. |
+| PHP cannot sign | Verify GMP/BCMath and matching FROM address/private key. |
+| Transactions rejected at zero gas | All private nodes must accept zero gas price; London+ genesis needs zeroBaseFee. |
+| Changes to settings ignored | Clear Laravel config and restart workers. |
+| Legacy unrestricted contract | Preserve existing anchors; use the production migration procedure. |
 
 ## Production Considerations
 
-- **Never run Besu with `--dev-permissioned` in production** - use proper permissioning
-- **Use a proper IBFT configuration** with multiple validators for block production resilience
-- **Set up private transaction privacy** if handling sensitive supply chain data
-- **Configure metrics and monitoring** (Prometheus endpoint on port 9545)
-- **Backup the data directory** (`~/besu-data`) regularly
-- **Use a proper RPC endpoint** with authentication for production deployments
+Follow [**Production deployment: itLogs + Besu + EggBatch**](docs/PRODUCTION_DEPLOYMENT.md) for:
+
+- Four-validator QBFT topology, private RPC, firewall and key separation.
+- Genesis generation and systemd templates in [deploy/besu](deploy/besu).
+- Contract deployment, writer authorization/rotation and deployment evidence.
+- Laravel/PHP-FPM/nginx, HTTPS, MySQL, workers, scheduler and release updates.
+- Acceptance checks, monitoring, backups, recovery and legacy contract migration.
+
+Production is not deployed by this local setup. The existing PHP integration also needs concurrency/idempotency safeguards before multi-user anchoring traffic; see the guide's explicit acceptance gates. The single-node dev network and its public signing key are for development only.
 
 ---
-
-
-
 
 ## Development Team
 
