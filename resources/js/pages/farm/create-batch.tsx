@@ -2,8 +2,6 @@ import { Head, useForm } from '@inertiajs/react';
 import { CheckCircle2, Egg, Printer } from 'lucide-react';
 import { BatchDetail } from '@/components/batch/batch-detail';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
-import { QrCode } from '@/components/verification/qr-code';
-import { QrDownload } from '@/components/verification/qr-download';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +13,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { QrCode } from '@/components/verification/qr-code';
+import { QrDownload } from '@/components/verification/qr-download';
 import { store } from '@/routes/farm/batches';
 import type { EggBatch } from '@/types';
 import { EGG_GRADES, SHELL_QUALITIES } from '@/types';

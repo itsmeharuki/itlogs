@@ -14,13 +14,9 @@ use Illuminate\Validation\ValidationException;
  */
 class EnsureLoginIsNotLocked
 {
-    public function __construct(private readonly AuthAbuseGuard $abuseGuard)
-    {
-    }
+    public function __construct(private readonly AuthAbuseGuard $abuseGuard) {}
 
     /**
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      *
      * @throws ValidationException

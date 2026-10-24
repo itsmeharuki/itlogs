@@ -104,7 +104,7 @@ class InventoryService
         return $this->holdingItems(
             BatchInventory::query()
                 ->where('user_id', $user->id)
-                ->whereHas('batch', fn (Builder $q) => $q->notExpired()),
+                ->whereIn('egg_batch_id', EggBatch::query()->notExpired()->select('id')),
             $user,
         );
     }
@@ -119,7 +119,7 @@ class InventoryService
         return $this->holdingItems(
             BatchInventory::query()
                 ->where('user_id', $user->id)
-                ->whereHas('batch', fn (Builder $q) => $q->expired()),
+                ->whereIn('egg_batch_id', EggBatch::query()->expired()->select('id')),
             $user,
         );
     }
@@ -148,7 +148,7 @@ class InventoryService
 
                 return [
                     'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
-                    'moved_at' => $log->created_at?->toIso8601String(),
+                    'moved_at' => $log->created_at->toIso8601String(),
                     'counterparty' => $counterpartyName,
                     'quantity_trays' => (int) $log->quantity_trays,
                 ];
@@ -185,7 +185,7 @@ class InventoryService
                 return [
                     'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
                     'moved_at' => $lastIn?->created_at?->toIso8601String() ?? $batch?->created_at?->toIso8601String(),
-                    'counterparty' => $lastIn?->fromUser?->name ?? $batch?->farm?->name,
+                    'counterparty' => $lastIn->fromUser->name ?? $batch?->farm->name,
                     'quantity_trays' => (int) $holding->quantity_trays,
                 ];
             })

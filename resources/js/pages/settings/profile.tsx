@@ -4,8 +4,8 @@ import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import DeleteUser from '@/components/auth/delete-user';
-import InputError from '@/components/common/input-error';
 import PasswordInput from '@/components/auth/password-input';
+import InputError from '@/components/common/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -366,7 +366,11 @@ const TAB_TITLES: Record<string, string> = {
     delete: 'Delete Account',
 };
 
-const TAB_ITEMS: { key: string; label: string; icon: React.FC<{ className?: string }> }[] = [
+const TAB_ITEMS: {
+    key: string;
+    label: string;
+    icon: React.FC<{ className?: string }>;
+}[] = [
     { key: 'personal', label: 'Personal', icon: UserRound },
     { key: 'business', label: 'Business', icon: MapPin },
     { key: 'password', label: 'Password', icon: KeyRound },
@@ -401,19 +405,24 @@ export default function Profile() {
                                 className="size-20 shrink-0 drop-shadow-md"
                             />
                             <div className="min-w-0 flex-1 pt-1">
-                                <p className="font-cartoon text-xl font-extrabold tracking-wide">Your Profile</p>
-                                <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">Keep your details up to date</p>
+                                <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                    Your Profile
+                                </p>
+                                <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
+                                    Keep your details up to date
+                                </p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* ── Mobile tab bar ── */}
-                <div className="md:hidden -mx-4 px-4">
-                    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none mask-image-edges">
+                <div className="-mx-4 px-4 md:hidden">
+                    <div className="flex scrollbar-none gap-2 overflow-x-auto mask-image-edges pb-1">
                         {TAB_ITEMS.map((item) => {
                             const isActive = tab === item.key;
                             const Icon = item.icon;
+
                             return (
                                 <Link
                                     key={item.key}

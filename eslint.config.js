@@ -95,7 +95,11 @@ export default [
             '@stylistic': stylistic,
         },
         rules: {
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
             '@stylistic/padding-line-between-statements': [
                 'error',
                 ...paddingAroundControl,
@@ -106,6 +110,10 @@ export default [
         ignores: [
             'vendor',
             'node_modules',
+            'artifacts',
+            'cache',
+            'test-results',
+            'playwright-report',
             'public',
             'bootstrap/ssr',
             'tailwind.config.js',
@@ -118,12 +126,22 @@ export default [
     },
     prettier,
     {
+        files: ['*.config.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}'],
+        languageOptions: {
+            globals: globals.node,
+        },
+    },
+    {
         plugins: {
             '@stylistic': stylistic,
         },
         rules: {
             curly: ['error', 'all'],
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
         },
     },
 ];

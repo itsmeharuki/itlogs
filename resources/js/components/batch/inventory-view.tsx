@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { Package, Search, X  } from 'lucide-react';
-import type {LucideIcon} from 'lucide-react';
+import { Package, Search, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
@@ -190,7 +190,7 @@ export function InventoryView({
                                     />
                                 </span>
                             </div>
-                            <p className="mt-2 text-xl font-extrabold leading-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
+                            <p className="mt-2 text-xl leading-tight font-extrabold text-zinc-900 sm:text-2xl dark:text-zinc-100">
                                 {stat.value}
                             </p>
                             <p className="text-[10px] font-semibold text-zinc-900/50 sm:text-[11px] dark:text-zinc-100/50">
@@ -265,7 +265,7 @@ export function InventoryView({
                     (hasFilters ? (
                         <div className="flex items-center justify-between gap-2">
                             <p className="text-xs font-medium text-zinc-900/40 dark:text-zinc-100/40">
-                                Showing {visibleItems.length} of{" "}
+                                Showing {visibleItems.length} of{' '}
                                 {active.items.length}
                             </p>
                             <button
@@ -314,7 +314,9 @@ export function InventoryView({
                                                     </p>
                                                     {batch && (
                                                         <BatchStatusBadge
-                                                            status={batch.status}
+                                                            status={
+                                                                batch.status
+                                                            }
                                                         />
                                                     )}
                                                 </div>

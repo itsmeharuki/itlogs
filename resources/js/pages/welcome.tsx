@@ -322,13 +322,13 @@ export default function Welcome() {
                                         {auth.user
                                             ? 'Open Dashboard'
                                             : 'Get Started'}
-                                        <ArrowRight className="size-4 sm:size-5 stroke-[2.5]" />
+                                        <ArrowRight className="size-4 stroke-[2.5] sm:size-5" />
                                     </Link>
                                 </Button>
                                 <div className="relative sm:w-auto">
                                     {/* Pixel arrow hugging the bottom-right edge, pointing
                                 up-left at the Scan button - like a cursor about to click */}
-                                    <div className="pointer-events-none absolute -right-3 -bottom-3 rotate-[135deg] sm:-right-4 sm:-bottom-4 hidden sm:block">
+                                    <div className="pointer-events-none absolute -right-3 -bottom-3 hidden rotate-[135deg] sm:-right-4 sm:-bottom-4 sm:block">
                                         <PixelArrow className="size-8 animate-cursor-nudge drop-shadow-[2px_2px_0_rgba(24,24,27,0.9)] sm:size-9 dark:drop-shadow-[2px_2px_0_rgba(231,231,233,0.9)]" />
                                     </div>
                                     <Button
@@ -338,7 +338,7 @@ export default function Welcome() {
                                         onClick={openVerify}
                                         className="h-[44px] min-h-0 px-5 text-sm sm:h-12 sm:min-h-[48px] sm:px-8 sm:text-xl"
                                     >
-                                        <ScanSearch className="size-4 sm:size-5 stroke-[2.5]" />
+                                        <ScanSearch className="size-4 stroke-[2.5] sm:size-5" />
                                         Scan
                                     </Button>
                                 </div>

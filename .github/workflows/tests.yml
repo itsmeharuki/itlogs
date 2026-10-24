@@ -36,3 +36,9 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Install Chromium for navigation regression tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run production-bundle browser tests
+        run: npm run test:browser

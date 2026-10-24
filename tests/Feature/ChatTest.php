@@ -114,3 +114,36 @@ test('distributor custody command only answers for the distributor role', functi
         ->assertOk()
         ->assertJsonPath('type', 'ai');
 });
+
+test('every role command returns a structured reply without an external request', function (string $role, string $command) {
+    $farm = chatFarmWithBatch();
+    $user = $role === User::ROLE_FARM ? $farm : itlogsUser($role);
+
+    if ($role !== User::ROLE_FARM) {
+        app(TransferCustodyAction::class)->accept(
+            EggBatch::firstOrFail(),
+            $user,
+            $role === User::ROLE_RETAIL ? EggBatch::STATUS_DELIVERED : EggBatch::STATUS_IN_CUSTODY,
+            [],
+        );
+    }
+
+    $this->actingAs($user)
+        ->postJson('/api/chat', ['message' => $command])
+        ->assertOk()
+        ->assertJsonPath('reply', fn (string $reply) => $reply !== '')
+        ->assertJsonPath('type', fn (string $type) => in_array($type, ['data', 'info'], true));
+})->with([
+    [User::ROLE_FARM, 'my batches'],
+    [User::ROLE_FARM, 'expiry'],
+    [User::ROLE_FARM, 'stats'],
+    [User::ROLE_FARM, 'grades'],
+    [User::ROLE_LOGISTICS, 'my custody'],
+    [User::ROLE_LOGISTICS, 'available'],
+    [User::ROLE_LOGISTICS, 'stats'],
+    [User::ROLE_RETAIL, 'my inventory'],
+    [User::ROLE_RETAIL, 'incoming'],
+    [User::ROLE_RETAIL, 'expiry'],
+    [User::ROLE_RETAIL, 'stats'],
+    [User::ROLE_RETAIL, 'grades'],
+]);

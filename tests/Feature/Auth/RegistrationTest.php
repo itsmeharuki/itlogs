@@ -35,4 +35,5 @@ test('new users can register with just an email and password', function () {
 
     // An OTP was dispatched for email verification.
     Notification::assertSentTo($user, OtpVerification::class);
+    Notification::assertSentToTimes($user, OtpVerification::class, 1);
 });

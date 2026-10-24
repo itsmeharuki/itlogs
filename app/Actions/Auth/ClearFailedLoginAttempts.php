@@ -14,13 +14,9 @@ use Illuminate\Support\Facades\Auth;
  */
 class ClearFailedLoginAttempts
 {
-    public function __construct(private readonly AuthAbuseGuard $abuseGuard)
-    {
-    }
+    public function __construct(private readonly AuthAbuseGuard $abuseGuard) {}
 
     /**
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      */
     public function handle(Request $request, Closure $next)

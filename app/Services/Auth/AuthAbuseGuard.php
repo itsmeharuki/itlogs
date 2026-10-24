@@ -18,9 +18,7 @@ use Illuminate\Support\Str;
  */
 class AuthAbuseGuard
 {
-    public function __construct(private readonly Repository $cache)
-    {
-    }
+    public function __construct(private readonly Repository $cache) {}
 
     /**
      * Fingerprint for the current visitor.

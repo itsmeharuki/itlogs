@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react';
 import AppLogo from '@/components/layout/app-logo';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 
+import { UserMenuContent } from '@/components/layout/user-menu-content';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
@@ -10,7 +11,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/components/ui/sidebar';
-import { UserMenuContent } from '@/components/layout/user-menu-content';
 import { useInitials } from '@/hooks/use-initials';
 import { userAvatarUrl } from '@/lib/utils';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';

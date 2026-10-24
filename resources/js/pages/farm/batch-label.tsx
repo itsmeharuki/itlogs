@@ -35,7 +35,8 @@ export default function BatchLabel({ batch }: { batch: EggBatch }) {
                                 Scan to Track
                             </p>
                             <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                Scan this QR label to view the batch history from farm to shelf.
+                                Scan this QR label to view the batch history
+                                from farm to shelf.
                             </p>
                         </div>
                     </div>

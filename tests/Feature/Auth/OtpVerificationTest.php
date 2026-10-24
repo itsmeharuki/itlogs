@@ -97,6 +97,27 @@ test('resend dispatches a fresh code', function () {
     Notification::assertSentTo($user, OtpVerification::class);
 });
 
+test('an expired verification screen can log out and return to registration', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->post(route('verification.otp.expired'))
+        ->assertRedirect(route('register'));
+
+    $this->assertGuest();
+    expect($user->fresh()->email_verified_at)->toBeNull();
+});
+
+test('a stale otp screen cannot log out an already verified user', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('verification.otp.expired'))
+        ->assertRedirect(route('dashboard'));
+
+    $this->assertAuthenticatedAs($user);
+});
+
 test('unverified users are sent to the otp screen after logging in', function () {
     $user = User::factory()->unverified()->create([
         'name' => null,

@@ -1,14 +1,8 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Boxes,
-    Egg,
-    RotateCcw,
-    ShoppingBasket,
-    Truck,
-} from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { Boxes, Egg, RotateCcw, ShoppingBasket, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { CompleteProfileModal } from '@/components/auth/complete-profile-modal';
+import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
 import { formatDate } from '@/lib/utils';
 import { dashboard } from '@/routes';

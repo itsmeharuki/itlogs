@@ -57,11 +57,7 @@ function totalTrays(items: InventoryItem[]): number {
  * workspaces. The user reaches it from the Generate Report modal; from here
  * they print (or save as PDF) with one tap.
  */
-export function InventoryReportDocument({
-    report,
-    variant,
-    backUrl,
-}: Props) {
+export function InventoryReportDocument({ report, variant, backUrl }: Props) {
     const { summary, period } = report;
 
     return (
@@ -71,7 +67,7 @@ export function InventoryReportDocument({
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 print:max-w-none print:p-0">
                 {/* ── Mobile page header — makes the report instantly
                        recognizable and easy to leave on small screens ── */}
-                <div className="mb-4 print:hidden md:hidden">
+                <div className="mb-4 md:hidden print:hidden">
                     <div className="rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 p-5 text-white shadow-xl shadow-orange-500/25">
                         <div className="flex items-center gap-3">
                             <button
@@ -112,7 +108,7 @@ export function InventoryReportDocument({
                 </div>
 
                 {/* ── Desktop toolbar (screen only) ── */}
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden max-md:hidden">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 max-md:hidden print:hidden">
                     <div className="flex min-w-0 items-center gap-2">
                         <Button
                             type="button"

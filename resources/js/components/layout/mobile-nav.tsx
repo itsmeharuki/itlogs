@@ -32,10 +32,15 @@ export function MobileNav() {
     // Inventory, History) doesn't leave the first item (Home) highlighted.
     const isActive = (href: NavItem['href']): boolean => isCurrentUrl(href);
 
-    if (profileIncomplete) return null;
+    if (profileIncomplete) {
+        return null;
+    }
 
     const mobileItems = items.filter((item) => {
-        if (isFarm && item.title === 'Settings') return false;
+        if (isFarm && item.title === 'Settings') {
+            return false;
+        }
+
         return true;
     });
 
@@ -98,18 +103,38 @@ export function MobileNav() {
             className={tabClass}
         >
             <span className="flex size-9 items-center justify-center rounded-full transition-colors">
-                <CirclePlus className={cn('size-[22px] transition-all', inactiveIconClass)} />
+                <CirclePlus
+                    className={cn(
+                        'size-[22px] transition-all',
+                        inactiveIconClass,
+                    )}
+                />
             </span>
-            <span className={cn('text-[10px] leading-none font-semibold tracking-wide', inactiveLabelClass)}>
+            <span
+                className={cn(
+                    'text-[10px] leading-none font-semibold tracking-wide',
+                    inactiveLabelClass,
+                )}
+            >
                 New
             </span>
         </button>
     ) : (
         <button type="button" onClick={openVerify} className={tabClass}>
             <span className="flex size-9 items-center justify-center rounded-full transition-colors">
-                <ScanSearch className={cn('size-[22px] transition-all', inactiveIconClass)} />
+                <ScanSearch
+                    className={cn(
+                        'size-[22px] transition-all',
+                        inactiveIconClass,
+                    )}
+                />
             </span>
-            <span className={cn('text-[10px] leading-none font-semibold tracking-wide', inactiveLabelClass)}>
+            <span
+                className={cn(
+                    'text-[10px] leading-none font-semibold tracking-wide',
+                    inactiveLabelClass,
+                )}
+            >
                 Verify
             </span>
         </button>
@@ -148,7 +173,9 @@ export function MobileNav() {
                     <span
                         className={cn(
                             'text-[10px] leading-none font-semibold tracking-wide',
-                            isActive('/chat') ? 'text-orange-500' : inactiveLabelClass,
+                            isActive('/chat')
+                                ? 'text-orange-500'
+                                : inactiveLabelClass,
                         )}
                     >
                         Assistant

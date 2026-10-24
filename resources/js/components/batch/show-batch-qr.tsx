@@ -76,7 +76,7 @@ export function ShowBatchQr({
 
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent
-                    className="max-w-[calc(100%-2rem)] mx-auto sm:!max-w-sm sm:max-w-sm overflow-hidden"
+                    className="mx-auto max-w-[calc(100%-2rem)] overflow-hidden sm:!max-w-sm sm:max-w-sm"
                     style={{
                         backgroundColor: '#FFFFFF',
                         borderRadius: 'var(--radius-lg, 0.5rem)',
@@ -85,8 +85,10 @@ export function ShowBatchQr({
                     <DialogHeader>
                         <div className="flex items-center justify-between text-center sm:text-left">
                             <div className="text-center sm:text-left">
-                                <DialogTitle className="text-center sm:text-left">{title}</DialogTitle>
-                                <DialogDescription className="text-center sm:text-left mt-0.5">
+                                <DialogTitle className="text-center sm:text-left">
+                                    {title}
+                                </DialogTitle>
+                                <DialogDescription className="mt-0.5 text-center sm:text-left">
                                     {description}
                                 </DialogDescription>
                             </div>
@@ -106,8 +108,8 @@ export function ShowBatchQr({
                                 {batch.reference_code}
                             </p>
                             <p className="text-xs font-medium text-zinc-900/50 dark:text-zinc-100/50">
-                                {batch.egg_grade} · {batch.quantity_trays} trays ·{' '}
-                                {formatDate(batch.laying_date)}
+                                {batch.egg_grade} · {batch.quantity_trays} trays
+                                · {formatDate(batch.laying_date)}
                             </p>
                         </div>
 

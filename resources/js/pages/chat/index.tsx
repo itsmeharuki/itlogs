@@ -31,8 +31,7 @@ const ROLE_LABELS: Record<string, string> = {
 export default function ChatPage() {
     const pageProps = usePage().props as Record<string, unknown>;
     const auth = pageProps.auth as
-        | { user?: { name?: string; role?: string } }
-        | undefined;
+        { user?: { name?: string; role?: string } } | undefined;
     const role = auth?.user?.role as UserRole | undefined;
     const [messages, setMessages] = useState<ChatMessage[]>(() => {
         const roleLabel = (role && ROLE_LABELS[role]) || 'User';
@@ -274,19 +273,20 @@ export default function ChatPage() {
                 {!hasAsked && (
                     <div className="shrink-0 px-3 pb-1">
                         <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-1.5">
-                            {((role && QUICK_ACTIONS[role]) || QUICK_ACTIONS.help).map(
-                                (action) => (
-                                    <button
-                                        key={action}
-                                        type="button"
-                                        onClick={() => sendMessage(action)}
-                                        disabled={state === 'loading'}
-                                        className="rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-semibold text-zinc-900/70 shadow-sm transition-all hover:border-orange-500/40 hover:bg-orange-50 hover:text-zinc-900 active:scale-95 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-800 dark:text-zinc-100/70 dark:hover:bg-orange-500/10"
-                                    >
-                                        {action}
-                                    </button>
-                                ),
-                            )}
+                            {(
+                                (role && QUICK_ACTIONS[role]) ||
+                                QUICK_ACTIONS.help
+                            ).map((action) => (
+                                <button
+                                    key={action}
+                                    type="button"
+                                    onClick={() => sendMessage(action)}
+                                    disabled={state === 'loading'}
+                                    className="rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-semibold text-zinc-900/70 shadow-sm transition-all hover:border-orange-500/40 hover:bg-orange-50 hover:text-zinc-900 active:scale-95 disabled:opacity-50 dark:border-white/15 dark:bg-zinc-800 dark:text-zinc-100/70 dark:hover:bg-orange-500/10"
+                                >
+                                    {action}
+                                </button>
+                            ))}
                         </div>
                     </div>
                 )}

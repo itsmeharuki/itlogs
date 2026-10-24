@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 class OpenRouterService
 {
     protected string $apiKey;
+
     protected string $baseUrl = 'https://openrouter.ai/api/v1';
 
     /**
@@ -17,6 +18,8 @@ class OpenRouterService
      * stale slug returns 404 ("No endpoints found"), which used to silently
      * kill the streaming path. Keep the list in sync with the models that
      * actually exist: `php artisan tinker` + GET /api/v1/models#:free.
+     *
+     * @var list<string>
      */
     protected array $freeModels = [
         'nvidia/nemotron-3.5-lightning:free',
@@ -32,6 +35,8 @@ class OpenRouterService
 
     /**
      * Non-streaming chat — tries models in order until one succeeds.
+     *
+     * @param  list<array{role: string, content: string}>  $messages
      */
     public function chat(array $messages, ?string $model = null): ?string
     {
@@ -68,7 +73,7 @@ class OpenRouterService
 
             // Rate limited — try next model
             $currentIndex = array_search($model, $this->freeModels);
-            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : -1;
+            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : count($this->freeModels);
 
             if ($nextIndex < count($this->freeModels)) {
                 return $this->chat($messages, $this->freeModels[$nextIndex]);
@@ -91,12 +96,15 @@ class OpenRouterService
      * Streaming chat — writes SSE chunks directly to PHP output via curl WRITEFUNCTION.
      * Each chunk is sent as: data: {"type":"chunk","content":"..."}\n\n
      * Ends with: data: [DONE]\n\n
+     *
+     * @param  list<array{role: string, content: string}>  $messages
      */
     public function streamToOutput(array $messages, ?string $model = null): void
     {
         if (empty($this->apiKey)) {
-            echo "data: " . json_encode(['type' => 'chunk', 'content' => 'AI model not configured.']) . "\n\n";
+            echo 'data: '.json_encode(['type' => 'chunk', 'content' => 'AI model not configured.'])."\n\n";
             echo "data: [DONE]\n\n";
+
             return;
         }
 
@@ -112,9 +120,9 @@ class OpenRouterService
             \CURLOPT_POST => true,
             \CURLOPT_RETURNTRANSFER => true,
             \CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $this->apiKey,
-                'HTTP-Referer: ' . config('app.url', 'http://localhost'),
-                'X-Title: ' . config('app.name', 'ItLogs'),
+                'Authorization: Bearer '.$this->apiKey,
+                'HTTP-Referer: '.config('app.url', 'http://localhost'),
+                'X-Title: '.config('app.name', 'ItLogs'),
                 'Content-Type: application/json',
             ],
             \CURLOPT_POSTFIELDS => json_encode([
@@ -123,7 +131,7 @@ class OpenRouterService
                 'max_tokens' => 1024,
                 'temperature' => 0.7,
                 'stream' => true,
-            ]),
+            ], JSON_THROW_ON_ERROR),
             \CURLOPT_TIMEOUT => 30,
             \CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$buffer) {
                 $buffer .= $chunk;
@@ -134,7 +142,7 @@ class OpenRouterService
                     $buffer = substr($buffer, $pos + 1);
                     $line = trim($line);
 
-                    if (!str_starts_with($line, 'data: ')) {
+                    if (! str_starts_with($line, 'data: ')) {
                         continue;
                     }
 
@@ -148,7 +156,7 @@ class OpenRouterService
 
                     if (isset($json['choices'][0]['delta']['content'])) {
                         $content = $json['choices'][0]['delta']['content'];
-                        echo "data: " . json_encode(['type' => 'chunk', 'content' => $content]) . "\n\n";
+                        echo 'data: '.json_encode(['type' => 'chunk', 'content' => $content])."\n\n";
                         if (ob_get_level()) {
                             ob_flush();
                         }
@@ -170,10 +178,11 @@ class OpenRouterService
         // are intentionally not retried.
         if ($httpCode === 404 || $httpCode === 429 || $httpCode >= 500) {
             $currentIndex = array_search($currentModel, $this->freeModels);
-            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : -1;
+            $nextIndex = $currentIndex !== false ? $currentIndex + 1 : count($this->freeModels);
 
             if ($nextIndex < count($this->freeModels)) {
                 $this->streamToOutput($messages, $this->freeModels[$nextIndex]);
+
                 return;
             }
         }

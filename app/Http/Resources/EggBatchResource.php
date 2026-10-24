@@ -52,8 +52,8 @@ class EggBatchResource extends JsonResource
         $holdings = $batch->relationLoaded('holdings')
             ? $batch->holdings->map(fn ($holding) => [
                 'user_id' => $holding->user_id,
-                'name' => $holding->user?->name,
-                'role' => $holding->user?->role,
+                'name' => $holding->user->name,
+                'role' => $holding->user->role,
                 'quantity_trays' => (int) $holding->quantity_trays,
             ])->values()->all()
             : [];

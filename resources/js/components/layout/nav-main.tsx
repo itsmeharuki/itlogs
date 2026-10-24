@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -16,16 +16,14 @@ import {
     SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { matchesUrl } from '@/lib/current-url';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
-    // Full URL including query params — needed for tab-based nav (e.g. /settings/profile?tab=business)
-    const fullUrl =
-        typeof window !== 'undefined'
-            ? window.location.pathname + window.location.search
-            : currentUrl;
+    // Inertia's page URL updates with persistent-layout navigation and history.
+    const fullUrl = usePage().url;
 
     return (
         <SidebarGroup className="px-2 pt-4 pb-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
@@ -42,7 +40,6 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                             key={item.title}
                             item={item}
                             fullUrl={fullUrl}
-                            isCurrentUrl={isCurrentUrl}
                             isCurrentOrParentUrl={isCurrentOrParentUrl}
                         />
                     ) : (
@@ -53,7 +50,15 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                 tooltip={{ children: item.title }}
                                 className="h-11 py-0 font-cartoon text-sm font-bold tracking-wider uppercase hover:bg-yellow-50 hover:shadow-[inset_-4px_0_0_0_#facc15] data-[active=true]:bg-yellow-100 data-[active=true]:shadow-[inset_-4px_0_0_0_#f97316] dark:hover:bg-yellow-400/10 dark:hover:shadow-[inset_-4px_0_0_0_#fde047] dark:data-[active=true]:bg-yellow-400/15 dark:data-[active=true]:shadow-[inset_-4px_0_0_0_#fde047] [&>svg]:size-[18px] group-data-[collapsible=icon]:[&>svg]:size-6"
                             >
-                                <Link href={item.href} prefetch>
+                                <Link
+                                    href={item.href}
+                                    aria-current={
+                                        isCurrentUrl(item.href)
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    prefetch
+                                >
                                     {item.icon && <item.icon />}
                                     <span>{item.title}</span>
                                 </Link>
@@ -69,50 +74,36 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 function CollapsibleItem({
     item,
     fullUrl,
-    isCurrentUrl,
     isCurrentOrParentUrl,
 }: {
     item: NavItem;
     fullUrl: string;
-    isCurrentUrl: ReturnType<typeof useCurrentUrl>['isCurrentUrl'];
     isCurrentOrParentUrl: ReturnType<
         typeof useCurrentUrl
     >['isCurrentOrParentUrl'];
 }) {
-    // Compare full URL including query params — e.g. /settings/profile?tab=business
-    // so only the active tab shows as active, not all of them.
-    const isChildActive = (childHref: string): boolean => {
-        const href =
-            typeof childHref === 'string' ? childHref : String(childHref);
-
-        try {
-            const childFull = href.startsWith('http')
-                ? new URL(href).pathname + new URL(href).search
-                : href;
-            // Normalize: remove leading/trailing slashes and decode for comparison
-            const current =
-                fullUrl.split('?')[0].replace(/\/$/, '') +
-                (fullUrl.includes('?') ? '?' + fullUrl.split('?')[1] : '');
-
-            const child =
-                childFull.split('?')[0].replace(/\/$/, '') +
-                (childFull.includes('?') ? '?' + childFull.split('?')[1] : '');
-
-            return current === child;
-        } catch {
-            return isCurrentUrl(childHref);
-        }
-    };
+    const isChildActive = (childHref: NavItem['href']): boolean =>
+        matchesUrl(childHref, fullUrl, { query: true });
 
     // Auto-open if any child is active
     const hasActiveChild = item.children?.some((child) =>
         isChildActive(child.href),
     );
-    const [open, setOpen] = useState(hasActiveChild ?? false);
+    const [expanded, setExpanded] = useState<{
+        url: string;
+        open: boolean;
+    } | null>(null);
+    const open =
+        expanded?.url === fullUrl ? expanded.open : (hasActiveChild ?? false);
 
     return (
         <SidebarMenuItem>
-            <Collapsible open={open} onOpenChange={setOpen}>
+            <Collapsible
+                open={open}
+                onOpenChange={(nextOpen) =>
+                    setExpanded({ url: fullUrl, open: nextOpen })
+                }
+            >
                 {' '}
                 <CollapsibleTrigger asChild>
                     <SidebarMenuButton
@@ -138,7 +129,15 @@ function CollapsibleItem({
                                     isActive={isChildActive(child.href)}
                                     className="h-9 rounded-lg px-3 text-[13px] font-semibold tracking-wide text-zinc-900/60 transition-colors hover:bg-yellow-50 hover:text-zinc-900 hover:shadow-[inset_-3px_0_0_0_#facc15] data-[active=true]:bg-yellow-100 data-[active=true]:text-zinc-900 data-[active=true]:shadow-[inset_-3px_0_0_0_#f97316] dark:text-zinc-100/60 dark:hover:bg-yellow-400/10 dark:hover:text-zinc-100 dark:hover:shadow-[inset_-3px_0_0_0_#fde047] dark:data-[active=true]:bg-yellow-400/15 dark:data-[active=true]:text-zinc-100 dark:data-[active=true]:shadow-[inset_-3px_0_0_0_#fde047]"
                                 >
-                                    <Link href={child.href} prefetch>
+                                    <Link
+                                        href={child.href}
+                                        aria-current={
+                                            isChildActive(child.href)
+                                                ? 'page'
+                                                : undefined
+                                        }
+                                        prefetch
+                                    >
                                         {child.icon && (
                                             <child.icon
                                                 className="size-4 shrink-0"

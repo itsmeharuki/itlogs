@@ -88,7 +88,7 @@ final class TransferCustodyAction
 
             $stateHash = $this->hashService->computeBatchHash($batch, $freshPositions);
             $txHash = $this->besu->recordTransfer($batch->id, CustodyLog::ACTION_ACCEPTED, $stateHash, [
-                'from' => $source->user?->name ?? 'Farm',
+                'from' => $source->user->name ?? 'Farm',
                 'to' => $receiver->name,
                 'quantity_trays' => $quantity,
                 'status' => $status,
@@ -145,7 +145,7 @@ final class TransferCustodyAction
 
         $eligible = $nextStatus === EggBatch::STATUS_DELIVERED
             ? $active->filter(fn (BatchInventory $position): bool => in_array(
-                $position->user?->role,
+                $position->user->role,
                 [User::ROLE_FARM, User::ROLE_LOGISTICS],
                 true,
             ))
@@ -186,12 +186,12 @@ final class TransferCustodyAction
     {
         $hasRetail = $positions->contains(
             fn (BatchInventory $position): bool => (int) $position->quantity_trays > 0
-                && $position->user?->role === User::ROLE_RETAIL
+                && $position->user->role === User::ROLE_RETAIL
         );
 
         $hasDistributor = $positions->contains(
             fn (BatchInventory $position): bool => (int) $position->quantity_trays > 0
-                && $position->user?->role === User::ROLE_LOGISTICS
+                && $position->user->role === User::ROLE_LOGISTICS
         );
 
         if ($hasRetail) {

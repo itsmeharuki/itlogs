@@ -315,8 +315,6 @@
     );
 }
 
-
-
 /* ==========================================================================
  * PIXEL EFFECTS - all inside the 3-color map.
  * ========================================================================== */
@@ -410,7 +408,8 @@ body::-webkit-scrollbar,
 }
 
 @keyframes scanLine {
-    0%, 100% {
+    0%,
+    100% {
         top: 0;
         opacity: 1;
     }
@@ -489,14 +488,14 @@ body::-webkit-scrollbar,
     body:has(.itlogs-report) nav,
     body:has(.itlogs-report) aside,
     body:has(.itlogs-report) header,
-    body:has(.itlogs-report) [data-slot="sidebar"] {
+    body:has(.itlogs-report) [data-slot='sidebar'] {
         display: none !important;
     }
 
     body:has(.itlogs-report) main,
     body:has(.itlogs-report) #app,
-    body:has(.itlogs-report) [data-slot="sidebar-inset"],
-    body:has(.itlogs-report) [data-slot="sidebar-wrapper"] {
+    body:has(.itlogs-report) [data-slot='sidebar-inset'],
+    body:has(.itlogs-report) [data-slot='sidebar-wrapper'] {
         display: block !important;
         overflow: visible !important;
         margin: 0 !important;

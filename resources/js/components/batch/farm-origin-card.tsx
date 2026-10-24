@@ -1,4 +1,11 @@
-import { BadgeCheck, ChevronDown, Factory, Mail, MapPin, Phone } from 'lucide-react';
+import {
+    BadgeCheck,
+    ChevronDown,
+    Factory,
+    Mail,
+    MapPin,
+    Phone,
+} from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { FarmProfile } from '@/types';
@@ -59,7 +66,11 @@ export function FarmOriginCard({
     }
 
     if (showContact && farm.mobile) {
-        rows.push({ label: 'Mobile', value: farm.mobile, href: `tel:${farm.mobile}` });
+        rows.push({
+            label: 'Mobile',
+            value: farm.mobile,
+            href: `tel:${farm.mobile}`,
+        });
     }
 
     if (showContact && farm.business_email) {
@@ -85,7 +96,8 @@ export function FarmOriginCard({
                 onClick={() => setExpanded((value) => !value)}
                 className={cn(
                     'flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-400/10',
-                    expanded && 'border-b-2 border-dashed border-zinc-900/15 dark:border-zinc-100/15',
+                    expanded &&
+                        'border-b-2 border-dashed border-zinc-900/15 dark:border-zinc-100/15',
                 )}
             >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-gradient-to-br from-yellow-400 to-orange-500 shadow-cartoon-sm">
@@ -99,7 +111,7 @@ export function FarmOriginCard({
                         </span>
                         <BadgeCheck className="size-3.5 text-orange-500" />
                     </span>
-                    <span className="block font-cartoon text-base leading-snug font-bold tracking-wide text-zinc-900 break-words uppercase dark:text-zinc-100">
+                    <span className="block font-cartoon text-base leading-snug font-bold tracking-wide break-words text-zinc-900 uppercase dark:text-zinc-100">
                         {title}
                     </span>
                 </span>
@@ -131,7 +143,7 @@ export function FarmOriginCard({
                                     : MapPin;
 
                         const content = (
-                            <span className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words dark:text-zinc-100">
+                            <span className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold break-words text-zinc-900 dark:text-zinc-100">
                                 {value}
                             </span>
                         );
@@ -150,7 +162,7 @@ export function FarmOriginCard({
                                 {href ? (
                                     <a
                                         href={href}
-                                        className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold text-zinc-900 break-words transition-colors hover:text-orange-600 dark:text-zinc-100 dark:hover:text-yellow-400"
+                                        className="min-w-0 flex-1 font-sans text-sm leading-snug font-semibold break-words text-zinc-900 transition-colors hover:text-orange-600 dark:text-zinc-100 dark:hover:text-yellow-400"
                                     >
                                         {value}
                                     </a>

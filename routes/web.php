@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/verify/resend', [OtpVerificationController::class, 'resend'])
         ->middleware('throttle:3,1')
         ->name('verification.otp.resend');
+    Route::post('/verify/otp/expired', [OtpVerificationController::class, 'logoutAndRedirect'])
+        ->name('verification.otp.expired');
 
     // Profile completion (after OTP verification)
     Route::post('/complete-profile', [ProfileCompletionController::class, 'store'])

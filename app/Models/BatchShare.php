@@ -20,11 +20,13 @@ class BatchShare extends Model
         ];
     }
 
+    /** @return BelongsTo<EggBatch, $this> */
     public function batch(): BelongsTo
     {
         return $this->belongsTo(EggBatch::class, 'egg_batch_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function distributor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'distributor_id');

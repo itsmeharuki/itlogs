@@ -1,6 +1,7 @@
 <?php
 
-use App\Actions\Batch\TransferCustodyAction;
+use App\Models\BatchInventory;
+use App\Models\CustodyLog;
 use App\Models\EggBatch;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -47,7 +48,7 @@ test('distributor inventory tracks a delivery as out', function () {
             ->where('outItems.0.counterparty', $retail->name));
 });
 
-test('retail incoming is empty until the retailer actually scans and receives', function () {
+test('retail history is empty until the retailer actually scans and receives', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);
     $retail = itlogsUser(User::ROLE_RETAIL);
@@ -60,33 +61,32 @@ test('retail incoming is empty until the retailer actually scans and receives', 
     // No scan/claim yet -> nothing is preloaded, even though the farm has a
     // CREATED lot and a distributor holds another lot.
     $this->actingAs($retail)
-        ->get(route('retail.incoming'))
+        ->get(route('retail.history'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('retail/incoming')
-            ->has('incoming', 0)
+            ->component('history/retailer')
+            ->has('batches', 0)
             ->has('pagination'));
 
     // Retailer claims the in-transit batch by scanning it.
     $this->post(route('retail.batches.receive', $inTransit))->assertRedirect();
 
     $this->actingAs($retail)
-        ->get(route('retail.incoming'))
+        ->get(route('retail.history'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('retail/incoming')
-            ->has('incoming', 1)
-            ->where('incoming.0.counterparty', $driver->name)
-            ->where('incoming.0.quantity_trays', $inTransit->quantity_trays)
-            ->where('incoming.0.batch.id', $inTransit->id));
+            ->component('history/retailer')
+            ->has('batches', 1)
+            ->where('batches.0.quantity_trays', $inTransit->quantity_trays)
+            ->where('batches.0.id', $inTransit->id));
 
     // A different retailer has no incoming events of their own.
     $this->actingAs($otherRetail)
-        ->get(route('retail.incoming'))
+        ->get(route('retail.history'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('retail/incoming')
-            ->has('incoming', 0));
+            ->component('history/retailer')
+            ->has('batches', 0));
 });
 
 test('a batch can be split: quantities move without creating or losing stock', function () {
@@ -124,9 +124,9 @@ test('a batch can be split: quantities move without creating or losing stock', f
     expect($batch->fresh()->status)->toBe(EggBatch::STATUS_DELIVERED);
 
     // Conservation: 70 + 20 + 10 == 100 — nothing duplicated or created.
-    $acceptLogs = \App\Models\CustodyLog::query()
+    $acceptLogs = CustodyLog::query()
         ->where('egg_batch_id', $batch->id)
-        ->where('action', \App\Models\CustodyLog::ACTION_ACCEPTED)
+        ->where('action', CustodyLog::ACTION_ACCEPTED)
         ->orderBy('created_at')
         ->get();
 
@@ -153,7 +153,7 @@ test('a split lot still verifies against the ledger and tampered holdings fail',
         ->assertJsonPath('verification.verified', true);
 
     // Direct tamper with a holding quantity breaks the anchor.
-    \App\Models\BatchInventory::where('egg_batch_id', $batch->id)
+    BatchInventory::where('egg_batch_id', $batch->id)
         ->where('user_id', $retail->id)
         ->update(['quantity_trays' => 99]);
 

@@ -1,14 +1,7 @@
-import {
-    ArrowDownToLine,
-    ArrowUpFromLine,
-    Truck,
-} from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Truck } from 'lucide-react';
 import { GenerateReportModal } from '@/components/batch/generate-report-modal';
-import {
-    InventoryView
-    
-} from '@/components/batch/inventory-view';
-import type {InventoryItem} from '@/components/batch/inventory-view';
+import { InventoryView } from '@/components/batch/inventory-view';
+import type { InventoryItem } from '@/components/batch/inventory-view';
 import { ShowBatchQr } from '@/components/batch/show-batch-qr';
 import { formatDateTime } from '@/lib/utils';
 import logisticsRoutes from '@/routes/logistics';
@@ -102,11 +95,12 @@ export default function LogisticsInventory({
                     emptyTitle: 'Nothing received yet',
                     emptyDescription:
                         "Scan a farm's QR label to take custody of a batch — it lands here automatically.",
-                    subtitle,                        dateLabel: (item) =>
-                            item.moved_at
-                                ? `Received ${formatDateTime(item.moved_at)}`
-                                : 'Received',
-                    },
+                    subtitle,
+                    dateLabel: (item) =>
+                        item.moved_at
+                            ? `Received ${formatDateTime(item.moved_at)}`
+                            : 'Received',
+                },
                 {
                     key: 'on_hand',
                     label: 'On Hand',
@@ -114,7 +108,7 @@ export default function LogisticsInventory({
                     items: onHandItems,
                     emptyTitle: 'Nothing on hand',
                     emptyDescription:
-                        "Batches you picked up from farms show here until a retailer scans your label.",
+                        'Batches you picked up from farms show here until a retailer scans your label.',
                     subtitle,
                     dateLabel: (item) =>
                         item.moved_at
@@ -129,7 +123,7 @@ export default function LogisticsInventory({
                     items: outItems,
                     emptyTitle: 'Nothing delivered yet',
                     emptyDescription:
-                        "When a retailer scans your label, the batch moves out of your stock and shows here automatically.",
+                        'When a retailer scans your label, the batch moves out of your stock and shows here automatically.',
                     subtitle: (item) => {
                         const batch = item.batch;
 
@@ -138,9 +132,7 @@ export default function LogisticsInventory({
                                 ? `To ${item.counterparty}`
                                 : null,
                             batch?.egg_grade,
-                            batch
-                                ? `${batch.quantity_trays} trays`
-                                : null,
+                            batch ? `${batch.quantity_trays} trays` : null,
                         ]
                             .filter(Boolean)
                             .join(' · ');

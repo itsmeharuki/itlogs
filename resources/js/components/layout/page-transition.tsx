@@ -10,27 +10,45 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const onStart = (event: CustomEvent) => {
             const visit = event.detail?.visit;
-            if (!visit) return;
+
+            if (!visit) {
+                return;
+            }
 
             // Block prefetches (hover preloading)
-            if (visit.prefetched || visit.prefetch) return;
+            if (visit.prefetched || visit.prefetch) {
+                return;
+            }
 
             // Block partial reloads, preserveState, preserveScroll
-            if (visit.only?.length || visit.preserveState || visit.preserveScroll) return;
+            if (
+                visit.only?.length ||
+                visit.preserveState ||
+                visit.preserveScroll
+            ) {
+                return;
+            }
 
             // Block non-GET requests (form submissions, POST, etc.)
-            if (visit.method?.toLowerCase() !== 'get') return;
+            if (visit.method?.toLowerCase() !== 'get') {
+                return;
+            }
 
             // Only transition if URL actually changed
             const newUrl = visit.url?.pathname + (visit.url?.search || '');
-            if (newUrl === prevUrl.current) return;
+
+            if (newUrl === prevUrl.current) {
+                return;
+            }
 
             setLoading(true);
             setVisible(true);
         };
 
         const onFinish = () => {
-            if (!visible) return;
+            if (!visible) {
+                return;
+            }
 
             prevUrl.current = window.location.pathname + window.location.search;
 
@@ -47,7 +65,10 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
         return () => {
             listeners.forEach((l) => l());
-            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
         };
     }, [visible]);
 
@@ -72,7 +93,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
                         className={`size-24 drop-shadow-lg sm:size-28 ${
                             loading
                                 ? 'animate-[brandBounceIn_0.6s_ease-out_forwards]'
-                                : 'opacity-0 scale-90'
+                                : 'scale-90 opacity-0'
                         }`}
                     />
 
@@ -80,7 +101,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
                         className={`mt-4 font-cartoon text-3xl font-bold tracking-wider uppercase sm:text-4xl ${
                             loading
                                 ? 'animate-[brandBounceIn_0.6s_ease-out_0.2s_forwards] opacity-0'
-                                : 'opacity-0 translate-y-2'
+                                : 'translate-y-2 opacity-0'
                         }`}
                     >
                         <span className="text-zinc-900">It</span>

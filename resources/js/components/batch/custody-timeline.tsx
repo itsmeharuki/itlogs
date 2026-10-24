@@ -1,11 +1,7 @@
 import {
-    AlertTriangle,
     ArrowRight,
     CalendarDays,
-    CheckCircle2,
     ChevronDown,
-    Factory,
-    RotateCcw,
     ShieldCheck,
     ThermometerSun,
     Truck,
@@ -19,12 +15,17 @@ import type { CustodyLog, FarmProfile } from '@/types';
 type CustodyHandler = NonNullable<CustodyLog['to_user']>;
 
 function capRole(role?: string | null): string | null {
-    if (!role) return null;
+    if (!role) {
+        return null;
+    }
+
     return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
 }
 
 function RoleChip({ role }: { role?: string | null }) {
-    if (!role) return null;
+    if (!role) {
+        return null;
+    }
 
     return (
         <span className="inline-flex shrink-0 items-center rounded-full bg-yellow-100 px-2 py-0.5 font-pixel text-[10px] leading-none font-bold tracking-widest text-amber-700 dark:bg-yellow-400/20 dark:text-yellow-500">
@@ -34,19 +35,24 @@ function RoleChip({ role }: { role?: string | null }) {
 }
 
 function displayName(handler: CustodyHandler | null): string {
-    if (!handler) return 'System';
+    if (!handler) {
+        return 'System';
+    }
+
     return handler.business_name ?? handler.name;
 }
 
 function DetailRow({ label, value }: { label: string; value?: ReactNode }) {
-    if (value === null || value === undefined || value === '') return null;
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
 
     return (
         <div className="flex min-w-0 flex-col gap-1">
             <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
-            <span className="min-w-0 break-words font-sans text-sm leading-snug font-semibold text-zinc-900 dark:text-zinc-100">
+            <span className="min-w-0 font-sans text-sm leading-snug font-semibold break-words text-zinc-900 dark:text-zinc-100">
                 {value}
             </span>
         </div>
@@ -64,7 +70,9 @@ function PartyBlock({
     tone: 'from' | 'to';
     farmProfile?: FarmProfile | null;
 }) {
-    if (!handler) return null;
+    if (!handler) {
+        return null;
+    }
 
     return (
         <div
@@ -81,22 +89,40 @@ function PartyBlock({
                 </span>
                 <RoleChip role={handler.role} />
             </div>
-            <p className="mt-2 min-w-0 break-words font-cartoon text-sm leading-snug font-bold tracking-wide text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
+            <p className="mt-2 min-w-0 font-cartoon text-sm leading-snug font-bold tracking-wide break-words text-zinc-900 uppercase sm:text-base dark:text-zinc-100">
                 {displayName(handler)}
             </p>
             <div className="mt-3 grid min-w-0 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                <DetailRow label="Business" value={farmProfile?.business_name?.trim() || handler.business_name} />
+                <DetailRow
+                    label="Business"
+                    value={
+                        farmProfile?.business_name?.trim() ||
+                        handler.business_name
+                    }
+                />
                 <DetailRow label="Contact" value={handler.name} />
-                <DetailRow label="Barangay" value={farmProfile?.barangay ?? handler.barangay} />
+                <DetailRow
+                    label="Barangay"
+                    value={farmProfile?.barangay ?? handler.barangay}
+                />
                 {farmProfile ? (
                     <>
-                        <DetailRow label="City / Municipality" value={farmProfile.city} />
-                        <DetailRow label="Province" value={farmProfile.province} />
+                        <DetailRow
+                            label="City / Municipality"
+                            value={farmProfile.city}
+                        />
+                        <DetailRow
+                            label="Province"
+                            value={farmProfile.province}
+                        />
                     </>
                 ) : (
                     <DetailRow label="Location" value={handler.location} />
                 )}
-                <DetailRow label="Region" value={farmProfile?.region ?? handler.region} />
+                <DetailRow
+                    label="Region"
+                    value={farmProfile?.region ?? handler.region}
+                />
             </div>
         </div>
     );
@@ -140,7 +166,10 @@ function FadeIn({
 
     useEffect(() => {
         const el = ref.current;
-        if (!el) return;
+
+        if (!el) {
+            return;
+        }
 
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -153,6 +182,7 @@ function FadeIn({
         );
 
         observer.observe(el);
+
         return () => observer.disconnect();
     }, []);
 
@@ -161,7 +191,9 @@ function FadeIn({
             ref={ref}
             className={cn(
                 'transition-all duration-500 ease-out',
-                visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+                visible
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-3 opacity-0',
                 className,
             )}
             style={{ transitionDelay: `${delay}ms` }}
@@ -196,7 +228,8 @@ function TimelineStop({
     const nodeBg = {
         MINTED: 'bg-yellow-400 text-amber-800',
         ACCEPTED: 'bg-orange-500 text-white',
-        REJECTED: 'bg-zinc-200 text-zinc-600 dark:bg-zinc-600 dark:text-zinc-300',
+        REJECTED:
+            'bg-zinc-200 text-zinc-600 dark:bg-zinc-600 dark:text-zinc-300',
         RECALLED: 'bg-red-500 text-white',
     }[log.action];
 
@@ -208,6 +241,7 @@ function TimelineStop({
     }[log.action];
 
     let title: string;
+
     if (isOrigin) {
         title = 'Harvested at Farm';
     } else if (log.action === 'ACCEPTED') {
@@ -279,7 +313,7 @@ function TimelineStop({
                                     {displayName(source)}
                                 </span>
                                 <ArrowRight className="size-3.5 shrink-0 stroke-[2.5] text-orange-400" />
-                                <span className="min-w-0 break-words font-bold text-zinc-900 dark:text-zinc-100">
+                                <span className="min-w-0 font-bold break-words text-zinc-900 dark:text-zinc-100">
                                     {displayName(receiver)}
                                 </span>
                                 <RoleChip role={receiver?.role} />
@@ -298,7 +332,7 @@ function TimelineStop({
                     {/* Rejection / recall reason */}
                     {(log.action === 'RECALLED' || log.action === 'REJECTED') &&
                         log.rejection_reason && (
-                            <p className="mt-2 rounded-lg bg-orange-50 px-2.5 py-1.5 font-pixel text-xs tracking-wide text-orange-700 dark:bg-orange-500/10 dark:text-orange-400 sm:text-sm">
+                            <p className="mt-2 rounded-lg bg-orange-50 px-2.5 py-1.5 font-pixel text-xs tracking-wide text-orange-700 sm:text-sm dark:bg-orange-500/10 dark:text-orange-400">
                                 {log.action === 'REJECTED' ? 'REASON: ' : ''}
                                 {log.rejection_reason.toUpperCase()}
                             </p>
@@ -349,38 +383,67 @@ function TimelineStop({
                                         Transaction
                                     </p>
                                     <div className="mt-3 grid min-w-0 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                                        {log.action === 'ACCEPTED' && log.quantity_trays > 0 && (
-                                            <DetailRow label="Trays Received" value={log.quantity_trays} />
-                                        )}
-                                        <DetailRow label="Recorded At" value={formatDateTime(log.created_at)} />
+                                        {log.action === 'ACCEPTED' &&
+                                            log.quantity_trays > 0 && (
+                                                <DetailRow
+                                                    label="Trays Received"
+                                                    value={log.quantity_trays}
+                                                />
+                                            )}
+                                        <DetailRow
+                                            label="Recorded At"
+                                            value={formatDateTime(
+                                                log.created_at,
+                                            )}
+                                        />
                                         {log.temperature_celsius !== null && (
-                                            <DetailRow label="Temperature" value={`${log.temperature_celsius}°C`} />
+                                            <DetailRow
+                                                label="Temperature"
+                                                value={`${log.temperature_celsius}°C`}
+                                            />
                                         )}
                                         {log.humidity_percentage !== null && (
-                                            <DetailRow label="Humidity" value={`${log.humidity_percentage}% RH`} />
+                                            <DetailRow
+                                                label="Humidity"
+                                                value={`${log.humidity_percentage}% RH`}
+                                            />
                                         )}
                                         {log.breakage_count > 0 && (
-                                            <DetailRow label="Broken Eggs" value={log.breakage_count} />
+                                            <DetailRow
+                                                label="Broken Eggs"
+                                                value={log.breakage_count}
+                                            />
                                         )}
                                         {log.vehicle_plate_no && (
-                                            <DetailRow label="Vehicle" value={log.vehicle_plate_no} />
+                                            <DetailRow
+                                                label="Vehicle"
+                                                value={log.vehicle_plate_no}
+                                            />
                                         )}
                                     </div>
 
-                                {/* Condition chips */}
-                                {(log.temperature_celsius !== null ||
-                                    log.humidity_percentage !== null ||
-                                    log.breakage_count > 0 ||
-                                    log.vehicle_plate_no) && (
-                                    <div className="mt-3.5 flex flex-wrap gap-2">
-                                            {log.temperature_celsius !== null && (
-                                                <MetricChip icon={ThermometerSun} tone="warn">
+                                    {/* Condition chips */}
+                                    {(log.temperature_celsius !== null ||
+                                        log.humidity_percentage !== null ||
+                                        log.breakage_count > 0 ||
+                                        log.vehicle_plate_no) && (
+                                        <div className="mt-3.5 flex flex-wrap gap-2">
+                                            {log.temperature_celsius !==
+                                                null && (
+                                                <MetricChip
+                                                    icon={ThermometerSun}
+                                                    tone="warn"
+                                                >
                                                     {log.temperature_celsius}C
                                                 </MetricChip>
                                             )}
-                                            {log.humidity_percentage !== null && (
-                                                <MetricChip icon={ThermometerSun}>
-                                                    {log.humidity_percentage}% RH
+                                            {log.humidity_percentage !==
+                                                null && (
+                                                <MetricChip
+                                                    icon={ThermometerSun}
+                                                >
+                                                    {log.humidity_percentage}%
+                                                    RH
                                                 </MetricChip>
                                             )}
                                             {log.breakage_count > 0 && (
@@ -402,7 +465,7 @@ function TimelineStop({
                             {log.besu_tx_hash && (
                                 <div className="flex min-w-0 items-center gap-1.5 rounded-lg bg-yellow-50 px-2.5 py-1.5 dark:bg-yellow-500/10">
                                     <ShieldCheck className="size-3.5 shrink-0 stroke-[2.5] text-yellow-600 dark:text-yellow-400" />
-                                    <span className="font-pixel text-xs tracking-wide text-yellow-700 dark:text-yellow-400 sm:text-sm">
+                                    <span className="font-pixel text-xs tracking-wide text-yellow-700 sm:text-sm dark:text-yellow-400">
                                         SEALED ON PERMANENT RECORD
                                     </span>
                                 </div>

@@ -6,9 +6,8 @@ use App\Http\Requests\ChatRequest;
 use App\Services\Chat\ChatAssistantService;
 use App\Services\Chat\OpenRouterService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class ChatController extends Controller
@@ -44,7 +43,7 @@ class ChatController extends Controller
             ]);
 
             return response()->json([
-                'reply' => "Naku, may naging problema sandali. 😅 Subukan mo ulit or type **help** para makita ang mga commands.",
+                'reply' => 'Naku, may naging problema sandali. 😅 Subukan mo ulit or type **help** para makita ang mga commands.',
                 'type' => 'error',
             ]);
         }
@@ -69,7 +68,7 @@ class ChatController extends Controller
         $llmMessages = $this->assistant->buildMessages($message, $history, $user);
 
         if (! $this->llm->isConfigured()) {
-            $fallback = "AI model is not configured yet. Please add your OpenRouter API key to the .env file.";
+            $fallback = 'AI model is not configured yet. Please add your OpenRouter API key to the .env file.';
 
             return $this->streamJson(['type' => 'chunk', 'content' => $fallback]);
         }
@@ -79,7 +78,7 @@ class ChatController extends Controller
                 $this->llm->streamToOutput($llmMessages);
             } catch (Throwable $e) {
                 Log::error('Stream error', ['message' => $e->getMessage()]);
-                echo "data: " . json_encode(['type' => 'chunk', 'content' => "\n\nNaku, may problema sandali. 😅 Subukan mo ulit!"]) . "\n\n";
+                echo 'data: '.json_encode(['type' => 'chunk', 'content' => "\n\nNaku, may problema sandali. 😅 Subukan mo ulit!"])."\n\n";
                 echo "data: [DONE]\n\n";
                 ob_flush();
                 flush();
@@ -95,7 +94,7 @@ class ChatController extends Controller
     private function streamJson(array $payload): StreamedResponse
     {
         return response()->stream(function () use ($payload): void {
-            echo 'data: ' . json_encode($payload) . "\n\n";
+            echo 'data: '.json_encode($payload)."\n\n";
             echo "data: [DONE]\n\n";
             ob_flush();
             flush();

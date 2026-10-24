@@ -27,20 +27,20 @@ function detectRoleFromPath():
     const path = window.location.pathname;
 
     if (path.startsWith('/farm')) {
-return 'farm';
-}
+        return 'farm';
+    }
 
     if (path.startsWith('/logistics')) {
-return 'distributor';
-}
+        return 'distributor';
+    }
 
     if (path.startsWith('/retail')) {
-return 'retail';
-}
+        return 'retail';
+    }
 
     if (path.startsWith('/consumer')) {
-return 'customer';
-}
+        return 'customer';
+    }
 
     return undefined;
 }
@@ -947,17 +947,12 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                                     Custody History
                                                 </span>
                                                 <span className="ml-auto text-xs text-zinc-400">
-                                                    {
-                                                        result.custodyLogs
-                                                            .length
-                                                    }
+                                                    {result.custodyLogs.length}
                                                 </span>
                                             </div>
                                             <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-zinc-100 p-2 dark:border-zinc-100/10">
                                                 <CustodyTimeline
-                                                    logs={
-                                                        result.custodyLogs
-                                                    }
+                                                    logs={result.custodyLogs}
                                                     originFarm={
                                                         result.batch.farm
                                                     }

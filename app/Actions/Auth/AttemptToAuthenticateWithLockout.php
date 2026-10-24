@@ -18,11 +18,9 @@ class AttemptToAuthenticateWithLockout
     public function __construct(
         private readonly StatefulGuard $guard,
         private readonly AuthAbuseGuard $abuseGuard,
-    ) {
-    }
+    ) {}
 
     /**
-     * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
      * @return mixed
      *
@@ -44,7 +42,6 @@ class AttemptToAuthenticateWithLockout
      * Record the failed attempt and throw the appropriate error. When this
      * failure triggers the lockout the message tells the visitor to wait.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      *
      * @throws ValidationException

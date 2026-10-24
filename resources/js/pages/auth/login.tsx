@@ -1,13 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
 import { Clock3 } from 'lucide-react';
-import {
-    formatLockoutTime,
-    useLockout,
-    type LockoutState,
-} from '@/components/auth/auth-lockout';
-import InputError from '@/components/common/input-error';
+import { formatLockoutTime, useLockout } from '@/components/auth/auth-lockout';
+import type { LockoutState } from '@/components/auth/auth-lockout';
 import PasswordInput from '@/components/auth/password-input';
 import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
+import InputError from '@/components/common/input-error';
 import TextLink from '@/components/common/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -92,9 +89,9 @@ export default function Login({ status, canResetPassword, lockout }: Props) {
                             <Button
                                 type="submit"
                                 variant="default"
-                                className={`mt-4 w-full h-[46px] min-h-0 text-base disabled:opacity-100 sm:h-auto sm:min-h-0 sm:text-sm ${
+                                className={`mt-4 h-[46px] min-h-0 w-full text-base disabled:opacity-100 sm:h-auto sm:min-h-0 sm:text-sm ${
                                     locked
-                                        ? 'bg-orange-700 text-orange-50 border-orange-900 shadow-cartoon-sm hover:bg-orange-700 dark:bg-orange-800 dark:text-orange-100 dark:border-orange-950 dark:shadow-none dark:hover:bg-orange-800'
+                                        ? 'border-orange-900 bg-orange-700 text-orange-50 shadow-cartoon-sm hover:bg-orange-700 dark:border-orange-950 dark:bg-orange-800 dark:text-orange-100 dark:shadow-none dark:hover:bg-orange-800'
                                         : ''
                                 }`}
                                 tabIndex={4}
@@ -133,7 +130,7 @@ export default function Login({ status, canResetPassword, lockout }: Props) {
             </Form>
 
             {status && (
-                <div className="rounded-2xl border-2 border-orange-500 bg-yellow-50 px-4 py-3 text-center font-cartoon text-sm font-bold tracking-wide text-orange-700 shadow-cartoon-sm dark:bg-yellow-400/10 dark:text-yellow-400 dark:border-orange-500/30">
+                <div className="rounded-2xl border-2 border-orange-500 bg-yellow-50 px-4 py-3 text-center font-cartoon text-sm font-bold tracking-wide text-orange-700 shadow-cartoon-sm dark:border-orange-500/30 dark:bg-yellow-400/10 dark:text-yellow-400">
                     <span className="mr-2">✅</span>
                     {status}
                 </div>

@@ -19,38 +19,46 @@ export function formatLockoutTime(totalSeconds: number): string {
  * from the server-provided remaining seconds (so a page refresh never resets
  * it) and the form unlocks itself once it reaches zero.
  */
-export function useLockout(
-    lockout?: LockoutState | null,
-): { locked: boolean; remaining: number } {
-    const [locked, setLocked] = useState(Boolean(lockout?.locked));
-    const [remaining, setRemaining] = useState(() =>
-        Math.max(0, Math.floor(lockout?.secondsRemaining ?? 0)),
+export function useLockout(lockout?: LockoutState | null): {
+    locked: boolean;
+    remaining: number;
+} {
+    const initialSeconds = Math.max(
+        0,
+        Math.floor(lockout?.secondsRemaining ?? 0),
     );
+    const [countdown, setCountdown] = useState({
+        source: lockout,
+        remaining: initialSeconds,
+    });
+    const remaining =
+        countdown.source === lockout ? countdown.remaining : initialSeconds;
+    const locked = Boolean(lockout?.locked) && remaining > 0;
 
     useEffect(() => {
         const isLocked = Boolean(lockout?.locked);
-        setLocked(isLocked);
-        setRemaining(Math.max(0, Math.floor(lockout?.secondsRemaining ?? 0)));
 
         if (!isLocked) {
             return;
         }
 
         const id = window.setInterval(() => {
-            setRemaining((current) => {
-                if (current <= 1) {
-                    window.clearInterval(id);
-                    setLocked(false);
+            setCountdown((current) => {
+                const seconds =
+                    current.source === lockout
+                        ? current.remaining
+                        : initialSeconds;
 
-                    return 0;
+                if (seconds <= 1) {
+                    window.clearInterval(id);
                 }
 
-                return current - 1;
+                return { source: lockout, remaining: Math.max(0, seconds - 1) };
             });
         }, 1000);
 
         return () => window.clearInterval(id);
-    }, [lockout]);
+    }, [lockout, initialSeconds]);
 
     return { locked, remaining };
 }

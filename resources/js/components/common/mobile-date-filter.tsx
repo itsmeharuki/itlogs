@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -13,9 +13,12 @@ type Props = {
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 function parseDate(value: string) {
-    if (!value) return new Date();
+    if (!value) {
+        return new Date();
+    }
 
     const [year, month, day] = value.split('-').map(Number);
+
     return new Date(year, month - 1, day);
 }
 
@@ -32,15 +35,9 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
     const desktopInputRef = useRef<HTMLInputElement>(null);
     const [month, setMonth] = useState(() => {
         const selected = parseDate(value);
+
         return new Date(selected.getFullYear(), selected.getMonth(), 1);
     });
-
-    useEffect(() => {
-        if (open) {
-            const selected = parseDate(value);
-            setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
-        }
-    }, [open, value]);
 
     const days = useMemo(() => {
         const firstDay = month.getDay();
@@ -57,6 +54,7 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
 
         return Array.from({ length: 42 }, (_, index) => {
             const dayOffset = index - firstDay + 1;
+
             if (dayOffset < 1) {
                 return {
                     date: new Date(
@@ -67,6 +65,7 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
                     outside: true,
                 };
             }
+
             if (dayOffset > daysInMonth) {
                 return {
                     date: new Date(
@@ -149,7 +148,17 @@ export function MobileDateFilter({ value, onChange, label, className }: Props) {
             <Button
                 type="button"
                 variant="outline"
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                    const selected = parseDate(value);
+                    setMonth(
+                        new Date(
+                            selected.getFullYear(),
+                            selected.getMonth(),
+                            1,
+                        ),
+                    );
+                    setOpen(true);
+                }}
                 aria-label={label}
                 className="relative flex h-11 min-h-[44px] w-full min-w-0 items-center justify-center rounded-xl border-zinc-200 bg-zinc-50 p-0 sm:hidden dark:border-zinc-700 dark:bg-zinc-900"
             >

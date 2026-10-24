@@ -54,9 +54,21 @@ const TEAM_MEMBERS = [
         image: '/images/josh (2).png',
         icon: Blocks,
         socials: [
-            { icon: Facebook, href: 'https://www.facebook.com/Jashesc/', label: 'Facebook' },
-            { icon: Github, href: 'https://github.com/itsmeharuki', label: 'GitHub' },
-            { icon: Linkedin, href: 'https://www.linkedin.com/in/joshuaesc/', label: 'LinkedIn' },
+            {
+                icon: Facebook,
+                href: 'https://www.facebook.com/Jashesc/',
+                label: 'Facebook',
+            },
+            {
+                icon: Github,
+                href: 'https://github.com/itsmeharuki',
+                label: 'GitHub',
+            },
+            {
+                icon: Linkedin,
+                href: 'https://www.linkedin.com/in/joshuaesc/',
+                label: 'LinkedIn',
+            },
         ],
     },
     {
@@ -65,8 +77,16 @@ const TEAM_MEMBERS = [
         image: '/images/jem-Photoroom.png',
         icon: Bug,
         socials: [
-            { icon: Facebook, href: 'https://www.facebook.com/jemzzkid', label: 'Facebook' },
-            { icon: Github, href: 'https://github.com/jemzztone', label: 'GitHub' },
+            {
+                icon: Facebook,
+                href: 'https://www.facebook.com/jemzzkid',
+                label: 'Facebook',
+            },
+            {
+                icon: Github,
+                href: 'https://github.com/jemzztone',
+                label: 'GitHub',
+            },
         ],
     },
     {
@@ -75,7 +95,11 @@ const TEAM_MEMBERS = [
         image: '/images/ks-Photoroom.png',
         icon: ClipboardCheck,
         socials: [
-            { icon: Facebook, href: 'https://www.facebook.com/keizy.aala.06', label: 'Facebook' },
+            {
+                icon: Facebook,
+                href: 'https://www.facebook.com/keizy.aala.06',
+                label: 'Facebook',
+            },
         ],
     },
     {
@@ -84,7 +108,11 @@ const TEAM_MEMBERS = [
         image: '/images/lorence.jpg',
         icon: Figma,
         socials: [
-            { icon: Facebook, href: 'https://www.facebook.com/Renzo.Renzlo', label: 'Facebook' },
+            {
+                icon: Facebook,
+                href: 'https://www.facebook.com/Renzo.Renzlo',
+                label: 'Facebook',
+            },
         ],
     },
 ];
@@ -238,7 +266,7 @@ export default function About() {
                                 Dev Team
                             </span>
                         </h2>
-                        <p className="mt-4 max-w-2xl mx-auto font-sans text-lg font-medium tracking-[0.02em] text-zinc-900/70 dark:text-zinc-100/70">
+                        <p className="mx-auto mt-4 max-w-2xl font-sans text-lg font-medium tracking-[0.02em] text-zinc-900/70 dark:text-zinc-100/70">
                             The people behind itLogs — building supply chain
                             transparency from farm to shelf.
                         </p>
@@ -251,7 +279,13 @@ export default function About() {
                                 className="group relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-zinc-900 bg-brand-white px-4 pt-5 pb-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-cartoon-md sm:px-6 sm:pt-7 sm:pb-6 dark:border-zinc-100/25 dark:bg-zinc-800"
                             >
                                 {/* Diagonal stripe pattern */}
-                                <span className="pointer-events-none absolute inset-0 opacity-[0.035] transition-opacity duration-300 group-hover:opacity-[0.07] dark:opacity-[0.06] dark:group-hover:opacity-[0.1]" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgb(249,115,22) 6px, rgb(249,115,22) 7px)' }} />
+                                <span
+                                    className="pointer-events-none absolute inset-0 opacity-[0.035] transition-opacity duration-300 group-hover:opacity-[0.07] dark:opacity-[0.06] dark:group-hover:opacity-[0.1]"
+                                    style={{
+                                        backgroundImage:
+                                            'repeating-linear-gradient(45deg, transparent, transparent 6px, rgb(249,115,22) 6px, rgb(249,115,22) 7px)',
+                                    }}
+                                />
 
                                 {/* Corner accent */}
                                 <span className="pointer-events-none absolute -top-3 -right-3 size-10 rotate-45 border-2 border-orange-400/30 bg-yellow-400/40 transition-all duration-300 group-hover:rotate-90 group-hover:bg-orange-400/40 dark:bg-orange-400/10" />
@@ -259,7 +293,7 @@ export default function About() {
                                 {/* ── Photo (Level 1 — strongest) ── */}
                                 <div className="relative z-10">
                                     <span className="absolute -inset-1.5 rounded-full border-2 border-dashed border-orange-400/50 transition-transform duration-500 group-hover:rotate-[20deg] dark:border-orange-400/25" />
-                                    <div className="relative size-20 overflow-hidden rounded-full border-4 border-zinc-900 shadow-cartoon transition-transform duration-300 group-hover:scale-105 sm:size-28 dark:border-zinc-100/25">
+                                    <div className="shadow-cartoon relative size-20 overflow-hidden rounded-full border-4 border-zinc-900 transition-transform duration-300 group-hover:scale-105 sm:size-28 dark:border-zinc-100/25">
                                         <img
                                             src={member.image}
                                             alt={member.name}
@@ -279,7 +313,7 @@ export default function About() {
                                 </span>
 
                                 {/* ── Role text (Level 3 — secondary) ── */}
-                                <p className="relative z-10 mt-1 text-center font-sans text-[9px] font-semibold uppercase tracking-widest text-zinc-900/45 sm:mt-1.5 sm:text-[11px] dark:text-zinc-100/45">
+                                <p className="relative z-10 mt-1 text-center font-sans text-[9px] font-semibold tracking-widest text-zinc-900/45 uppercase sm:mt-1.5 sm:text-[11px] dark:text-zinc-100/45">
                                     {member.role}
                                 </p>
 

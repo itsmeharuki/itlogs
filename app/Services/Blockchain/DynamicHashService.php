@@ -2,6 +2,7 @@
 
 namespace App\Services\Blockchain;
 
+use App\Models\BatchInventory;
 use App\Models\EggBatch;
 use Illuminate\Support\Collection;
 
@@ -26,7 +27,7 @@ final class DynamicHashService
     /**
      * Compute the canonical SHA-256 hash for a batch.
      *
-     * @param  Collection<int, \App\Models\BatchInventory>|null  $positions
+     * @param  Collection<int, BatchInventory>|null  $positions
      */
     public function computeBatchHash(EggBatch $batch, ?Collection $positions = null): string
     {

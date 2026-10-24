@@ -20,6 +20,8 @@ pest()->extend(TestCase::class)
         // Keep the global anti-DDoS limiter out of the way unless a test
         // explicitly enables it (see Security\AntiDdosTest).
         config()->set('security.ddos.enabled', false);
+        config()->set('services.openrouter.key', '');
+        Http::preventStrayRequests();
     })
     ->in('Feature');
 
@@ -52,6 +54,7 @@ expect()->extend('toBeOne', function () {
 use App\Actions\Batch\CreateEggBatchAction;
 use App\Models\EggBatch;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Create a test user with a complete profile for the given role.

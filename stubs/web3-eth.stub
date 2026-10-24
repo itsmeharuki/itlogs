@@ -1,0 +1,14 @@
+<?php
+
+namespace Web3;
+
+/**
+ * Eth::__call dispatches these names to web3.php's allowed JSON-RPC methods.
+ *
+ * @method void getLogs(array<string, mixed> $filter, callable $callback)
+ * @method void blockNumber(callable $callback)
+ * @method void sendRawTransaction(string $transaction, callable $callback)
+ * @method void getTransactionReceipt(string $hash, callable $callback)
+ * @method void getTransactionCount(string $address, string $block, callable $callback)
+ */
+class Eth {}

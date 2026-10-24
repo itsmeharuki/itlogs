@@ -1,4 +1,11 @@
-import { CheckCircle2, Loader2, RefreshCw, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import {
+    CheckCircle2,
+    Loader2,
+    RefreshCw,
+    ShieldAlert,
+    ShieldCheck,
+    ShieldQuestion,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +35,7 @@ export function TamperBadge({
         verified: {
             icon: ShieldCheck as LucideIcon,
             title: 'Verified Authentic',
-            body: "Record matches its sealed copy — nothing changed since it left the farm.",
+            body: 'Record matches its sealed copy — nothing changed since it left the farm.',
             bg: 'bg-gradient-to-br from-yellow-400 via-yellow-300 to-orange-400',
             iconBg: 'bg-white/90',
             accent: 'text-zinc-900',
@@ -62,7 +69,9 @@ export function TamperBadge({
                 className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-full shadow-sm sm:size-11',
                     state.iconBg,
-                    !checking && ledgerHash !== null && 'animate-[sticker-wobble_3s_ease-in-out_infinite]',
+                    !checking &&
+                        ledgerHash !== null &&
+                        'animate-[sticker-wobble_3s_ease-in-out_infinite]',
                 )}
             >
                 <Icon
@@ -124,7 +133,7 @@ export function TamperBadge({
 export function SignatureNote({ valid }: { valid: boolean }) {
     if (valid) {
         return (
-            <p className="flex items-center justify-center gap-1.5 font-pixel text-sm tracking-wide text-yellow-600 dark:text-yellow-400 sm:text-base">
+            <p className="flex items-center justify-center gap-1.5 font-pixel text-sm tracking-wide text-yellow-600 sm:text-base dark:text-yellow-400">
                 <CheckCircle2 className="size-3.5 stroke-[2.5] sm:size-4" />
                 SCANNED FROM THE OFFICIAL TRAY LABEL
             </p>

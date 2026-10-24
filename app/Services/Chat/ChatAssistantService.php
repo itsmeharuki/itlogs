@@ -62,7 +62,7 @@ class ChatAssistantService
             if (preg_match('/^(my\s*batches|show\s*batches|list\s*batches|batches|batch\s*list|my\s*harvest|harvest|my\s*eggs)$/i', $lower)) {
                 return $this->farmBatches($user);
             }
-            if (preg_match('/^(expir|near\s*expiry|about\s*to\s*expire|freshness|fresh|old|stale)$/i', $lower)) {
+            if (preg_match('/^(expir(?:y|e|ation)?|near\s*expiry|about\s*to\s*expire|freshness|fresh|old|stale)$/i', $lower)) {
                 return $this->farmExpiry($user);
             }
             if (preg_match('/^(stats|statistics|summary|overview|count|total|performance|report)$/i', $lower)) {
@@ -94,7 +94,7 @@ class ChatAssistantService
             if (preg_match('/^(receive|received|incoming|deliveries|coming\s*in|on\s*the\s*way|transit|shipping)$/i', $lower)) {
                 return $this->retailIncoming();
             }
-            if (preg_match('/^(expir|near\s*expiry|about\s*to\s*expire|old|stale)$/i', $lower)) {
+            if (preg_match('/^(expir(?:y|e|ation)?|near\s*expiry|about\s*to\s*expire|old|stale)$/i', $lower)) {
                 return $this->retailExpiry($user);
             }
             if (preg_match('/^(stats|statistics|summary|overview|count|total)$/i', $lower)) {
@@ -112,7 +112,7 @@ class ChatAssistantService
      * Build the LLM messages array (system prompt + history + user message).
      *
      * @param  array<int, array{role: string, content: string}>  $history
-     * @return array<int, array{role: string, content: string}>
+     * @return list<array{role: string, content: string}>
      */
     public function buildMessages(string $message, array $history, User $user): array
     {
@@ -241,7 +241,7 @@ PROMPT;
                     $byStatus = EggBatch::where('farm_id', $user->id)->pluck('status')->countBy()->toArray();
 
                     $lines[] = "SUMMARY: {$totalBatches} batches, {$totalEggs} eggs, {$totalTrays} trays";
-                    $lines[] = "STATUS: " . json_encode($byStatus);
+                    $lines[] = 'STATUS: '.json_encode($byStatus);
 
                     $batches = EggBatch::where('farm_id', $user->id)
                         ->latest('created_at')
@@ -282,7 +282,7 @@ PROMPT;
                         $lines[] = '';
                         $lines[] = 'IN YOUR CUSTODY:';
                         foreach ($custody as $b) {
-                            $farmName = $b->farm?->name ?? 'Unknown';
+                            $farmName = $b->farm->name ?? 'Unknown';
                             $lines[] = "  {$b->reference_code} | From: {$farmName} | {$b->egg_grade} | {$b->quantity_trays} trays ({$b->total_egg_count} eggs) | Expires: {$b->expiry_date->format('M d')}";
                         }
                     }
@@ -298,7 +298,7 @@ PROMPT;
                         $lines[] = '';
                         $lines[] = 'AVAILABLE AT FARMS:';
                         foreach ($available as $b) {
-                            $farmName = $b->farm?->name ?? 'Unknown';
+                            $farmName = $b->farm->name ?? 'Unknown';
                             $lines[] = "  {$b->reference_code} | {$farmName} | {$b->egg_grade} | {$b->quantity_trays} trays";
                         }
                     }
@@ -341,7 +341,7 @@ PROMPT;
                         $lines[] = '';
                         $lines[] = 'INCOMING DELIVERIES:';
                         foreach ($incoming as $b) {
-                            $ownerName = $b->currentOwner?->name ?? 'Distributor';
+                            $ownerName = $b->currentOwner->name ?? 'Distributor';
                             $lines[] = "  {$b->reference_code} | {$b->egg_grade} | {$b->quantity_trays} trays | From: {$ownerName}";
                         }
                     }
@@ -396,6 +396,7 @@ PROMPT;
         return "🛠️ **ItLogs Assistant Commands**\n\n{$list}\n\nYou can also just chat normally — pwede kang magtanong kahit ano!";
     }
 
+    /** @return array{reply: string, type: string} */
     private function farmBatches(User $user): array
     {
         $batches = EggBatch::query()
@@ -407,7 +408,7 @@ PROMPT;
 
         if ($batches->isEmpty()) {
             return [
-                'reply' => "Wala ka pang batches! Go to **My Batches** and click **New Batch** para mag-record ng first harvest mo. 🥚",
+                'reply' => 'Wala ka pang batches! Go to **My Batches** and click **New Batch** para mag-record ng first harvest mo. 🥚',
                 'type' => 'info',
             ];
         }
@@ -424,6 +425,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function farmExpiry(User $user): array
     {
         $expiring = EggBatch::where('farm_id', $user->id)
@@ -438,7 +440,7 @@ PROMPT;
             ->count();
 
         if ($expiring->isEmpty() && $expired === 0) {
-            return ['reply' => "Good news! Walang batches na near expiry ngayon. 🎉", 'type' => 'info'];
+            return ['reply' => 'Good news! Walang batches na near expiry ngayon. 🎉', 'type' => 'info'];
         }
 
         $reply = "⏰ **Expiry Report**\n\n";
@@ -454,6 +456,7 @@ PROMPT;
         return ['reply' => $reply, 'type' => 'data'];
     }
 
+    /** @return array{reply: string, type: string} */
     private function farmStats(User $user): array
     {
         $total = EggBatch::where('farm_id', $user->id)->count();
@@ -469,6 +472,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function farmGrades(User $user): array
     {
         $grades = EggBatch::where('farm_id', $user->id)
@@ -477,13 +481,15 @@ PROMPT;
             ->get();
 
         if ($grades->isEmpty()) {
-            return ['reply' => "Wala pang batches para sa grade data. 🥚", 'type' => 'info'];
+            return ['reply' => 'Wala pang batches para sa grade data. 🥚', 'type' => 'info'];
         }
 
-        $list = $grades->map(fn ($g) => "• **{$g->egg_grade}**: {$g->cnt} batches ({$g->eggs} eggs)")->implode("\n");
+        $list = $grades->map(fn ($g) => "• **{$g->egg_grade}**: {$g->getAttribute('cnt')} batches ({$g->getAttribute('eggs')} eggs)")->implode("\n");
+
         return ['reply' => "🥚 **Egg Grade Breakdown**\n\n{$list}", 'type' => 'data'];
     }
 
+    /** @return array{reply: string, type: string} */
     private function logisticsCustody(User $user): array
     {
         $batches = EggBatch::query()
@@ -494,12 +500,13 @@ PROMPT;
             ->get();
 
         if ($batches->isEmpty()) {
-            return ['reply' => "Walang batches sa custody mo. Go to **Distributor** page and scan para mag-take custody! 🚚", 'type' => 'info'];
+            return ['reply' => 'Walang batches sa custody mo. Go to **Distributor** page and scan para mag-take custody! 🚚', 'type' => 'info'];
         }
 
         $totalEggs = $batches->sum('total_egg_count');
         $list = $batches->map(function ($b) {
-            $farmName = $b->farm?->name ?? 'Unknown';
+            $farmName = $b->farm->name ?? 'Unknown';
+
             return "• **{$b->reference_code}** — From {$farmName}, {$b->egg_grade}, {$b->quantity_trays} trays ({$b->total_egg_count} eggs)";
         })->implode("\n");
 
@@ -509,6 +516,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function logisticsAvailable(User $user): array
     {
         $batches = EggBatch::query()
@@ -519,13 +527,15 @@ PROMPT;
             ->get();
 
         if ($batches->isEmpty()) {
-            return ['reply' => "Walang batches sa farms ngayon. Check back later! 🌾", 'type' => 'info'];
+            return ['reply' => 'Walang batches sa farms ngayon. Check back later! 🌾', 'type' => 'info'];
         }
 
-        $list = $batches->map(fn ($b) => "• **{$b->reference_code}** — {$b->farm?->name}, {$b->egg_grade}, {$b->quantity_trays} trays, Laid {$b->laying_date->format('M d, Y')}")->implode("\n");
+        $list = $batches->map(fn ($b) => "• **{$b->reference_code}** — {$b->farm->name}, {$b->egg_grade}, {$b->quantity_trays} trays, Laid {$b->laying_date->format('M d, Y')}")->implode("\n");
+
         return ['reply' => "🌾 **Available at Farms** ({$batches->count()})\n\n{$list}", 'type' => 'data'];
     }
 
+    /** @return array{reply: string, type: string} */
     private function logisticsStats(User $user): array
     {
         $custody = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_IN_CUSTODY)->count();
@@ -538,6 +548,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function retailInventory(User $user): array
     {
         $batches = EggBatch::query()
@@ -547,21 +558,21 @@ PROMPT;
             ->get();
 
         if ($batches->isEmpty()) {
-            return ['reply' => "Empty ang shelf mo! Go to **Retail** page and scan para mag-receive. 🛒", 'type' => 'info'];
+            return ['reply' => 'Empty ang shelf mo! Go to **Retail** page and scan para mag-receive. 🛒', 'type' => 'info'];
         }
 
-        $fresh = $batches->filter(fn ($b) => $b->days_remaining !== null && $b->days_remaining >= 3)->count();
-        $near = $batches->filter(fn ($b) => $b->days_remaining !== null && $b->days_remaining < 3 && $b->days_remaining >= 0)->count();
-        $expired = $batches->filter(fn ($b) => $b->days_remaining !== null && $b->days_remaining < 0)->count();
+        $fresh = $batches->filter(fn ($b) => $b->days_remaining >= 3)->count();
+        $near = $batches->filter(fn ($b) => $b->days_remaining < 3 && $b->days_remaining >= 0)->count();
+        $expired = $batches->filter(fn ($b) => $b->days_remaining < 0)->count();
         $totalEggs = $batches->sum('total_egg_count');
 
         $list = $batches->take(10)->map(function ($b) {
             $tag = match (true) {
-                $b->days_remaining === null => '',
                 $b->days_remaining < 0 => ' ⚠️',
                 $b->days_remaining < 3 => ' ⏰',
                 default => ' ✅',
             };
+
             return "• **{$b->reference_code}** — {$b->egg_grade}, {$b->quantity_trays} trays, Expires {$b->expiry_date->format('M d, Y')}{$tag}";
         })->implode("\n");
 
@@ -571,6 +582,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function retailIncoming(): array
     {
         $batches = EggBatch::query()
@@ -581,16 +593,19 @@ PROMPT;
             ->get();
 
         if ($batches->isEmpty()) {
-            return ['reply' => "Walang incoming deliveries ngayon. Check back later! 🚚", 'type' => 'info'];
+            return ['reply' => 'Walang incoming deliveries ngayon. Check back later! 🚚', 'type' => 'info'];
         }
 
         $list = $batches->map(function ($b) {
-            $ownerName = $b->currentOwner?->name ?? 'Distributor';
+            $ownerName = $b->currentOwner->name ?? 'Distributor';
+
             return "• **{$b->reference_code}** — From {$ownerName}, {$b->egg_grade}, {$b->quantity_trays} trays";
         })->implode("\n");
+
         return ['reply' => "🚚 **Received Batches** ({$batches->count()})\n\n{$list}", 'type' => 'data'];
     }
 
+    /** @return array{reply: string, type: string} */
     private function retailExpiry(User $user): array
     {
         $near = EggBatch::where('current_owner_id', $user->id)
@@ -604,7 +619,7 @@ PROMPT;
             ->count();
 
         if ($near->isEmpty() && $expired === 0) {
-            return ['reply' => "Walang near expiry sa shelf. All good! 🎉", 'type' => 'info'];
+            return ['reply' => 'Walang near expiry sa shelf. All good! 🎉', 'type' => 'info'];
         }
 
         $reply = "⏰ **Expiry Report**\n\n";
@@ -619,6 +634,7 @@ PROMPT;
         return ['reply' => $reply, 'type' => 'data'];
     }
 
+    /** @return array{reply: string, type: string} */
     private function retailStats(User $user): array
     {
         $onShelf = EggBatch::where('current_owner_id', $user->id)->where('status', EggBatch::STATUS_DELIVERED)->count();
@@ -630,6 +646,7 @@ PROMPT;
         ];
     }
 
+    /** @return array{reply: string, type: string} */
     private function retailGrades(User $user): array
     {
         $grades = EggBatch::where('current_owner_id', $user->id)
@@ -639,10 +656,11 @@ PROMPT;
             ->get();
 
         if ($grades->isEmpty()) {
-            return ['reply' => "Wala pang eggs sa shelf. 🥚", 'type' => 'info'];
+            return ['reply' => 'Wala pang eggs sa shelf. 🥚', 'type' => 'info'];
         }
 
-        $list = $grades->map(fn ($g) => "• **{$g->egg_grade}**: {$g->cnt} batches ({$g->eggs} eggs)")->implode("\n");
+        $list = $grades->map(fn ($g) => "• **{$g->egg_grade}**: {$g->getAttribute('cnt')} batches ({$g->getAttribute('eggs')} eggs)")->implode("\n");
+
         return ['reply' => "🥚 **Shelf Grade Breakdown**\n\n{$list}", 'type' => 'data'];
     }
 }

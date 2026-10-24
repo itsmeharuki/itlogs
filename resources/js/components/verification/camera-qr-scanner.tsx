@@ -25,7 +25,9 @@ function supportedFocusModes(caps: FocusCapabilities): string[] {
 }
 
 function supportsTapToFocus(caps: FocusCapabilities): boolean {
-    return supportedFocusModes(caps).includes('manual') && !!caps.pointsOfInterest;
+    return (
+        supportedFocusModes(caps).includes('manual') && !!caps.pointsOfInterest
+    );
 }
 
 export type CameraQrScannerHandle = {
@@ -82,7 +84,13 @@ function humanizeCameraError(error: unknown): string {
     return 'Camera requires HTTPS or localhost.';
 }
 
-export function CameraQrScanner({ onScan, flat = false, fullScreen = false, autoStart = false, ref }: Props) {
+export function CameraQrScanner({
+    onScan,
+    flat = false,
+    fullScreen = false,
+    autoStart = false,
+    ref,
+}: Props) {
     // Stable, unique element id for THIS scanner instance (survives re-renders).
     const [scannerElementId] = useState(
         () => `itlogs-camera-scanner-${++scannerInstanceCounter}`,
@@ -98,27 +106,31 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
     const reticleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     /** Brief native-camera-style focus square at the tapped position. */
-    const flashFocusReticle = useCallback((xPercent: number, yPercent: number) => {
-        if (!mountedRef.current) {
-            return;
-        }
-
-        if (reticleTimerRef.current) {
-            clearTimeout(reticleTimerRef.current);
-        }
-
-        setFocusReticle({ x: xPercent, y: yPercent, id: Date.now() });
-        reticleTimerRef.current = setTimeout(() => {
-            if (mountedRef.current) {
-                setFocusReticle(null);
+    const flashFocusReticle = useCallback(
+        (xPercent: number, yPercent: number) => {
+            if (!mountedRef.current) {
+                return;
             }
-        }, 900);
-    }, []);
+
+            if (reticleTimerRef.current) {
+                clearTimeout(reticleTimerRef.current);
+            }
+
+            setFocusReticle({ x: xPercent, y: yPercent, id: Date.now() });
+            reticleTimerRef.current = setTimeout(() => {
+                if (mountedRef.current) {
+                    setFocusReticle(null);
+                }
+            }, 900);
+        },
+        [],
+    );
 
     /** Try to keep the camera continuously focused (helps blurry scans). */
     const enableContinuousFocus = useCallback((scanner: Html5Qrcode) => {
         try {
-            const caps = scanner.getRunningTrackCapabilities() as FocusCapabilities;
+            const caps =
+                scanner.getRunningTrackCapabilities() as FocusCapabilities;
 
             if (!supportedFocusModes(caps).includes('continuous')) {
                 return;
@@ -172,7 +184,8 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
             }
 
             try {
-                const caps = scanner.getRunningTrackCapabilities() as FocusCapabilities;
+                const caps =
+                    scanner.getRunningTrackCapabilities() as FocusCapabilities;
 
                 if (!supportsTapToFocus(caps)) {
                     return;
@@ -278,7 +291,11 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                     { facingMode: facing },
                     fullScreen
                         ? { fps: 10, qrbox: { width: 250, height: 250 } }
-                        : { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
+                        : {
+                              fps: 10,
+                              qrbox: { width: 230, height: 230 },
+                              aspectRatio: 1,
+                          },
                     (decodedText) => {
                         // Freeze the frame, then hand the payload to the parent.
                         // If the parent did not consume it (e.g. invalid QR), resume.
@@ -326,7 +343,7 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
                 }
             }
         },
-        [scannerElementId, stopCamera, enableContinuousFocus],
+        [scannerElementId, stopCamera, enableContinuousFocus, fullScreen],
     );
 
     // Auto-start the camera once the container has painted, so the library
@@ -540,54 +557,54 @@ export function CameraQrScanner({ onScan, flat = false, fullScreen = false, auto
             </div>
 
             {!fullScreen && (!autoStart || status === 'error') && (
-            <div className="flex flex-col gap-2 p-3">
-                {isLive ? (
+                <div className="flex flex-col gap-2 p-3">
+                    {isLive ? (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="lg"
+                            onClick={stopCamera}
+                            className="flex-1"
+                        >
+                            <CameraOff className="size-5 stroke-[2.5]" />
+                            Stop
+                        </Button>
+                    ) : (
+                        <Button
+                            type="button"
+                            size="lg"
+                            onClick={() => startCamera(facingMode)}
+                            disabled={busy}
+                            className="flex-1"
+                        >
+                            <Camera className="size-5 stroke-[2.5]" />
+                            Start
+                        </Button>
+                    )}
                     <Button
                         type="button"
                         variant="outline"
                         size="lg"
-                        onClick={stopCamera}
-                        className="flex-1"
-                    >
-                        <CameraOff className="size-5 stroke-[2.5]" />
-                        Stop
-                    </Button>
-                ) : (
-                    <Button
-                        type="button"
-                        size="lg"
-                        onClick={() => startCamera(facingMode)}
                         disabled={busy}
                         className="flex-1"
+                        onClick={() =>
+                            document.getElementById(fileInputId)?.click()
+                        }
                     >
-                        <Camera className="size-5 stroke-[2.5]" />
-                        Start
+                        <ImageUp className="size-5 stroke-[2.5]" />
+                        Scan from image
                     </Button>
-                )}
-
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    disabled={busy}
-                    className="flex-1"
-                    onClick={() =>
-                        document.getElementById(fileInputId)?.click()
-                    }
-                >
-                    <ImageUp className="size-5 stroke-[2.5]" />
-                    Scan from image
-                </Button>
-
-                <input
-                    id={fileInputId}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(event) => scanImageFile(event.target.files?.[0])}
-                />            </div>
+                    <input
+                        id={fileInputId}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) =>
+                            scanImageFile(event.target.files?.[0])
+                        }
+                    />{' '}
+                </div>
             )}
         </div>
     );
-
 }

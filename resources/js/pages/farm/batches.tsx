@@ -10,9 +10,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BatchForm } from '@/components/batch/batch-form';
-import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { BatchStatusBadge } from '@/components/batch/batch-status-badge';
 import { EmptyState } from '@/components/common/empty-state';
+import { MobileDateFilter } from '@/components/common/mobile-date-filter';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,7 +61,8 @@ const INPUT_CLASS =
     'rounded-xl border border-zinc-200 bg-brand-white pl-10 font-sans font-semibold text-sm text-zinc-900 placeholder:text-zinc-900/40 dark:border-zinc-100/25 dark:text-zinc-100 dark:placeholder:text-zinc-100/40';
 
 export default function FarmBatches({ batches, pagination, filters }: Props) {
-    const pathname = usePage().url.split('?')[0];
+    const { url } = usePage();
+    const pathname = url.split('?')[0];
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState<BatchStatus | 'ALL'>(
         filters.status || 'ALL',
@@ -69,7 +70,10 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
     const [date, setDate] = useState(
         filters.date_from ?? filters.date_to ?? '',
     );
-    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showCreateModal, setShowCreateModal] = useState(
+        () =>
+            new URL(url, 'http://localhost').searchParams.get('create') === '1',
+    );
     const debouncedSearch = useDebouncedValue(search, 400);
     const isFirstRender = useRef(true);
     const hasFilters = Boolean(search || status !== 'ALL' || date);
@@ -105,13 +109,17 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
 
     // Auto-open create modal when navigated from New Batch FAB
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
+        const current = new URL(url, 'http://localhost');
 
-        if (params.get('create') === '1') {
-            setShowCreateModal(true);
-            window.history.replaceState({}, '', pathname);
+        if (current.searchParams.get('create') === '1') {
+            current.searchParams.delete('create');
+            router.replace({
+                url: current.pathname + current.search,
+                preserveState: true,
+                preserveScroll: true,
+            });
         }
-    }, [pathname]);
+    }, [url]);
 
     return (
         <>

@@ -1,13 +1,14 @@
 import { Head } from '@inertiajs/react';
-import {
-    ArrowRight,
-    PackageCheck,
-} from 'lucide-react';
+import { ArrowRight, PackageCheck } from 'lucide-react';
 import { BatchHistoryCard } from '@/components/batch/batch-history-card';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
 import { HistoryFilters } from '@/components/history/history-filters';
-import type { EggBatch, HistoryFilters as HistoryFilterValues, PaginationMeta } from '@/types';
+import type {
+    EggBatch,
+    HistoryFilters as HistoryFilterValues,
+    PaginationMeta,
+} from '@/types';
 
 type Props = {
     batches: EggBatch[];
@@ -15,7 +16,11 @@ type Props = {
     filters: HistoryFilterValues;
 };
 
-export default function DistributorHistory({ batches, pagination, filters }: Props) {
+export default function DistributorHistory({
+    batches,
+    pagination,
+    filters,
+}: Props) {
     return (
         <>
             <Head title="Distributor History" />
@@ -31,9 +36,12 @@ export default function DistributorHistory({ batches, pagination, filters }: Pro
                                 className="size-20 shrink-0 drop-shadow-md"
                             />
                             <div className="min-w-0 flex-1 pt-1">
-                                <p className="font-cartoon text-xl font-extrabold tracking-wide">Delivery History</p>
+                                <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                    Delivery History
+                                </p>
                                 <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                    Review batches picked up from farms and delivered to retailers.
+                                    Review batches picked up from farms and
+                                    delivered to retailers.
                                 </p>
                             </div>
                         </div>
@@ -48,7 +56,8 @@ export default function DistributorHistory({ batches, pagination, filters }: Pro
                                 Distributor History
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Your scan activity — batches you picked up from farms and delivered to retailers.
+                                Your scan activity — batches you picked up from
+                                farms and delivered to retailers.
                             </p>
                         </div>
                     </div>
@@ -82,9 +91,14 @@ export default function DistributorHistory({ batches, pagination, filters }: Pro
                                 batch={batch}
                                 subtitle={
                                     <span className="flex items-center gap-1.5">
-                                        <span className="truncate">{batch.farm?.name ?? 'Unknown Farm'}</span>
+                                        <span className="truncate">
+                                            {batch.farm?.name ?? 'Unknown Farm'}
+                                        </span>
                                         <ArrowRight className="size-3 shrink-0 text-orange-500" />
-                                        <span className="truncate">{batch.current_owner?.name ?? 'Unknown'}</span>
+                                        <span className="truncate">
+                                            {batch.current_owner?.name ??
+                                                'Unknown'}
+                                        </span>
                                     </span>
                                 }
                             />

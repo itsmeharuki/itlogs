@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class AddressController extends Controller
@@ -12,6 +11,7 @@ class AddressController extends Controller
      * PSGC data cache key.
      */
     private const CACHE_KEY = 'psgc_data';
+
     private const CACHE_TTL = 86400; // 24 hours
 
     /**
@@ -79,6 +79,8 @@ class AddressController extends Controller
 
     /**
      * Load PSGC data from a cached copy or read from disk.
+     *
+     * @return array{regions: list<array{code: string, name: string, provinces: list<array{code: string, name: string, cities: list<array{code: string, name: string}>}>}>}
      */
     private function getPsgcData(): array
     {
@@ -90,6 +92,10 @@ class AddressController extends Controller
             }
 
             $json = file_get_contents($path);
+
+            if ($json === false) {
+                abort(500, 'PSGC data file could not be read.');
+            }
 
             return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         });

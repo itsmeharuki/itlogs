@@ -24,7 +24,9 @@ class RegisterResponse implements RegisterResponseContract
         }
 
         // Kick off email verification before letting the user continue.
-        app(OtpService::class)->send($request->user(), OtpCode::PURPOSE_EMAIL_VERIFICATION);
+        if (! OtpCode::activeForUser($request->user()->id, OtpCode::PURPOSE_EMAIL_VERIFICATION)->exists()) {
+            app(OtpService::class)->send($request->user(), OtpCode::PURPOSE_EMAIL_VERIFICATION);
+        }
 
         return redirect()->route('verification.otp.show');
     }

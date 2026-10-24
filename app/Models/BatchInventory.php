@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $egg_batch_id
  * @property int $user_id
  * @property int $quantity_trays
- * @property-read EggBatch $batch
+ * @property-read EggBatch|null $batch
  * @property-read User $user
  */
 class BatchInventory extends Model
@@ -27,7 +27,7 @@ class BatchInventory extends Model
     protected $table = 'batch_inventory';
 
     /**
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $fillable = ['egg_batch_id', 'user_id', 'quantity_trays'];
 

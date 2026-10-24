@@ -103,6 +103,10 @@ class OtpVerificationController extends Controller
      */
     public function logoutAndRedirect(Request $request): RedirectResponse
     {
+        if ($request->user()->email_verified_at !== null) {
+            return $this->postVerificationRedirect($request->user());
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

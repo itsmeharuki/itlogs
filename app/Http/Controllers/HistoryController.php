@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\EggBatchResource;
 use App\Models\EggBatch;
 use App\Support\PaginationMeta;
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -107,6 +107,10 @@ class HistoryController extends Controller
         ]);
     }
 
+    /**
+     * @param  Builder<EggBatch>  $query
+     * @return Builder<EggBatch>
+     */
     private function searchBatches(Builder $query, string $term): Builder
     {
         return $query->where(function (Builder $search) use ($term): void {

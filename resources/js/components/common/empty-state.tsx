@@ -22,7 +22,12 @@ export function EmptyState({
 }: EmptyStateProps) {
     if (variant === 'compact') {
         return (
-            <div className={cn('rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20', className)}>
+            <div
+                className={cn(
+                    'rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20',
+                    className,
+                )}
+            >
                 <div className="flex items-center gap-3">
                     <span className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50">
                         <span className="absolute inset-0 animate-[glow-pulse_2.5s_ease-in-out_infinite] rounded-2xl" />

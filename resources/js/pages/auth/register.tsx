@@ -1,13 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
 import { Clock3 } from 'lucide-react';
-import {
-    formatLockoutTime,
-    useLockout,
-    type LockoutState,
-} from '@/components/auth/auth-lockout';
-import InputError from '@/components/common/input-error';
+import { formatLockoutTime, useLockout } from '@/components/auth/auth-lockout';
+import type { LockoutState } from '@/components/auth/auth-lockout';
 import PasswordInput from '@/components/auth/password-input';
 import { SocialAuthButtons } from '@/components/auth/social-auth-buttons';
+import InputError from '@/components/common/input-error';
 import TextLink from '@/components/common/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -89,9 +86,9 @@ export default function Register({ passwordRules, lockout }: Props) {
                             <Button
                                 type="submit"
                                 variant="default"
-                                className={`mt-2 w-full h-[46px] min-h-0 text-base disabled:opacity-100 sm:h-auto sm:min-h-0 sm:text-sm ${
+                                className={`mt-2 h-[46px] min-h-0 w-full text-base disabled:opacity-100 sm:h-auto sm:min-h-0 sm:text-sm ${
                                     locked
-                                        ? 'bg-orange-700 text-orange-50 border-orange-900 shadow-cartoon-sm hover:bg-orange-700 dark:bg-orange-800 dark:text-orange-100 dark:border-orange-950 dark:shadow-none dark:hover:bg-orange-800'
+                                        ? 'border-orange-900 bg-orange-700 text-orange-50 shadow-cartoon-sm hover:bg-orange-700 dark:border-orange-950 dark:bg-orange-800 dark:text-orange-100 dark:shadow-none dark:hover:bg-orange-800'
                                         : ''
                                 }`}
                                 tabIndex={4}

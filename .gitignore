@@ -2,6 +2,8 @@
 /artifacts
 /bootstrap/cache
 /cache
+/playwright-report
+/test-results
 # JVM flight recordings Besu dumps into the working directory on exit
 *.jfr
 /bootstrap/ssr

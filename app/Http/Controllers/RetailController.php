@@ -43,9 +43,9 @@ class RetailController extends Controller
 
             return [
                 'batch' => $batch ? (new EggBatchResource($batch))->resolve() : null,
-                'batch_id' => $batch?->id ?? '',
-                'moved_at' => $log->created_at?->toIso8601String(),
-                'counterparty' => $log->fromUser?->name ?? $batch?->farm?->name,
+                'batch_id' => $batch->id ?? '',
+                'moved_at' => $log->created_at->toIso8601String(),
+                'counterparty' => $log->fromUser->name ?? $batch?->farm->name,
                 'quantity_trays' => (int) $log->quantity_trays,
             ];
         })->values()->all();
@@ -56,7 +56,6 @@ class RetailController extends Controller
         ]);
     }
 
-
     /**
      * Scan-to-receive: scan the QR code to receive the batch directly to shelf.
      */
@@ -65,8 +64,7 @@ class RetailController extends Controller
         if (in_array($batch->status, [EggBatch::STATUS_REJECTED, EggBatch::STATUS_RECALLED], true)) {
             $message = match ($batch->status) {
                 EggBatch::STATUS_REJECTED => "Batch {$batch->reference_code} was rejected.",
-                EggBatch::STATUS_RECALLED => "Batch {$batch->reference_code} is under recall.",
-                default => "Batch {$batch->reference_code} cannot be received.",
+                default => "Batch {$batch->reference_code} is under recall.",
             };
 
             Inertia::flash('toast', ['type' => 'warning', 'message' => $message]);

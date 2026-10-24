@@ -136,7 +136,6 @@ export function AppSidebar() {
     const getInitials = useInitials();
     const mainNavItems = navForRole(auth.user?.role as UserRole | undefined);
 
-
     return (
         <Sidebar collapsible="icon" variant="inset">
             <div className="flex h-full min-h-0 w-full flex-col bg-dot-grid">

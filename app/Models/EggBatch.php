@@ -135,6 +135,8 @@ class EggBatch extends Model
      * Free-text search across the identifiers printed on the tray label.
      *
      * @param  array<int, string>  $columns
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeSearch(Builder $query, string $term, array $columns = ['id', 'flock_id', 'health_cert_no']): Builder
     {
@@ -148,6 +150,9 @@ class EggBatch extends Model
     /**
      * Batches far enough from expiry to be considered fresh. Named
      * farFromExpiry (not fresh) to avoid colliding with Model::fresh().
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeFarFromExpiry(Builder $query): Builder
     {
@@ -156,6 +161,9 @@ class EggBatch extends Model
 
     /**
      * Batches expiring within the near-expiry window but not yet expired.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeNearExpiry(Builder $query): Builder
     {
@@ -165,6 +173,9 @@ class EggBatch extends Model
 
     /**
      * Batches already past their expiry date.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeExpired(Builder $query): Builder
     {
@@ -173,6 +184,9 @@ class EggBatch extends Model
 
     /**
      * Batches that are not yet expired (fresh or near expiry).
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeNotExpired(Builder $query): Builder
     {
@@ -182,6 +196,9 @@ class EggBatch extends Model
     /**
      * Batches expiring within a custom number of days (used by the chat
      * assistant's role-specific expiry reports).
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeExpiringWithin(Builder $query, int $days): Builder
     {
@@ -191,6 +208,9 @@ class EggBatch extends Model
 
     /**
      * Eager-load the relations needed to render a full custody trail.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeWithCustodyTrail(Builder $query): Builder
     {
@@ -204,6 +224,9 @@ class EggBatch extends Model
 
     /**
      * Batches that passed through the given user's hands at any point.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeHandledBy(Builder $query, int $userId): Builder
     {
@@ -218,14 +241,11 @@ class EggBatch extends Model
      * truth for freshness counts used by the API resource and the chat
      * assistant's inventory/expiry commands.
      *
-     * @return Attribute<int|null, never>
+     * @return Attribute<int, never>
      */
     protected function daysRemaining(): Attribute
     {
-        return Attribute::get(fn (): ?int => $this->expiry_date !== null
-            ? (int) now()->startOfDay()->diffInDays($this->expiry_date, false)
-            : null,
-        );
+        return Attribute::get(fn (): int => (int) now()->startOfDay()->diffInDays($this->expiry_date, false));
     }
 
     /**

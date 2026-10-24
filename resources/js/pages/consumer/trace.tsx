@@ -1,10 +1,5 @@
 import { Head } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Egg,
-    History,
-    ShieldCheck,
-} from 'lucide-react';
+import { AlertTriangle, Egg, History, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { CustodyTimeline } from '@/components/batch/custody-timeline';
@@ -23,14 +18,16 @@ type Props = {
 
 /** One labeled fact. Empty values not rendered. */
 function Fact({ label, value }: { label: string; value?: ReactNode }) {
-    if (value === null || value === undefined || value === '') return null;
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
 
     return (
         <div className="flex min-w-0 flex-col gap-0.5">
             <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
-            <span className="min-w-0 break-words font-pixel text-sm leading-relaxed tracking-wide text-zinc-900 dark:text-zinc-100">
+            <span className="min-w-0 font-pixel text-sm leading-relaxed tracking-wide break-words text-zinc-900 dark:text-zinc-100">
                 {value}
             </span>
         </div>
@@ -54,7 +51,11 @@ function Stat({
 
     useEffect(() => {
         const el = ref.current;
-        if (!el) return;
+
+        if (!el) {
+            return;
+        }
+
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting) {
@@ -65,6 +66,7 @@ function Stat({
             { threshold: 0.2 },
         );
         observer.observe(el);
+
         return () => observer.disconnect();
     }, []);
 
@@ -85,7 +87,7 @@ function Stat({
             <span className="font-cartoon text-[10px] leading-none font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
                 {label}
             </span>
-            <span className="min-w-0 break-words font-pixel text-lg leading-relaxed tracking-wide text-zinc-900 sm:text-xl dark:text-zinc-100">
+            <span className="min-w-0 font-pixel text-lg leading-relaxed tracking-wide break-words text-zinc-900 sm:text-xl dark:text-zinc-100">
                 {value}
             </span>
         </div>
@@ -107,7 +109,11 @@ function FadeSection({
 
     useEffect(() => {
         const el = ref.current;
-        if (!el) return;
+
+        if (!el) {
+            return;
+        }
+
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting) {
@@ -118,6 +124,7 @@ function FadeSection({
             { threshold: 0.1 },
         );
         observer.observe(el);
+
         return () => observer.disconnect();
     }, []);
 
@@ -151,10 +158,12 @@ export default function ConsumerTrace({
 
     const recheck = async () => {
         setChecking(true);
+
         try {
             const response = await fetch(`/trace/${batch.id}/inspect`, {
                 headers: { Accept: 'application/json' },
             });
+
             if (response.ok) {
                 const data: { verification: Verification } =
                     await response.json();
@@ -214,7 +223,9 @@ export default function ConsumerTrace({
                                 </h2>
                                 <p className="font-pixel text-xs tracking-wide text-white/70 sm:text-sm">
                                     {custodyLogs.length}{' '}
-                                    {custodyLogs.length === 1 ? 'STOP' : 'STOPS'}{' '}
+                                    {custodyLogs.length === 1
+                                        ? 'STOP'
+                                        : 'STOPS'}{' '}
                                     FROM THE FARM
                                 </p>
                             </div>
@@ -244,7 +255,9 @@ export default function ConsumerTrace({
                                 </h2>
                                 <p className="font-pixel text-xs tracking-wide text-white/70 sm:text-sm">
                                     GRADE {batch.egg_grade} ·{' '}
-                                    {batch.status.replace('_', ' ').toUpperCase()}
+                                    {batch.status
+                                        .replace('_', ' ')
+                                        .toUpperCase()}
                                 </p>
                             </div>
                         </div>
@@ -252,23 +265,66 @@ export default function ConsumerTrace({
                         <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5">
                             {/* Key stat tiles */}
                             <div className="grid grid-cols-3 gap-2">
-                                <Stat label="Trays" value={String(batch.quantity_trays)} accent delay={0} />
-                                <Stat label="Eggs" value={batch.total_egg_count.toLocaleString()} delay={60} />
-                                <Stat label="Days Fresh" value={`${batch.days_remaining ?? 0}`} delay={120} />
+                                <Stat
+                                    label="Trays"
+                                    value={String(batch.quantity_trays)}
+                                    accent
+                                    delay={0}
+                                />
+                                <Stat
+                                    label="Eggs"
+                                    value={batch.total_egg_count.toLocaleString()}
+                                    delay={60}
+                                />
+                                <Stat
+                                    label="Days Fresh"
+                                    value={`${batch.days_remaining ?? 0}`}
+                                    delay={120}
+                                />
                             </div>
 
                             {/* Full spec grid */}
                             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl bg-zinc-50 p-3 sm:grid-cols-3 sm:gap-y-3 sm:p-4 dark:bg-zinc-700/50">
-                                <Fact label="Batch Code" value={batch.reference_code} />
-                                <Fact label="Egg Grade" value={batch.egg_grade} />
-                                <Fact label="Shell Quality" value={batch.shell_quality.replace('GRADE_', 'Grade ')} />
+                                <Fact
+                                    label="Batch Code"
+                                    value={batch.reference_code}
+                                />
+                                <Fact
+                                    label="Egg Grade"
+                                    value={batch.egg_grade}
+                                />
+                                <Fact
+                                    label="Shell Quality"
+                                    value={batch.shell_quality.replace(
+                                        'GRADE_',
+                                        'Grade ',
+                                    )}
+                                />
                                 <Fact label="Flock" value={batch.flock_id} />
-                                <Fact label="Coop / Shed" value={batch.coop_number} />
-                                <Fact label="Hen Age" value={`${batch.hen_age_weeks} weeks`} />
-                                <Fact label="Health Cert" value={batch.health_cert_no} />
-                                <Fact label="Harvest Time" value={batch.laying_time_batch} />
-                                <Fact label="Expires" value={formatDate(batch.expiry_date)} />
-                                <Fact label="Shelf Life" value={`${batch.shelf_life_days} days`} />
+                                <Fact
+                                    label="Coop / Shed"
+                                    value={batch.coop_number}
+                                />
+                                <Fact
+                                    label="Hen Age"
+                                    value={`${batch.hen_age_weeks} weeks`}
+                                />
+                                <Fact
+                                    label="Health Cert"
+                                    value={batch.health_cert_no}
+                                />
+                                <Fact
+                                    label="Harvest Time"
+                                    value={batch.laying_time_batch}
+                                />
+                                <Fact
+                                    label="Expires"
+                                    value={formatDate(batch.expiry_date)}
+                                />
+                                <Fact
+                                    label="Shelf Life"
+                                    value={`${batch.shelf_life_days} days`}
+                                />
                             </div>
 
                             {/* Trust note */}

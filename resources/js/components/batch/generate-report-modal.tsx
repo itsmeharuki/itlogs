@@ -168,10 +168,12 @@ export function GenerateReportModal({
     // mobile action row). Only one is visible per breakpoint, but both stay
     // mounted — capture the rect from whichever trigger was actually
     // clicked so the modal's fly-in starts at the right spot.
-    const triggerRef = useRef<Record<'desktop' | 'mobile', HTMLElement | null>>({
-        desktop: null,
-        mobile: null,
-    });
+    const triggerRef = useRef<Record<'desktop' | 'mobile', HTMLElement | null>>(
+        {
+            desktop: null,
+            mobile: null,
+        },
+    );
     const clicked = useRef<'desktop' | 'mobile'>('desktop');
     const [origin, setOrigin] = useState<CSSProperties>({});
 
@@ -268,7 +270,9 @@ export function GenerateReportModal({
 
                 {/* ── Period options ── */}
                 <div className="flex flex-col gap-2.5 py-1.5">
-                    <Label className="text-[11px] leading-none">Report type</Label>
+                    <Label className="text-[11px] leading-none">
+                        Report type
+                    </Label>
                     <div className="grid grid-cols-3 gap-2">
                         {PERIOD_OPTIONS.map((option) => (
                             <button
@@ -353,7 +357,7 @@ export function GenerateReportModal({
                             />
                         </div>
                         {dateFrom > dateTo && (
-                            <p className="text-[11px] font-semibold leading-relaxed text-orange-600 dark:text-orange-400">
+                            <p className="text-[11px] leading-relaxed font-semibold text-orange-600 dark:text-orange-400">
                                 The start date must come before the end date.
                             </p>
                         )}

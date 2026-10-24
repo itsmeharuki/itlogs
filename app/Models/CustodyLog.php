@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $ip_address
  * @property string|null $user_agent
  * @property Carbon $created_at
+ * @property-read EggBatch|null $batch
  */
 #[Fillable([
     'egg_batch_id',

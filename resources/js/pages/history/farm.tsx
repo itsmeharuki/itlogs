@@ -4,7 +4,11 @@ import { BatchHistoryCard } from '@/components/batch/batch-history-card';
 import { EmptyState } from '@/components/common/empty-state';
 import { Pagination } from '@/components/common/pagination';
 import { HistoryFilters } from '@/components/history/history-filters';
-import type { EggBatch, HistoryFilters as HistoryFilterValues, PaginationMeta } from '@/types';
+import type {
+    EggBatch,
+    HistoryFilters as HistoryFilterValues,
+    PaginationMeta,
+} from '@/types';
 
 type Props = {
     batches: EggBatch[];
@@ -28,9 +32,12 @@ export default function FarmHistory({ batches, pagination, filters }: Props) {
                                 className="size-20 shrink-0 drop-shadow-md"
                             />
                             <div className="min-w-0 flex-1 pt-1">
-                                <p className="font-cartoon text-xl font-extrabold tracking-wide">Batch Creation History</p>
+                                <p className="font-cartoon text-xl font-extrabold tracking-wide">
+                                    Batch Creation History
+                                </p>
                                 <p className="mt-1.5 text-[13px] leading-snug font-medium text-white/80">
-                                    Review the batches created on your farm and follow their custody trail.
+                                    Review the batches created on your farm and
+                                    follow their custody trail.
                                 </p>
                             </div>
                         </div>
@@ -45,7 +52,8 @@ export default function FarmHistory({ batches, pagination, filters }: Props) {
                                 Farm History
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed font-medium text-zinc-900/60 dark:text-zinc-100/60">
-                                Track your batches from creation to delivery — who picked them up and where they went.
+                                Track your batches from creation to delivery —
+                                who picked them up and where they went.
                             </p>
                         </div>
                     </div>

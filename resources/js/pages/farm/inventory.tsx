@@ -1,14 +1,7 @@
-import {
-    ArrowDownToLine,
-    ArrowUpFromLine,
-    Package,
-} from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Package } from 'lucide-react';
 import { GenerateReportModal } from '@/components/batch/generate-report-modal';
-import {
-    InventoryView
-    
-} from '@/components/batch/inventory-view';
-import type {InventoryItem} from '@/components/batch/inventory-view';
+import { InventoryView } from '@/components/batch/inventory-view';
+import type { InventoryItem } from '@/components/batch/inventory-view';
 import { formatDateTime } from '@/lib/utils';
 import farmRoutes from '@/routes/farm';
 
@@ -30,10 +23,7 @@ export default function FarmInventory({
     outItems,
 }: Props) {
     const subtitle = (item: InventoryItem): string =>
-        [
-            item.batch?.egg_grade,
-            `${item.quantity_trays} trays`,
-        ]
+        [item.batch?.egg_grade, `${item.quantity_trays} trays`]
             .filter(Boolean)
             .join(' · ');
 

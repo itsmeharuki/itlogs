@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
-import { useRef } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
+import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 
 type Props = {
@@ -55,7 +55,7 @@ export function QrDownload({
             {/* Off-screen source canvas — never visible, always exportable. */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-[9999px] top-0"
+                className="pointer-events-none absolute top-0 -left-[9999px]"
             >
                 <QRCodeCanvas
                     ref={canvasRef}
