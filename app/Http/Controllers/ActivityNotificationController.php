@@ -24,6 +24,7 @@ class ActivityNotificationController extends Controller
             ->get()
             ->map(fn (CustodyLog $log): array => [
                 'id' => $log->id,
+                'batchId' => $log->egg_batch_id,
                 'reference' => $log->batch?->reference_code,
                 'action' => $log->action,
                 'quantity' => $log->quantity_trays,

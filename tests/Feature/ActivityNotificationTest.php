@@ -19,6 +19,7 @@ test('custody notifications appear once for each participant only', function () 
         ->component('activity-notifications')
         ->has('updates', 1)
         ->where('updates.0.action', 'ACCEPTED')
+        ->where('updates.0.batchId', $batch->id)
         ->where('updates.0.reference', $batch->reference_code)
         ->where('updates.0.quantity', 30)
         ->where('updates.0.incoming', true));

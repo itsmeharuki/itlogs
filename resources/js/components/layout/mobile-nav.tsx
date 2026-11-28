@@ -14,6 +14,8 @@ function shortLabel(title: string): string {
             return 'Home';
         case 'Inventory':
             return 'Stock';
+        case 'Notifications':
+            return 'Alerts';
         default:
             return title;
     }
