@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\OtpCode;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
@@ -54,6 +56,34 @@ test('profile picture can be uploaded and stored', function () {
 
     expect($avatar)->not->toBeNull();
     expect(Storage::disk('public')->exists($avatar))->toBeTrue();
+});
+
+test('settings prevents claiming another account email identity and does not change role', function () {
+    User::factory()->create(['email' => 'sample.account@gmail.com']);
+    $user = User::factory()->withCompleteProfile(User::ROLE_RETAIL)->create();
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name, 'email' => 'sampleaccount+label@gmail.com',
+    ])->assertSessionHasErrors('email');
+
+    $this->patch(route('profile.update'), [
+        'name' => $user->name, 'email' => $user->email, 'role' => User::ROLE_FARM,
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh()->email)->toBe($user->email)
+        ->and($user->fresh()->role)->toBe(User::ROLE_RETAIL);
+});
+
+test('an email change invalidates codes sent to the old address', function () {
+    $user = User::factory()->withCompleteProfile()->create();
+    OtpCode::create([
+        'user_id' => $user->id, 'code' => Hash::make('123456'),
+        'purpose' => OtpCode::PURPOSE_EMAIL_VERIFICATION, 'expires_at' => now()->addMinute(),
+    ]);
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => $user->name, 'email' => 'replacement@example.test',
+    ])->assertSessionHasNoErrors();
+    $this->post(route('verification.otp.verify'), ['code' => '123456'])->assertSessionHasErrors('code');
+    expect($user->fresh()->email_verified_at)->toBeNull();
 });
 
 test('profile picture rejects non-image uploads', function () {

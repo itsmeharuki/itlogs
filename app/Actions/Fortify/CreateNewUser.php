@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use App\Services\Auth\AuthAbuseGuard;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -50,7 +51,11 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
             'role' => null,
         ]);
-        $user->forceFill(['privacy_consented_at' => now()])->save();
+        try {
+            $user->forceFill(['privacy_consented_at' => now()])->save();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => __('This email is already associated with an account.')]);
+        }
 
         return $user;
     }

@@ -3,7 +3,7 @@
 use App\Models\User;
 
 test('profile completion store accepts valid data', function () {
-    $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
+    $user = User::factory()->create(['name' => null, 'role' => null]);
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
@@ -28,7 +28,7 @@ test('dashboard renders for verified user with incomplete profile', function () 
 });
 
 test('profile completion requires role and details', function () {
-    $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
+    $user = User::factory()->create(['name' => null, 'role' => null]);
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), []);
 
@@ -44,7 +44,7 @@ test('profile completion requires role and details', function () {
 });
 
 test('users can complete their profile', function () {
-    $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
+    $user = User::factory()->create(['name' => null, 'role' => null]);
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
@@ -70,7 +70,7 @@ test('users can complete their profile', function () {
 });
 
 test('profile completion rejects non-selectable roles', function () {
-    $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
+    $user = User::factory()->create(['name' => null, 'role' => null]);
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
@@ -86,7 +86,7 @@ test('profile completion rejects non-selectable roles', function () {
 });
 
 test('profile completion rejects invalid mobile numbers', function () {
-    $user = User::factory()->unverified()->create(['name' => null, 'role' => null]);
+    $user = User::factory()->create(['name' => null, 'role' => null]);
 
     $response = $this->actingAs($user)->post(route('profile.complete.store'), [
         'name' => 'Juan Dela Cruz',
@@ -99,4 +99,19 @@ test('profile completion rejects invalid mobile numbers', function () {
     ]);
 
     $response->assertSessionHasErrors('mobile');
+});
+
+test('profile completion requires email verification', function () {
+    $user = User::factory()->unverified()->create();
+    $this->actingAs($user)->post(route('profile.complete.store'))
+        ->assertRedirect(route('verification.notice'));
+});
+
+test('profile completion cannot overwrite an assigned role', function () {
+    $user = User::factory()->withCompleteProfile(User::ROLE_RETAIL)->create();
+    $this->actingAs($user)->post(route('profile.complete.store'), [
+        ...$user->only(['name', 'region', 'city', 'province', 'barangay', 'mobile', 'business_name']),
+        'role' => User::ROLE_FARM,
+    ])->assertSessionHasErrors('role');
+    expect($user->fresh()->role)->toBe(User::ROLE_RETAIL);
 });

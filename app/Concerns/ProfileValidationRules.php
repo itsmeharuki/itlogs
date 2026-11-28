@@ -11,7 +11,7 @@ trait ProfileValidationRules
     /**
      * Get the validation rules used to validate user profiles.
      *
-     * @return array<string, array<int, ValidationRule|array<mixed>|string>>
+     * @return array<string, array<int, \Closure|ValidationRule|array<mixed>|string>>
      */
     protected function profileRules(?int $userId = null): array
     {
@@ -34,18 +34,28 @@ trait ProfileValidationRules
     /**
      * Get the validation rules used to validate user emails.
      *
-     * @return array<int, ValidationRule|array<mixed>|string>
+     * @return array<int, \Closure|ValidationRule|array<mixed>|string>
      */
     protected function emailRules(?int $userId = null): array
     {
         return [
+            'bail',
             'required',
             'string',
             'email',
             'max:255',
             $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+                ? Rule::unique(User::class, 'email')
+                : Rule::unique(User::class, 'email')->ignore($userId),
+            function (string $attribute, string $email, \Closure $fail) use ($userId): void {
+                $identity = User::where('email_identity', User::emailIdentity($email));
+                if ($userId !== null) {
+                    $identity->whereKeyNot($userId);
+                }
+                if ($identity->exists()) {
+                    $fail(__('This email is already associated with an account.'));
+                }
+            },
         ];
     }
 }

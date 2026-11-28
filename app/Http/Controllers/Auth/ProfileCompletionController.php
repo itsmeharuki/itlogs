@@ -7,6 +7,8 @@ use App\Http\Requests\Auth\CompleteProfileRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,9 +25,7 @@ class ProfileCompletionController extends Controller
             return redirect()->route('dashboard');
         }
 
-        // Manual registration users must verify via OTP before completing profile.
-        // Social auth users (Google) are already verified by the provider.
-        if (! $user->usesSocialAuth() && $user->email_verified_at === null) {
+        if (! $user->hasVerifiedEmail()) {
             return redirect()->route('verification.otp.show');
         }
 
@@ -50,7 +50,16 @@ class ProfileCompletionController extends Controller
      */
     public function store(CompleteProfileRequest $request): RedirectResponse
     {
-        $request->user()->forceFill($request->validated())->save();
+        $data = $request->validated();
+        DB::transaction(function () use ($request, $data): void {
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            if ($user->role !== null && $user->role !== $data['role']) {
+                throw ValidationException::withMessages(['role' => __('Your account role is already assigned.')]);
+            }
+            if (! $user->hasCompletedProfile()) {
+                $user->forceFill($data)->save();
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile complete. Welcome aboard!')]);
 

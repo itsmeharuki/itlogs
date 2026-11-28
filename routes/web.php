@@ -40,7 +40,7 @@ Route::middleware('auth')->group(function () {
 
     // Profile completion (after OTP verification)
     Route::post('/complete-profile', [ProfileCompletionController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware(['verified', 'throttle:10,1'])
         ->name('profile.complete.store');
 });
 

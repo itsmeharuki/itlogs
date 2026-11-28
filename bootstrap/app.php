@@ -22,9 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(AntiDdos::class);
 
         $middleware->encryptCookies(except: ['sidebar_state']);
-        $middleware->validateCsrfTokens(except: [
-            'api/*',
-        ]);
 
         $middleware->alias([
             'role' => EnsureUserRole::class,

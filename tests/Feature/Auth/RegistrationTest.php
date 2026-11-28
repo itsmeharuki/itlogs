@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Notifications\OtpVerification;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
@@ -49,4 +50,30 @@ test('registration without privacy consent stores no account', function () {
 
     $this->assertGuest();
     $this->assertDatabaseMissing('users', ['email' => 'no-consent@example.com']);
+});
+
+test('a registered email identity cannot sign up again', function (string $duplicate) {
+    User::factory()->create(['email' => 'sample.account@gmail.com']);
+
+    $this->post(route('register.store'), [
+        'email' => $duplicate,
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'privacy_consent' => '1',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+    $this->assertDatabaseCount('users', 1);
+})->with(['sample.account@gmail.com', 'SAMPLEACCOUNT@gmail.com', 'sampleaccount+label@gmail.com', 'sampleaccount@googlemail.com']);
+
+test('the database enforces uniqueness for an email identity', function () {
+    User::factory()->create(['email' => 'sample.account@gmail.com']);
+
+    expect(fn () => User::factory()->create(['email' => 'sampleaccount@gmail.com']))
+        ->toThrow(UniqueConstraintViolationException::class);
+});
+
+test('custom domains retain significant dots and tags', function () {
+    expect(User::emailIdentity('a.b@example.test'))->not->toBe(User::emailIdentity('ab@example.test'))
+        ->and(User::emailIdentity('ab+tag@example.test'))->not->toBe(User::emailIdentity('ab@example.test'));
 });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\SocialAuthService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,45 +50,49 @@ class OAuthController extends Controller
             abort(404);
         }
 
-        if ($request->string('state')->value() !== session('oauth_state')) {
+        $state = $request->session()->get('oauth_state');
+        if (! is_string($state) || ! hash_equals($state, $request->string('state')->value())) {
             abort(419, 'Invalid OAuth state. Please try signing in again.');
         }
 
         $request->session()->forget('oauth_state');
+        $verifier = $request->session()->pull('oauth_verifier');
 
         if ($request->filled('error')) {
             Inertia::flash('toast', [
                 'type' => 'error',
-                'message' => $request->string('error_description')->value() ?: 'Sign-in was cancelled.',
+                'message' => 'Google sign-in was cancelled.',
             ]);
 
             return redirect()->route('register');
         }
 
-        try {
-            $profile = $this->social->userFromCallback($provider, $request->string('code')->toString());
-        } catch (RuntimeException $exception) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+        if (! $this->social->isConfigured($provider) || ! is_string($verifier) || ! $request->filled('code')) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Please restart Google sign-in.']);
 
             return redirect()->route('register');
         }
 
-        $user = $this->findOrCreateUser($provider, $profile);
+        try {
+            $profile = $this->social->userFromCallback($provider, $request->string('code')->toString(), $verifier);
+            $user = $this->findOrCreateUser($provider, $profile);
+        } catch (RuntimeException) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Google sign-in could not be completed. If you have an ItLogs account, use its original sign-in method.']);
+
+            return redirect()->route('register');
+        }
 
         Auth::login($user, true);
 
         $request->session()->regenerate();
 
-        // Google OAuth users skip OTP — go straight to the dashboard.
-        // If their profile is incomplete, the dashboard will show the
-        // CompleteProfileModal automatically.
-        return redirect()->route('dashboard');
+        return redirect()->route($user->hasVerifiedEmail() ? 'dashboard' : 'verification.otp.show');
     }
 
     /**
      * Match an existing account or create one from the provider profile.
      *
-     * @param  array{id: string, email: string, name: string, avatar: string|null}  $profile
+     * @param  array{id: string, email: string, name: string, avatar: string|null, authoritative: bool}  $profile
      */
     private function findOrCreateUser(string $provider, array $profile): User
     {
@@ -96,30 +101,14 @@ class OAuthController extends Controller
             ->first();
 
         if ($user) {
-            // Ensure Google OAuth users always have a verified email.
-            if ($user->email_verified_at === null) {
-                $user->forceFill(['email_verified_at' => now()])->save();
-            }
-
             return $user;
         }
 
-        // Fall back to a matching email so an existing account can be linked.
-        $user = User::where('email', $profile['email'])->first();
-
-        if ($user) {
-            $user->forceFill([
-                'auth_provider' => $provider,
-                'auth_provider_id' => $profile['id'],
-                'avatar' => $profile['avatar'],
-                'email_verified_at' => $user->email_verified_at ?? now(),
-            ])->save();
-
-            return $user;
+        if (User::where('email_identity', User::emailIdentity($profile['email']))->exists()) {
+            throw new RuntimeException('Email identity already in use.');
         }
 
-        // Create the user first (email_verified_at is not mass-assignable).
-        $user = User::create([
+        $user = new User([
             'name' => $profile['name'],
             'email' => $profile['email'],
             'password' => Str::password(32),
@@ -128,9 +117,11 @@ class OAuthController extends Controller
             'avatar' => $profile['avatar'],
         ]);
 
-        // Google-verified emails are trusted — mark as verified immediately
-        // so the user goes straight to profile completion (no OTP needed).
-        $user->forceFill(['email_verified_at' => now()])->save();
+        try {
+            $user->forceFill(['email_verified_at' => $profile['authoritative'] ? now() : null])->save();
+        } catch (UniqueConstraintViolationException) {
+            throw new RuntimeException('Account identity already in use.');
+        }
 
         return $user;
     }

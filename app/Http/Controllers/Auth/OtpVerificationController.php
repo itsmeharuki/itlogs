@@ -10,6 +10,7 @@ use App\Services\Auth\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -60,19 +61,23 @@ class OtpVerificationController extends Controller
      */
     public function verify(VerifyOtpRequest $request): RedirectResponse
     {
-        $user = $request->user();
+        $user = DB::transaction(function () use ($request): ?User {
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            if ($user->email_verified_at !== null) {
+                return $user;
+            }
+            if (! $this->otp->verify($user, OtpCode::PURPOSE_EMAIL_VERIFICATION, $request->validated('code'))) {
+                return null;
+            }
+            $user->forceFill(['email_verified_at' => now()])->save();
 
-        if ($user->email_verified_at !== null) {
-            return $this->postVerificationRedirect($user);
-        }
-
-        if (! $this->otp->verify($user, OtpCode::PURPOSE_EMAIL_VERIFICATION, $request->validated('code'))) {
+            return $user;
+        });
+        if ($user === null) {
             return back()->withErrors([
                 'code' => 'That code is invalid or has expired. Request a new one if needed.',
             ]);
         }
-
-        $user->forceFill(['email_verified_at' => now()])->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Email verified.')]);
 

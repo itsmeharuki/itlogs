@@ -33,6 +33,13 @@ test('chat endpoint rejects a missing message', function () {
         ->assertJsonValidationErrors('message');
 });
 
+test('session-authenticated chat writes enforce CSRF protection', function () {
+    $this->app->instance('env', 'local');
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/chat', [])
+        ->assertStatus(419);
+});
+
 test('farm batch command returns a fast data reply without the LLM', function () {
     $farm = chatFarmWithBatch();
 

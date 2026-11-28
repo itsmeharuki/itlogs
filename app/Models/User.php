@@ -53,11 +53,30 @@ use Illuminate\Support\Carbon;
     'auth_provider_id',
     'avatar',
 ])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_identity', 'auth_provider_id'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $user): void {
+            if (! $user->exists || $user->isDirty('email')) {
+                $user->setAttribute('email_identity', self::emailIdentity($user->email));
+            }
+        });
+    }
+
+    public static function emailIdentity(string $email): string
+    {
+        $email = mb_strtolower(trim($email));
+        if (preg_match('/^([^@]+)@(gmail|googlemail)\.com$/', $email, $matches)) {
+            $email = str_replace('.', '', explode('+', $matches[1], 2)[0]).'@gmail.com';
+        }
+
+        return hash('sha256', $email);
+    }
 
     public function sendEmailVerificationNotification(): void
     {

@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -36,13 +37,16 @@ class SocialAuthService
         $this->assertConfigured($provider);
 
         $state = Str::random(40);
-        session(['oauth_state' => $state]);
+        $verifier = Str::random(64);
+        session(['oauth_state' => $state, 'oauth_verifier' => $verifier]);
 
         $query = http_build_query([
             'client_id' => config("services.{$provider}.client_id"),
             'redirect_uri' => $this->redirectUri($provider),
             'state' => $state,
             'response_type' => 'code',
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256',
         ]);
 
         return "https://accounts.google.com/o/oauth2/v2/auth?{$query}&".http_build_query([
@@ -54,13 +58,13 @@ class SocialAuthService
     /**
      * Exchange the authorization code for the user's profile.
      *
-     * @return array{id: string, email: string, name: string, avatar: string|null}
+     * @return array{id: string, email: string, name: string, avatar: string|null, authoritative: bool}
      */
-    public function userFromCallback(string $provider, string $code): array
+    public function userFromCallback(string $provider, string $code, string $verifier): array
     {
         $this->assertConfigured($provider);
 
-        return $this->googleUser($code);
+        return $this->googleUser($code, $verifier);
     }
 
     /**
@@ -83,16 +87,17 @@ class SocialAuthService
     }
 
     /**
-     * @return array{id: string, email: string, name: string, avatar: string|null}
+     * @return array{id: string, email: string, name: string, avatar: string|null, authoritative: bool}
      */
-    private function googleUser(string $code): array
+    private function googleUser(string $code, string $verifier): array
     {
-        $tokenResponse = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+        $tokenResponse = Http::timeout(10)->asForm()->post('https://oauth2.googleapis.com/token', [
             'code' => $code,
             'client_id' => config('services.google.client_id'),
             'client_secret' => config('services.google.client_secret'),
             'redirect_uri' => $this->redirectUri('google'),
             'grant_type' => 'authorization_code',
+            'code_verifier' => $verifier,
         ]);
 
         if (! $tokenResponse->ok()) {
@@ -101,10 +106,12 @@ class SocialAuthService
 
         $accessToken = $tokenResponse->json('access_token');
 
-        // Verify the token server-side with Google and fetch the profile.
-        $profileResponse = Http::get('https://oauth2.googleapis.com/tokeninfo', [
-            'access_token' => $accessToken,
-        ]);
+        if (! is_string($accessToken) || $accessToken === '') {
+            throw new RuntimeException('Google did not return an access token.');
+        }
+
+        $profileResponse = Http::timeout(10)->withToken($accessToken)
+            ->get('https://openidconnect.googleapis.com/v1/userinfo');
 
         if (! $profileResponse->ok()) {
             throw new RuntimeException('Google profile could not be fetched.');
@@ -112,15 +119,23 @@ class SocialAuthService
 
         $profile = $profileResponse->json();
 
-        if (blank($profile['email'])) {
-            throw new RuntimeException('No email address was returned by Google.');
+        if (! is_array($profile) || ($profile['email_verified'] ?? false) !== true ||
+            Validator::make($profile, ['sub' => ['required', 'string', 'max:255'], 'email' => ['required', 'string', 'email', 'max:255']])->fails()) {
+            throw new RuntimeException('Google did not return a verified email identity.');
         }
+
+        $email = (string) $profile['email'];
+        $domain = strtolower(substr(strrchr($email, '@') ?: '', 1));
+        $hostedDomain = $profile['hd'] ?? null;
 
         return [
             'id' => (string) $profile['sub'],
-            'email' => (string) $profile['email'],
-            'name' => (string) ($profile['name'] ?? $profile['email']),
-            'avatar' => $profile['picture'] ?? null,
+            'email' => $email,
+            'name' => is_string($profile['name'] ?? null) ? mb_substr($profile['name'], 0, 255) : $email,
+            'avatar' => is_string($profile['picture'] ?? null) && str_starts_with($profile['picture'], 'https://') && strlen($profile['picture']) <= 500
+                ? $profile['picture'] : null,
+            'authoritative' => in_array($domain, ['gmail.com', 'googlemail.com'], true)
+                || (is_string($hostedDomain) && strtolower($hostedDomain) === $domain),
         ];
     }
 

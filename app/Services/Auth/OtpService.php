@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Models\OtpCode;
 use App\Models\User;
 use App\Notifications\OtpVerification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
@@ -40,24 +41,28 @@ class OtpService
      */
     public function send(User $user, string $purpose = OtpCode::PURPOSE_EMAIL_VERIFICATION): void
     {
-        // Invalidate any previous active code so only the newest one works.
-        OtpCode::where('user_id', $user->id)
-            ->where('purpose', $purpose)
-            ->whereNull('consumed_at')
-            ->update(['consumed_at' => now()]);
-
         $minutes = self::expiresInMinutes();
         $length = self::codeLength();
         $min = (int) str_repeat('1', $length);
         $max = (int) str_repeat('9', $length);
         $code = (string) random_int($min, $max);
 
-        OtpCode::create([
-            'user_id' => $user->id,
-            'code' => Hash::make($code),
-            'purpose' => $purpose,
-            'expires_at' => now()->addMinutes($minutes),
-        ]);
+        $user = DB::transaction(function () use ($user, $purpose, $code, $minutes): User {
+            $current = User::query()->lockForUpdate()->findOrFail($user->id);
+            OtpCode::where('user_id', $current->id)
+                ->where('purpose', $purpose)
+                ->whereNull('consumed_at')
+                ->update(['consumed_at' => now()]);
+
+            OtpCode::create([
+                'user_id' => $current->id,
+                'code' => Hash::make($code),
+                'purpose' => $purpose,
+                'expires_at' => now()->addMinutes($minutes),
+            ]);
+
+            return $current;
+        });
 
         Notification::send($user, new OtpVerification($code, $minutes));
     }
