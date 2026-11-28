@@ -34,8 +34,8 @@ export function TamperBadge({
         },
         verified: {
             icon: ShieldCheck as LucideIcon,
-            title: 'Verified Authentic',
-            body: 'Record matches its sealed copy — nothing changed since it left the farm.',
+            title: 'Ledger Record Matches',
+            body: 'The current batch record matches the latest ledger entry.',
             bg: 'bg-gradient-to-br from-yellow-400 via-yellow-300 to-orange-400',
             iconBg: 'bg-white/90',
             accent: 'text-zinc-900',

@@ -10,6 +10,7 @@ use App\Services\Blockchain\DynamicHashService;
 use App\Services\Blockchain\QrCodeGeneratorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,20 +59,28 @@ class ConsumerController extends Controller
     private function verificationPayload(EggBatch $batch, Request $request): array
     {
         $batch->load([
-            'farm:id,name,business_name,region,province,city,barangay,mobile,business_email',
-            'currentOwner:id,name',
-            'custodyLogs.fromUser:id,name,role,business_name,city,province,barangay,region',
-            'custodyLogs.toUser:id,name,role,business_name,city,province,barangay,region',
+            'farm:id,business_name,region,province,city,barangay',
+            'custodyLogs.fromUser:id,role,business_name,city,province,barangay,region',
+            'custodyLogs.toUser:id,role,business_name,city,province,barangay,region',
         ]);
+        $batch->setRelation('currentOwner', null);
 
         $liveHash = $this->hashService->computeBatchHash($batch);
         $ledgerHash = $this->besu->getStateHash($batch->id);
+        $batchDetails = Arr::except((new EggBatchResource($batch))->resolve(), [
+            'custody_logs', 'current_owner', 'trace_url',
+        ]);
+        if ($batch->farm !== null) {
+            $batchDetails['farm'] = Arr::except($batchDetails['farm'], ['id', 'mobile', 'business_email']);
+            $batchDetails['farm']['name'] = $batch->farm->business_name ?: 'Origin farm';
+        }
+        $signature = $request->query('signature');
 
         return [
-            'batch' => (new EggBatchResource($batch))->resolve(),
+            'batch' => $batchDetails,
             'custodyLogs' => CustodyLogResource::collection($batch->custodyLogs)->resolve(),
             'verification' => [
-                'signature_valid' => $this->qr->verify($batch->id, $request->query('signature')),
+                'signature_valid' => is_string($signature) && $this->qr->verify($batch->id, $signature),
                 'live_hash' => $liveHash,
                 'ledger_hash' => $ledgerHash,
                 'verified' => $ledgerHash !== null && hash_equals($ledgerHash, $liveHash),

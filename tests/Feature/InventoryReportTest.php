@@ -135,6 +135,16 @@ test('retailers cannot generate inventory reports', function () {
         ->assertForbidden();
 });
 
+test('a custom inventory report rejects an end date before its start', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+
+    $this->actingAs($farm)->getJson(route('farm.inventory.report', [
+        'period' => 'custom',
+        'date_from' => '2026-10-02',
+        'date_to' => '2026-10-01',
+    ]))->assertUnprocessable()->assertJsonValidationErrors('date_to');
+});
+
 test('guests cannot generate inventory reports', function () {
     $this->get(route('farm.inventory.report', ['period' => 'daily']))
         ->assertRedirect(route('login'));

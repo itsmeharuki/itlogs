@@ -11,6 +11,7 @@ use App\Models\BatchInventory;
 use App\Models\EggBatch;
 use App\Services\InventoryReportService;
 use App\Services\InventoryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -92,26 +93,38 @@ class LogisticsController extends Controller
     /**
      * Scan-to-take-custody: scan the farmer's QR code to take custody directly.
      */
-    public function pickup(EggBatch $batch, Request $request): RedirectResponse
+    public function pickup(EggBatch $batch, Request $request): RedirectResponse|JsonResponse
     {
         if ($this->isTerminal($batch)) {
-            Inertia::flash('toast', ['type' => 'warning', 'message' => "Batch {$batch->reference_code} is not available for pickup."]);
+            $message = "Batch {$batch->reference_code} is not available for pickup.";
+            if ($request->wantsJson()) {
+                return response()->json(['message' => $message], 409);
+            }
+            Inertia::flash('toast', ['type' => 'warning', 'message' => $message]);
 
             return back();
         }
 
-        $quantity = $request->integer('quantity_trays') ?: null;
-        $sourceUserId = $request->filled('source_user_id') ? (int) $request->input('source_user_id') : null;
+        $data = $request->validate(TransferCustodyRequest::stockRules());
+        $quantity = isset($data['quantity_trays']) ? (int) $data['quantity_trays'] : null;
+        $sourceUserId = isset($data['source_user_id']) ? (int) $data['source_user_id'] : null;
 
         try {
-            $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, [], $quantity, $sourceUserId);
+            $updated = $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, [], $quantity, $sourceUserId);
         } catch (BatchTransferException $exception) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => $exception->getMessage()], 409);
+            }
             Inertia::flash('toast', ['type' => 'warning', 'message' => $exception->getMessage()]);
 
             return back();
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Batch {$batch->reference_code} is now in your custody."]);
+        $message = "Batch {$batch->reference_code} is now in your custody.";
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'status' => $updated->status]);
+        }
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
     }
@@ -137,8 +150,8 @@ class LogisticsController extends Controller
             return back();
         }
 
-        $quantity = $request->integer('quantity_trays') ?: null;
-        $sourceUserId = $request->filled('source_user_id') ? (int) $request->input('source_user_id') : null;
+        $quantity = isset($data['quantity_trays']) ? (int) $data['quantity_trays'] : null;
+        $sourceUserId = isset($data['source_user_id']) ? (int) $data['source_user_id'] : null;
 
         try {
             $this->transfer->accept($batch, $request->user(), EggBatch::STATUS_IN_CUSTODY, $data, $quantity, $sourceUserId);

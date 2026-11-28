@@ -4,6 +4,7 @@ use App\Models\User;
 
 dataset('workspace pages', [
     ['farm', 'farm.batches.index'],
+    ['farm', 'farm.batches.create'],
     ['farm', 'farm.inventory'],
     ['farm', 'farm.history'],
     ['distributor', 'logistics.index'],

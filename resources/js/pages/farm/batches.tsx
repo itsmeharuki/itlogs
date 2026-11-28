@@ -231,8 +231,16 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                         /* Desktop keeps only the header "New Batch" button — the
                            empty-state one would duplicate it (redundant). */
                         <EmptyState
-                            title="No batches yet"
-                            description="Record your first batch to get a tracking label."
+                            title={
+                                hasFilters
+                                    ? 'No matching batches'
+                                    : 'No batches yet'
+                            }
+                            description={
+                                hasFilters
+                                    ? 'Try another search or clear the filters.'
+                                    : 'Record your first batch to get a tracking label.'
+                            }
                         />
                     ) : (
                         <>
@@ -500,8 +508,16 @@ export default function FarmBatches({ batches, pagination, filters }: Props) {
                     {/* ── Zone 5: Highlight Widget & Stacked Card List ── */}
                     {batches.length === 0 ? (
                         <EmptyState
-                            title="No batches yet"
-                            description="Record your first batch to get a tracking label."
+                            title={
+                                hasFilters
+                                    ? 'No matching batches'
+                                    : 'No batches yet'
+                            }
+                            description={
+                                hasFilters
+                                    ? 'Try another search or clear the filters.'
+                                    : 'Record your first batch to get a tracking label.'
+                            }
                             variant="compact"
                         />
                     ) : (

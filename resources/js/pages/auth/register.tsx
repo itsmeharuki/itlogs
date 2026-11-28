@@ -83,6 +83,36 @@ export default function Register({ passwordRules, lockout }: Props) {
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <label
+                                    className="flex items-start gap-2 text-sm"
+                                    htmlFor="privacy_consent"
+                                >
+                                    <input
+                                        id="privacy_consent"
+                                        name="privacy_consent"
+                                        type="checkbox"
+                                        value="1"
+                                        required
+                                        disabled={locked}
+                                        className="mt-0.5 size-4 shrink-0"
+                                    />
+                                    <span>
+                                        I consent to the use of my registration
+                                        details as described in the{' '}
+                                        <TextLink
+                                            href="/privacy"
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            Privacy Policy
+                                        </TextLink>
+                                        .
+                                    </span>
+                                </label>
+                                <InputError message={errors.privacy_consent} />
+                            </div>
+
                             <Button
                                 type="submit"
                                 variant="default"

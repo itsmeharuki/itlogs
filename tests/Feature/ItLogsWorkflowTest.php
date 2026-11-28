@@ -5,6 +5,7 @@ use App\Models\EggBatch;
 use App\Models\User;
 use App\Services\Blockchain\DynamicHashService;
 use App\Services\Blockchain\QrCodeGeneratorService;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('farm can mint a batch with ledger anchor and minted custody log', function () {
@@ -292,6 +293,66 @@ test('consumer verification rejects an invalid HMAC signature', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('consumer/trace')
             ->where('verification.signature_valid', false));
+});
+
+test('batch creation validates quantity and shelf life boundaries', function (string $field, mixed $value) {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $data = [
+        'laying_date' => today()->toDateString(),
+        'laying_time_batch' => '07:00',
+        'quantity_trays' => 30,
+        'egg_grade' => 'LARGE',
+        'shell_quality' => 'GRADE_A',
+        'flock_id' => 'F-TEST',
+        'coop_number' => 'A-1',
+        'hen_age_weeks' => 30,
+        'health_cert_no' => 'VC-TEST-001',
+        'shelf_life_days' => 14,
+    ];
+    $data[$field] = $value;
+
+    $this->actingAs($farm)->postJson(route('farm.batches.store'), $data)
+        ->assertUnprocessable()->assertJsonValidationErrors($field);
+    $this->assertDatabaseCount('egg_batches', 0);
+})->with([
+    'missing quantity' => ['quantity_trays', null],
+    'negative quantity' => ['quantity_trays', -1],
+    'zero quantity' => ['quantity_trays', 0],
+    'too many trays' => ['quantity_trays', 99999999],
+    'non-numeric quantity' => ['quantity_trays', 'abc'],
+    'invalid shelf life' => ['shelf_life_days', 0],
+]);
+
+test('replaying a farm mint request returns its existing batch and anchor', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $data = [
+        'mint_request_id' => (string) Str::uuid(),
+        'laying_date' => today()->toDateString(),
+        'laying_time_batch' => '07:00',
+        'quantity_trays' => 10,
+        'egg_grade' => 'LARGE',
+        'shell_quality' => 'GRADE_A',
+        'flock_id' => 'F-TEST',
+        'coop_number' => 'A-1',
+        'hen_age_weeks' => 30,
+        'health_cert_no' => 'VC-TEST-001',
+    ];
+
+    $this->actingAs($farm)->post(route('farm.batches.store'), $data)->assertOk();
+    $batch = EggBatch::query()->sole();
+
+    $this->post(route('farm.batches.store'), $data)
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('createdBatch.id', $batch->id)
+            ->where('createdBatch.besu_tx_hash', $batch->besu_tx_hash));
+    $this->assertDatabaseCount('egg_batches', 1);
+    $this->assertDatabaseCount('custody_logs', 1);
+    $this->assertDatabaseCount('batch_inventory', 1);
+
+    $this->post(route('farm.batches.store'), [
+        ...$data, 'mint_request_id' => (string) Str::uuid(),
+    ])->assertOk();
+    $this->assertDatabaseCount('egg_batches', 2);
 });
 
 test('dynamic hash changes when a tracked field is modified', function () {

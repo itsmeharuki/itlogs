@@ -20,22 +20,22 @@ const SECTIONS: {
     {
         icon: Database,
         title: 'What we collect',
-        body: 'itLogs records information about egg batches: farm details, handling records, temperatures, and who handled each batch. When you scan a tray label, we keep a record of the check so the history stays complete.',
+        body: 'itLogs collects account and business profile details for workspace access. It also records egg batch and handling information, including temperatures and custody movements.',
     },
     {
         icon: Sparkles,
         title: 'How we use it',
-        body: 'This information powers traceability. Farms, distributors, and retailers use it to prove their batches are safe, and shoppers use it to see exactly where their eggs came from. We never sell your personal data.',
+        body: 'Account information supports sign-in and email verification. Business and batch information links egg lots to their origin and recorded handoffs so shoppers can trace a batch.',
     },
     {
         icon: Globe,
         title: 'What stays public',
-        body: 'Batch history and handling records are part of the shared ledger so every handoff can be verified. Your private account details - like your email and password - are never shown on the public trace.',
+        body: 'The public trace shows batch details, business names and locations, and custody events. Account contact details and staff names are kept out of the public trace.',
     },
     {
         icon: Lock,
         title: 'Data safety',
-        body: 'Records are sealed on the blockchain the moment a batch leaves the farm. Any attempt to tamper with the ledger is visible to everyone, so what you see is exactly what happened.',
+        body: 'itLogs stores a digital fingerprint when a batch is created and each time its custody state changes. The public trace compares the latest fingerprint with the current batch record.',
     },
     {
         icon: SlidersHorizontal,

@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Bell,
     Boxes,
     ChevronLeft,
     Egg,
@@ -62,6 +63,10 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
             children: SETTINGS_CHILDREN,
         },
     ];
+    const workspaceItems: NavItem[] = [
+        { title: 'Notifications', href: '/notifications', icon: Bell },
+        ...common,
+    ];
 
     switch (role) {
         case 'farm':
@@ -81,7 +86,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/farm/history',
                     icon: Truck,
                 },
-                ...common,
+                ...workspaceItems,
             ];
         case 'distributor':
             return [
@@ -100,7 +105,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/logistics/history',
                     icon: Truck,
                 },
-                ...common,
+                ...workspaceItems,
             ];
         case 'retailer':
             return [
@@ -109,7 +114,7 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     href: '/retail/history',
                     icon: Truck,
                 },
-                ...common,
+                ...workspaceItems,
             ];
         default:
             return [

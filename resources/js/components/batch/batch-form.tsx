@@ -15,6 +15,7 @@ import { store } from '@/routes/farm/batches';
 import { EGG_GRADES, SHELL_QUALITIES } from '@/types';
 
 type BatchForm = {
+    mint_request_id: string;
     laying_date: string;
     laying_time_batch: string;
     shelf_life_days: string;
@@ -49,6 +50,7 @@ type BatchFormProps = {
 export function BatchForm({ onSuccess }: BatchFormProps) {
     const { data, setData, post, processing, errors, reset } =
         useForm<BatchForm>({
+            mint_request_id: crypto.randomUUID(),
             laying_date: today(),
             laying_time_batch: '07:00',
             shelf_life_days: '30',
@@ -66,6 +68,7 @@ export function BatchForm({ onSuccess }: BatchFormProps) {
         post(store().url, {
             preserveScroll: true,
             onSuccess: () => {
+                setData('mint_request_id', crypto.randomUUID());
                 reset('flock_id', 'coop_number', 'health_cert_no');
                 onSuccess?.();
             },

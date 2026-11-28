@@ -41,13 +41,17 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             'email' => $this->emailRules(),
             'password' => $this->passwordRules(),
+            'privacy_consent' => ['accepted'],
         ])->validate();
 
-        return User::create([
+        $user = new User([
             'name' => null,
             'email' => $input['email'],
             'password' => $input['password'],
             'role' => null,
         ]);
+        $user->forceFill(['privacy_consented_at' => now()])->save();
+
+        return $user;
     }
 }

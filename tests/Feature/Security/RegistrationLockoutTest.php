@@ -33,6 +33,7 @@ test('a locked device cannot register even with valid details', function () {
         'email' => 'fresh@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'privacy_consent' => '1',
     ]);
 
     $response->assertSessionHasErrors('email');

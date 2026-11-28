@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $name
  * @property string $email
  * @property Carbon|null $email_verified_at
+ * @property Carbon|null $privacy_consented_at
  * @property string $password
  * @property string|null $role
  * @property string|null $region
@@ -95,6 +96,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'privacy_consented_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

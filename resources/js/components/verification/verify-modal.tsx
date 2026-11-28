@@ -19,31 +19,7 @@ import { formatDate } from '@/lib/utils';
 import { pickup } from '@/routes/logistics/batches';
 import { receive } from '@/routes/retail/batches';
 import { show } from '@/routes/trace';
-import type { CustodyLog, EggBatch, Verification } from '@/types';
-
-/** Detect role from URL path — safe outside Inertia context. */
-function detectRoleFromPath():
-    'farm' | 'distributor' | 'retail' | 'customer' | undefined {
-    const path = window.location.pathname;
-
-    if (path.startsWith('/farm')) {
-        return 'farm';
-    }
-
-    if (path.startsWith('/logistics')) {
-        return 'distributor';
-    }
-
-    if (path.startsWith('/retail')) {
-        return 'retail';
-    }
-
-    if (path.startsWith('/consumer')) {
-        return 'customer';
-    }
-
-    return undefined;
-}
+import type { CustodyLog, EggBatch, UserRole, Verification } from '@/types';
 
 const CameraQrScanner = lazy(() =>
     import('@/components/verification/camera-qr-scanner').then((module) => ({
@@ -52,6 +28,7 @@ const CameraQrScanner = lazy(() =>
 );
 
 type Props = {
+    role: UserRole | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
@@ -72,7 +49,7 @@ type VerifyResult = {
 };
 
 const UUID_PATTERN =
-    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Hook to detect if screen is mobile (< 768px). */
 function useIsMobile() {
@@ -93,16 +70,16 @@ function useIsMobile() {
     return isMobile;
 }
 
-export function VerifyModal({ open, onOpenChange }: Props) {
-    const role = detectRoleFromPath();
+export function VerifyModal({ open, onOpenChange, role }: Props) {
     const canApprove =
-        role === 'farm' || role === 'distributor' || role === 'retail';
+        role === 'farm' || role === 'distributor' || role === 'retailer';
     const isMobile = useIsMobile();
     const [state, setState] = useState<VerifyState>('scan');
     const [result, setResult] = useState<VerifyResult | null>(null);
     const [transferMessage, setTransferMessage] = useState('');
     const [session, setSession] = useState(0);
     const [checking, setChecking] = useState(false);
+    const inspectionUrl = useRef('');
     const scannerRef = useRef<CameraQrScannerHandle | null>(null);
 
     /**
@@ -117,10 +94,9 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         setChecking(true);
 
         try {
-            const response = await fetch(
-                `${show(result.batch.id).url}/inspect`,
-                { headers: { Accept: 'application/json' } },
-            );
+            const response = await fetch(inspectionUrl.current, {
+                headers: { Accept: 'application/json' },
+            });
 
             if (response.ok) {
                 const data: VerifyResult = await response.json();
@@ -133,8 +109,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         }
     };
 
-    // The scanner component now auto-starts the camera (autoStart prop), so on
-    // mobile we only need to strip html5-qrcode's white scan-region box after
+    // On mobile the scanner starts automatically. Strip the white scan-region box after
     // the feed is live.
     useEffect(() => {
         if (open && isMobile && state === 'scan') {
@@ -167,17 +142,26 @@ export function VerifyModal({ open, onOpenChange }: Props) {
     };
 
     const handleScan = async (raw: string): Promise<boolean> => {
-        const match = raw.match(UUID_PATTERN);
-        const id = match ? match[0] : raw.trim();
-
-        if (!id) {
-            return false;
-        }
-
         setState('loading');
 
         try {
-            const response = await fetch(`${show(id).url}/inspect`, {
+            const input = raw.trim();
+            const isBatchId = UUID_PATTERN.test(input);
+            const label = isBatchId ? null : new URL(input);
+            const id = label?.pathname.split('/').pop() ?? input;
+            const trace = show(id).url;
+
+            if (
+                !UUID_PATTERN.test(id) ||
+                (label &&
+                    (label.origin !== window.location.origin ||
+                        label.pathname !== trace))
+            ) {
+                throw new Error('Invalid batch label');
+            }
+
+            inspectionUrl.current = `${trace}/inspect${label?.search ?? ''}`;
+            const response = await fetch(inspectionUrl.current, {
                 headers: { Accept: 'application/json' },
             });
 
@@ -186,17 +170,22 @@ export function VerifyModal({ open, onOpenChange }: Props) {
             }
 
             const data: VerifyResult = await response.json();
+
+            if (label && !data.verification.signature_valid) {
+                throw new Error('Invalid batch signature');
+            }
+
             setResult(data);
 
             // Retailers & distributors confirm before custody changes.
             const canPickup =
                 role === 'distributor' && data.batch.status === 'CREATED';
             const canReceive =
-                role === 'retail' &&
+                role === 'retailer' &&
                 (data.batch.status === 'IN_CUSTODY' ||
                     data.batch.status === 'CREATED');
 
-            if (canPickup || canReceive) {
+            if (data.verification.verified && (canPickup || canReceive)) {
                 setState('confirm');
 
                 return true;
@@ -219,84 +208,46 @@ export function VerifyModal({ open, onOpenChange }: Props) {
         }
 
         const { batch } = result;
-        const id = batch.id;
+        const isPickup = role === 'distributor';
+        const url = isPickup ? pickup(batch.id).url : receive(batch.id).url;
 
         setState('transferring');
+        setTransferMessage(
+            isPickup ? 'Taking custody...' : 'Receiving delivery...',
+        );
 
-        if (role === 'distributor' && batch.status === 'CREATED') {
-            setTransferMessage('Taking custody...');
+        try {
+            const transfer = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': decodeURIComponent(
+                        document.cookie
+                            .split('; ')
+                            .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
+                            ?.slice('XSRF-TOKEN='.length) ?? '',
+                    ),
+                },
+            });
+            const data = await transfer.json();
 
-            try {
-                const transferRes = await fetch(pickup(id).url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-XSRF-TOKEN': decodeURIComponent(
-                            document.cookie
-                                .split('; ')
-                                .find((c) => c.startsWith('XSRF-TOKEN='))
-                                ?.split('=')[1] ?? '',
-                        ),
-                    },
+            setTransferMessage(
+                transfer.ok
+                    ? `✅ ${data.message}`
+                    : `⚠️ ${data.message || 'Could not complete the transfer.'}`,
+            );
+
+            if (transfer.ok) {
+                setResult({
+                    ...result,
+                    batch: { ...batch, status: data.status },
                 });
-
-                if (transferRes.ok) {
-                    setTransferMessage(
-                        `✅ Batch ${batch.reference_code} is now in your custody!`,
-                    );
-                    setResult({
-                        ...result,
-                        batch: { ...batch, status: 'IN_CUSTODY' },
-                    });
-                    // Refresh the dashboard so the inventory updates automatically.
-                    router.reload();
-                } else {
-                    setTransferMessage(
-                        '⚠️ Could not take custody. Batch may already be taken.',
-                    );
-                }
-            } catch {
-                setTransferMessage('⚠️ Network error. Try again.');
+                router.reload();
             }
-        } else if (
-            role === 'retail' &&
-            (batch.status === 'IN_CUSTODY' || batch.status === 'CREATED')
-        ) {
-            setTransferMessage('Receiving delivery...');
-
-            try {
-                const transferRes = await fetch(receive(id).url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-XSRF-TOKEN': decodeURIComponent(
-                            document.cookie
-                                .split('; ')
-                                .find((c) => c.startsWith('XSRF-TOKEN='))
-                                ?.split('=')[1] ?? '',
-                        ),
-                    },
-                });
-
-                if (transferRes.ok) {
-                    setTransferMessage(
-                        `✅ Batch ${batch.reference_code} received and delivered!`,
-                    );
-                    setResult({
-                        ...result,
-                        batch: { ...batch, status: 'DELIVERED' },
-                    });
-                    // Refresh the page so the retailer's incoming list and the
-                    // distributor's on-hand inventory deduct automatically.
-                    router.reload();
-                } else {
-                    setTransferMessage('⚠️ Could not receive delivery.');
-                }
-            } catch {
-                setTransferMessage('⚠️ Network error. Try again.');
-            }
+        } catch {
+            setTransferMessage(
+                '⚠️ Could not confirm the transfer. Check History before trying again.',
+            );
         }
 
         setState('result');
@@ -332,7 +283,6 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                             ref={scannerRef}
                             key={session}
                             flat
-                            autoStart
                             onScan={handleScan}
                         />
                     </Suspense>
@@ -353,7 +303,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                     {/* Section label */}
                     <div className="flex items-center gap-2">
                         <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                            {role === 'retail'
+                            {role === 'retailer'
                                 ? 'Delivered From'
                                 : 'Taking Custody From'}
                         </span>
@@ -418,7 +368,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                         <>
                             <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 dark:border-yellow-800 dark:bg-yellow-900/20">
                                 <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                    {role === 'retail'
+                                    {role === 'retailer'
                                         ? 'Receive this batch?'
                                         : 'Take custody of this batch?'}
                                 </p>
@@ -701,7 +651,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         {/* Section label */}
                                         <div className="flex items-center gap-3">
                                             <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                                {role === 'retail'
+                                                {role === 'retailer'
                                                     ? 'Delivered From'
                                                     : 'Taking Custody From'}
                                             </span>
@@ -772,7 +722,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
 
                                         <div className="rounded-2xl border-2 border-zinc-900 bg-yellow-400 p-4 shadow-cartoon-sm">
                                             <p className="font-sans text-base font-bold text-zinc-900">
-                                                {role === 'retail'
+                                                {role === 'retailer'
                                                     ? 'Receive this batch?'
                                                     : 'Take custody of this batch?'}
                                             </p>
@@ -876,7 +826,7 @@ export function VerifyModal({ open, onOpenChange }: Props) {
                                         {/* Section label */}
                                         <div className="flex items-center gap-3">
                                             <span className="font-cartoon text-xs font-bold tracking-widest text-zinc-900/60 uppercase dark:text-zinc-100/60">
-                                                {role === 'retail' &&
+                                                {role === 'retailer' &&
                                                 (result.batch.status ===
                                                     'DELIVERED' ||
                                                     result.batch.status ===

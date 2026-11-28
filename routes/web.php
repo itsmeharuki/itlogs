@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityNotificationController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\Auth\OtpVerificationController;
@@ -19,9 +20,9 @@ Route::middleware('guest')->group(function () {
     Route::inertia('/', 'welcome')->name('home');
     Route::inertia('/about', 'about')->name('about');
     Route::inertia('/contact', 'contact')->name('contact');
-    Route::inertia('/privacy', 'privacy')->name('privacy');
     Route::inertia('/terms', 'terms')->name('terms');
 });
+Route::inertia('/privacy', 'privacy')->name('privacy');
 
 // Email OTP verification (manual signup) - rate limited per security rules
 Route::middleware('auth')->group(function () {
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Role-specific workspaces — require complete profile.
 Route::middleware(['auth', 'verified', 'profile'])->group(function () {
+    Route::get('/notifications', ActivityNotificationController::class)->name('notifications.index');
+
     // TASK 3 - Farm origin: harvest & minting
     Route::middleware('role:farm')->prefix('farm')->name('farm.')->group(function () {
         Route::get('/batches', [FarmBatchController::class, 'index'])->name('batches.index');

@@ -160,7 +160,14 @@ export default function ConsumerTrace({
         setChecking(true);
 
         try {
-            const response = await fetch(`/trace/${batch.id}/inspect`, {
+            const signature = new URLSearchParams(window.location.search).get(
+                'signature',
+            );
+            const query =
+                signature === null
+                    ? ''
+                    : `?${new URLSearchParams({ signature })}`;
+            const response = await fetch(`/trace/${batch.id}/inspect${query}`, {
                 headers: { Accept: 'application/json' },
             });
 

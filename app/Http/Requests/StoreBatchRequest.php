@@ -19,6 +19,7 @@ class StoreBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'mint_request_id' => ['sometimes', 'required', 'uuid'],
             'laying_date' => ['required', 'date', 'before_or_equal:today'],
             'laying_time_batch' => ['required', 'date_format:H:i'],
             'shelf_life_days' => ['sometimes', 'integer', 'min:1', 'max:60'],

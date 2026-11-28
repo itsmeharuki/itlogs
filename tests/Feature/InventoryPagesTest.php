@@ -6,6 +6,40 @@ use App\Models\EggBatch;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
+test('scan endpoints reject invalid quantities without moving inventory', function (string $role, string $route, mixed $quantity) {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $receiver = itlogsUser($role);
+    $batch = mintItlogsBatch($farm);
+
+    $this->actingAs($receiver)->postJson(route($route, $batch), ['quantity_trays' => $quantity])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('quantity_trays');
+
+    expect($batch->fresh()->status)->toBe(EggBatch::STATUS_CREATED)
+        ->and($batch->holdings()->sum('quantity_trays'))->toEqual(30)
+        ->and($batch->custodyLogs()->count())->toBe(1);
+})->with([
+    ['distributor', 'logistics.batches.pickup', 0],
+    ['distributor', 'logistics.batches.pickup', -1],
+    ['retailer', 'retail.batches.receive', 0],
+    ['retailer', 'retail.batches.receive', 'abc'],
+]);
+
+test('scan confirmation reports a real transfer and refuses an exhausted lot', function () {
+    $farm = itlogsUser(User::ROLE_FARM);
+    $distributor = itlogsUser(User::ROLE_LOGISTICS);
+    $retailer = itlogsUser(User::ROLE_RETAIL);
+    $batch = mintItlogsBatch($farm);
+
+    $this->actingAs($distributor)->postJson(route('logistics.batches.pickup', $batch))
+        ->assertOk()->assertJsonPath('status', 'IN_CUSTODY');
+    $this->actingAs($retailer)->postJson(route('retail.batches.receive', $batch))
+        ->assertOk()->assertJsonPath('status', 'DELIVERED');
+    $this->postJson(route('retail.batches.receive', $batch))->assertConflict();
+
+    expect($batch->custodyLogs()->count())->toBe(3);
+});
+
 test('distributor inventory tracks a pickup as in and on hand', function () {
     $farm = itlogsUser(User::ROLE_FARM);
     $driver = itlogsUser(User::ROLE_LOGISTICS);

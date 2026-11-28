@@ -28,11 +28,26 @@ final class CreateEggBatchAction
     public function handle(array $data, User $farmer): EggBatch
     {
         return DB::transaction(function () use ($data, $farmer): EggBatch {
+            $requestId = $data['mint_request_id'] ?? null;
+            if ($requestId !== null) {
+                // Serialize submissions from the same farm before writing to Besu.
+                User::query()->whereKey($farmer->id)->lockForUpdate()->firstOrFail();
+
+                $existing = EggBatch::query()
+                    ->where('farm_id', $farmer->id)
+                    ->where('mint_request_id', $requestId)
+                    ->first();
+
+                if ($existing !== null) {
+                    return $existing;
+                }
+            }
+
             $shelfLifeDays = (int) ($data['shelf_life_days'] ?? EggBatch::DEFAULT_SHELF_LIFE_DAYS);
             $quantityTrays = (int) $data['quantity_trays'];
             $layingDate = Carbon::parse($data['laying_date']);
 
-            $batch = EggBatch::create([
+            $batch = new EggBatch([
                 'farm_id' => $farmer->id,
                 'current_owner_id' => $farmer->id,
                 'laying_date' => $data['laying_date'],
@@ -49,6 +64,7 @@ final class CreateEggBatchAction
                 'health_cert_no' => $data['health_cert_no'],
                 'status' => EggBatch::STATUS_CREATED,
             ]);
+            $batch->forceFill(['mint_request_id' => $requestId])->save();
 
             // The farm holds the full quantity at origin.
             BatchInventory::create([
