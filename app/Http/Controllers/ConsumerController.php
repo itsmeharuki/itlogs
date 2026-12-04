@@ -9,8 +9,10 @@ use App\Models\EggBatch;
 use App\Services\Blockchain\DynamicHashService;
 use App\Services\Blockchain\QrCodeGeneratorService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,6 +30,38 @@ class ConsumerController extends Controller
     public function lookup(): Response
     {
         return Inertia::render('consumer/lookup');
+    }
+
+    /**
+     * Public manual lookup: resolves a label reference to its trace page.
+     *
+     * Only exact UUIDs or ITL-XXXXXXXX codes resolve, responses are generic on
+     * failure (no enumeration signal) and the route is rate limited.
+     */
+    public function find(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:120'],
+        ]);
+
+        $code = trim((string) $data['code']);
+        $batch = null;
+
+        if (Str::isUuid($code)) {
+            $batch = EggBatch::query()->find($code);
+        } elseif (preg_match('/^ITL-([A-Fa-f0-9]{8})$/i', $code, $matches) === 1) {
+            $batch = EggBatch::query()
+                ->where('id', 'like', '%-'.strtolower($matches[1]))
+                ->first();
+        }
+
+        if ($batch === null) {
+            return back()
+                ->withInput()
+                ->withErrors(['code' => 'No batch matches that code. Check the label and try again.']);
+        }
+
+        return redirect()->route('trace.show', ['batch' => $batch->id]);
     }
 
     /**

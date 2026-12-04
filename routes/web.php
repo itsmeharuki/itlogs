@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityNotificationController;
 use App\Http\Controllers\AddressController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\OAuthController;
 use App\Http\Controllers\Auth\OtpVerificationController;
 use App\Http\Controllers\Auth\ProfileCompletionController;
@@ -11,8 +12,10 @@ use App\Http\Controllers\ConsumerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmBatchController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\InventoryAdjustmentController;
 use App\Http\Controllers\LogisticsController;
 use App\Http\Controllers\RetailController;
+use App\Http\Controllers\SystemPolicyController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -50,14 +53,26 @@ Route::middleware('guest')->prefix('auth')->group(function () {
     Route::get('/{provider}/callback', [OAuthController::class, 'callback'])->name('oauth.callback');
 });
 
-// Consumer trace (public)
+// Consumer trace (public, read-only, no registration)
 Route::get('/trace/{batch}/inspect', [ConsumerController::class, 'inspect'])
     ->middleware('throttle:60,1')
     ->name('trace.inspect');
 Route::get('/trace/{batch}', [ConsumerController::class, 'show'])->name('trace.show');
 
+// Public manual lookup. Exact codes only, generic failures, rate limited so
+// the page cannot be used to enumerate batches.
+Route::get('/lookup', [ConsumerController::class, 'lookup'])->name('trace.lookup.show');
+Route::post('/lookup', [ConsumerController::class, 'find'])
+    ->middleware('throttle:10,1')
+    ->name('trace.lookup.find');
+
+// Read-only system policies (any authenticated role).
+Route::get('/system-policies', [SystemPolicyController::class, 'index'])
+    ->middleware(['auth', 'verified', 'account.active', 'inactivity', 'otp.session'])
+    ->name('system-policies');
+
 // Dashboard — accessible with just auth + verified (profile modal handles incomplete profiles)
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'account.active', 'inactivity', 'otp.session'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/chat', fn () => Inertia::render('chat/index'))->name('chat.index')->middleware('profile');
@@ -78,8 +93,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Role-specific workspaces — require complete profile.
-Route::middleware(['auth', 'verified', 'profile'])->group(function () {
+Route::middleware(['auth', 'verified', 'profile', 'account.active', 'inactivity', 'otp.session'])->group(function () {
     Route::get('/notifications', ActivityNotificationController::class)->name('notifications.index');
+
+    // Stock corrections — every role may adjust only the stock it holds.
+    Route::middleware('role:farm,distributor,retailer')->group(function () {
+        Route::get('/inventory/adjustments', [InventoryAdjustmentController::class, 'index'])
+            ->name('inventory.adjustments.index');
+        Route::post('/inventory/adjustments', [InventoryAdjustmentController::class, 'store'])
+            ->middleware('throttle:30,1')
+            ->name('inventory.adjustments.store');
+    });
 
     // TASK 3 - Farm origin: harvest & minting
     Route::middleware('role:farm')->prefix('farm')->name('farm.')->group(function () {
@@ -93,6 +117,7 @@ Route::middleware(['auth', 'verified', 'profile'])->group(function () {
         Route::get('/inventory/report', [FarmBatchController::class, 'report'])
             ->name('inventory.report');
         Route::get('/history', [HistoryController::class, 'farm'])->name('history');
+        Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
     });
 
     // TASK 4 - Logistics: scan-to-take-custody dashboard

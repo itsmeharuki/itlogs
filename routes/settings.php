@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LogoutAllSessionsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
@@ -11,8 +12,10 @@ Route::middleware(['auth', 'profile'])->group(function () {
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
-Route::middleware(['auth', 'verified', 'profile'])->group(function () {
+Route::middleware(['auth', 'verified', 'profile', 'account.active', 'inactivity', 'otp.session'])->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::post('logout-all', LogoutAllSessionsController::class)->name('logout.all');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->name('security.edit');

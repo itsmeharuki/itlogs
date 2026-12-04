@@ -1,5 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
-import { Shield } from 'lucide-react';
+import { Form, Head, router } from '@inertiajs/react';
+import { LogOut, Shield } from 'lucide-react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import PasswordInput from '@/components/auth/password-input';
@@ -139,6 +139,33 @@ export default function Security(props: Props) {
                             </>
                         )}
                     </Form>
+                </section>
+
+                {/* ── Session policy card ── */}
+                <section className="rounded-2xl border border-zinc-200 bg-brand-white p-6 transition-colors hover:border-zinc-300 sm:p-8 dark:border-zinc-100/25 dark:hover:border-zinc-100/40">
+                    <div className="mb-4 flex items-start gap-3">
+                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/70">
+                            <LogOut className="size-4 text-zinc-900" />
+                        </span>
+                        <div>
+                            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                                Sessions
+                            </h2>
+                            <p className="mt-0.5 text-sm text-zinc-900/50 dark:text-zinc-100/50">
+                                Each device signs in separately. Use this if you
+                                signed in somewhere you no longer trust.
+                            </p>
+                        </div>
+                    </div>
+
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="rounded-xl font-sans font-semibold"
+                        onClick={() => router.post('/logout-all')}
+                    >
+                        Sign out of all devices
+                    </Button>
                 </section>
             </div>
         </>

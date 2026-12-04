@@ -18,6 +18,10 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $privacy_consented_at
+ * @property string $account_status
+ * @property Carbon|null $suspended_at
+ * @property string|null $suspension_reason
+ * @property Carbon|null $last_activity_at
  * @property string $password
  * @property string|null $role
  * @property string|null $region
@@ -83,6 +87,10 @@ class User extends Authenticatable implements MustVerifyEmail
         app(OtpService::class)->send($this);
     }
 
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
     public const ROLE_FARM = 'farm';
 
     public const ROLE_LOGISTICS = 'distributor';
@@ -116,8 +124,42 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'privacy_consented_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'last_activity_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Suspended accounts cannot authenticate or hold an active session.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->account_status === self::STATUS_SUSPENDED;
+    }
+
+    /**
+     * Suspend the account. Data is preserved; only access is revoked.
+     */
+    public function suspend(?string $reason = null): void
+    {
+        $this->forceFill([
+            'account_status' => self::STATUS_SUSPENDED,
+            'suspended_at' => now(),
+            'suspension_reason' => $reason,
+        ])->save();
+    }
+
+    /**
+     * Restore access to a suspended account.
+     */
+    public function reactivate(): void
+    {
+        $this->forceFill([
+            'account_status' => self::STATUS_ACTIVE,
+            'suspended_at' => null,
+            'suspension_reason' => null,
+        ])->save();
     }
 
     /**

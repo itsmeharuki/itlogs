@@ -19,7 +19,9 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    // Password authentication alone no longer grants access: the session
+    // must pass its own OTP challenge first.
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {

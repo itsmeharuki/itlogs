@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Middleware\AntiDdos;
+use App\Http\Middleware\EnforceInactivityTimeout;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureLoginOtpVerified;
 use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -27,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserRole::class,
             'guest' => PreventAuthenticatedAccess::class,
             'profile' => EnsureProfileIsComplete::class,
+            'account.active' => EnsureAccountIsActive::class,
+            'inactivity' => EnforceInactivityTimeout::class,
+            'otp.session' => EnsureLoginOtpVerified::class,
         ]);
 
         $middleware->web(append: [

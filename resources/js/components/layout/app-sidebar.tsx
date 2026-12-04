@@ -8,7 +8,10 @@ import {
     LayoutGrid,
     MapPin,
     ScanSearch,
+    ScrollText,
     Settings,
+    ShieldCheck,
+    SlidersHorizontal,
     Trash2,
     Truck,
     UserRound,
@@ -65,6 +68,12 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
     ];
     const workspaceItems: NavItem[] = [
         { title: 'Notifications', href: '/notifications', icon: Bell },
+        {
+            title: 'Stock Adjustments',
+            href: '/inventory/adjustments',
+            icon: SlidersHorizontal,
+        },
+        { title: 'Policies', href: '/system-policies', icon: ShieldCheck },
         ...common,
     ];
 
@@ -85,6 +94,11 @@ export function navForRole(role: UserRole | undefined): NavItem[] {
                     title: 'History',
                     href: '/farm/history',
                     icon: Truck,
+                },
+                {
+                    title: 'Audit Trail',
+                    href: '/farm/audit',
+                    icon: ScrollText,
                 },
                 ...workspaceItems,
             ];

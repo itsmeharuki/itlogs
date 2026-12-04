@@ -134,7 +134,7 @@ test('unverified users are sent to the otp screen after logging in', function ()
     $this->assertAuthenticatedAs($user);
 });
 
-test('verified users are not rerouted to the otp screen after logging in', function () {
+test('verified users must pass a fresh session otp after logging in', function () {
     $user = User::factory()->create(['password' => 'password']);
 
     $response = $this->post(route('login'), [
@@ -142,5 +142,5 @@ test('verified users are not rerouted to the otp screen after logging in', funct
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.otp.show', absolute: false));
 });

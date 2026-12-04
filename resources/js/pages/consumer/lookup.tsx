@@ -1,6 +1,10 @@
-import { Head, router } from '@inertiajs/react';
-import { QrCode, ShieldCheck } from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { QrCode, Search, ShieldCheck } from 'lucide-react';
 import { lazy, Suspense } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/common/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { show } from '@/routes/trace';
 
 // html5-qrcode ships a large decoder - load it only when this page needs it.
@@ -14,6 +18,13 @@ const UUID_PATTERN =
     /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export default function ConsumerLookup() {
+    const manual = useForm<{ code: string }>({ code: '' });
+
+    const submitManual = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        manual.post('/lookup');
+    };
+
     const handleScan = (raw: string): boolean => {
         const match = raw.match(UUID_PATTERN);
         const id = match ? match[0] : raw.trim();
@@ -48,6 +59,39 @@ export default function ConsumerLookup() {
                         see where your eggs came from and confirm they're safe.
                     </p>
                 </div>
+
+                <form
+                    onSubmit={submitManual}
+                    className="w-full rounded-2xl border-2 border-zinc-900 bg-brand-white p-4 text-left shadow-cartoon-sm dark:border-zinc-100/25 dark:bg-zinc-800/70"
+                >
+                    <label
+                        htmlFor="lookup-code"
+                        className="font-pixel text-xs tracking-wider text-zinc-900/70 uppercase dark:text-zinc-100/70"
+                    >
+                        Camera not working? Enter the label code
+                    </label>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                        <Input
+                            id="lookup-code"
+                            value={manual.data.code}
+                            onChange={(event) =>
+                                manual.setData('code', event.target.value)
+                            }
+                            placeholder="ITL-3F2A9C81"
+                            autoComplete="off"
+                            aria-invalid={!!manual.errors.code}
+                        />
+                        <Button
+                            type="submit"
+                            disabled={manual.processing}
+                            className="shrink-0"
+                        >
+                            <Search className="size-4" />
+                            Check
+                        </Button>
+                    </div>
+                    <InputError message={manual.errors.code} />
+                </form>
 
                 <Suspense
                     fallback={

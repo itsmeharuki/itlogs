@@ -6,6 +6,7 @@ use App\Contracts\BesuBlockchainInterface;
 use App\Exceptions\BlockchainException;
 use App\Models\EggBatch;
 use App\Models\User;
+use App\Observers\EggBatchObserver;
 use App\Services\Blockchain\MockBesuBlockchainService;
 use App\Services\Blockchain\RealBesuBlockchainService;
 use Carbon\CarbonImmutable;
@@ -81,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+
+        // Farm record changes feed the scoped audit trail (F12 / S04).
+        EggBatch::observe(EggBatchObserver::class);
     }
 
     /**

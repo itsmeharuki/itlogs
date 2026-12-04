@@ -11,6 +11,8 @@ type Props = {
     email: string;
     expiresInMinutes: number;
     otpExpiresAt: string;
+    mode?: 'login' | 'email';
+    cooldownSeconds?: number;
 };
 
 function getRemainingSeconds(expiresAt: string): number {
@@ -33,7 +35,11 @@ export default function VerifyOtp({
     email,
     expiresInMinutes,
     otpExpiresAt,
+    mode = 'email',
+    cooldownSeconds = 0,
 }: Props) {
+    const isLogin = mode === 'login';
+    const [resendIn, setResendIn] = useState(() => cooldownSeconds);
     const [countdown, setCountdown] = useState(() => ({
         expiresAt: otpExpiresAt,
         seconds: getRemainingSeconds(otpExpiresAt),
@@ -44,6 +50,18 @@ export default function VerifyOtp({
             : getRemainingSeconds(otpExpiresAt);
     const expired = remainingSeconds <= 0;
     const redirecting = useRef(false);
+
+    useEffect(() => {
+        if (resendIn <= 0) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            setResendIn((seconds) => Math.max(0, seconds - 1));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [resendIn]);
 
     const redirectToRegister = useCallback(() => {
         if (redirecting.current) {
@@ -83,9 +101,17 @@ export default function VerifyOtp({
 
     return (
         <>
-            <Head title="Verify your email" />
+            <Head
+                title={isLogin ? 'Verify your sign-in' : 'Verify your email'}
+            />
 
             <div className="flex flex-col gap-6">
+                {isLogin && (
+                    <p className="text-center font-cartoon text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                        New sign-in detected — confirm it is you.
+                    </p>
+                )}
+
                 {/* Email info */}
                 <p className="text-center font-sans text-sm font-medium text-zinc-900/60 dark:text-zinc-100/60">
                     We sent a 6-digit code to{' '}
@@ -148,7 +174,11 @@ export default function VerifyOtp({
                                 data-test="verify-otp-button"
                             >
                                 {processing && <Spinner />}
-                                {expired ? 'Redirecting...' : 'Verify email'}
+                                {expired
+                                    ? 'Redirecting...'
+                                    : isLogin
+                                      ? 'Verify and continue'
+                                      : 'Verify email'}
                             </Button>
                         </>
                     )}
@@ -166,10 +196,14 @@ export default function VerifyOtp({
                                 type="submit"
                                 variant="link"
                                 className="h-auto p-0 font-cartoon text-sm font-bold tracking-wider uppercase"
-                                disabled={processing || expired}
+                                disabled={processing || expired || resendIn > 0}
                                 data-test="resend-otp-button"
                             >
-                                {processing ? 'Sending...' : 'Resend code'}
+                                {processing
+                                    ? 'Sending...'
+                                    : resendIn > 0
+                                      ? `Resend in ${resendIn}s`
+                                      : 'Resend code'}
                             </Button>
                         )}
                     </Form>
@@ -193,6 +227,6 @@ export default function VerifyOtp({
 }
 
 VerifyOtp.layout = {
-    title: 'Verify your email',
-    description: 'Enter the code we emailed you to finish signing up',
+    title: 'Two-step verification',
+    description: 'Enter the 6-digit code we emailed you to continue',
 };
