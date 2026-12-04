@@ -6,6 +6,7 @@ use App\Models\InventoryAdjustment;
 use App\Models\User;
 use App\Services\Inventory\InventoryAdjustmentService;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
 
 test('a holder can reduce stock with a reason and the movement is recorded', function () {
     $farm = itlogsUser(User::ROLE_FARM);
@@ -97,7 +98,7 @@ test('the adjustment page shows only holdings and corrections the user may see',
     $this->actingAs($farm)
         ->get(route('inventory.adjustments.index'))
         ->assertOk()
-        ->assertInertia(fn (Inertia\Testing\AssertableInertia $page) => $page
+        ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('inventory/adjustments')
             ->has('holdings', 1)
             ->where('holdings.0.quantity_trays', 10)

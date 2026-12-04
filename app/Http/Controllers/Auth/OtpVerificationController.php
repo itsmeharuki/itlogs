@@ -216,9 +216,6 @@ class OtpVerificationController extends Controller
         return 'Please wait a moment before requesting another code.';
     }
 
-    /**
-     * @return bool
-     */
     private function hasPendingLoginChallenge(Request $request): bool
     {
         if (! config('policies.otp.require_per_session', true)) {
