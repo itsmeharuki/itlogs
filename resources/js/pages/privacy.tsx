@@ -1,53 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    ArrowRight,
-    Database,
-    Globe,
-    Lock,
-    Mail,
-    ShieldCheck,
-    SlidersHorizontal,
-    Sparkles,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const SECTIONS: {
-    icon: LucideIcon;
-    title: string;
-    body: string;
-}[] = [
-    {
-        icon: Database,
-        title: 'What we collect',
-        body: 'itLogs collects account and business profile details for workspace access. It also records egg batch and handling information, including temperatures and custody movements.',
-    },
-    {
-        icon: Sparkles,
-        title: 'How we use it',
-        body: 'Account information supports sign-in and email verification. Business and batch information links egg lots to their origin and recorded handoffs so shoppers can trace a batch.',
-    },
-    {
-        icon: Globe,
-        title: 'What stays public',
-        body: 'The public trace shows batch details, business names and locations, and custody events. Account contact details and staff names are kept out of the public trace.',
-    },
-    {
-        icon: Lock,
-        title: 'Data safety',
-        body: 'itLogs stores a digital fingerprint when a batch is created and each time its custody state changes. The public trace compares the latest fingerprint with the current batch record.',
-    },
-    {
-        icon: SlidersHorizontal,
-        title: 'Your choices',
-        body: 'You can review and update your account information anytime from your profile settings. If you have questions about your data, contact us and we will help.',
-    },
-    {
-        icon: Mail,
-        title: 'Contact us',
-        body: 'Questions, corrections, or requests about your data? Email us at support@itlogs.ph and we will respond as soon as we can.',
-    },
-];
+import { privacySections } from '@/lib/legal-content';
 
 export default function Privacy() {
     return (
@@ -97,7 +51,7 @@ export default function Privacy() {
                         </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {SECTIONS.map((section, index) => (
+                        {privacySections.map((section, index) => (
                             <div
                                 key={section.title}
                                 className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-brand-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800"

@@ -12,6 +12,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { LegalNoticeDialog } from '@/components/legal-notice-dialog';
 import { Button } from '@/components/ui/button';
 import { useVerify } from '@/contexts/verify-context';
 import { cn } from '@/lib/utils';
@@ -255,6 +256,7 @@ export default function Welcome() {
     return (
         <>
             <Head title="itLogs - Egg Traceability" />
+            <LegalNoticeDialog />
 
             {/* Zoomed out ~7% so more of the page fits on screen */}
             <div className="page-scale">

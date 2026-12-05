@@ -1,53 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    Activity,
-    ArrowRight,
-    Factory,
-    FileText,
-    ListChecks,
-    Lock,
-    Mail,
-    ScanSearch,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const SECTIONS: {
-    icon: LucideIcon;
-    title: string;
-    body: string;
-}[] = [
-    {
-        icon: ListChecks,
-        title: 'Using itLogs',
-        body: 'itLogs is a traceability platform for egg batches. By using it, you agree to keep the information you record accurate and honest. Tampering with batch records is a serious violation.',
-    },
-    {
-        icon: Factory,
-        title: 'Producer responsibility',
-        body: 'Farms, distributors, and retailers are responsible for the accuracy of the records they sign. A digital signature is proof that a batch was checked and passed on in good condition.',
-    },
-    {
-        icon: ScanSearch,
-        title: 'Consumer use',
-        body: 'Shoppers can scan tray labels to view batch history at no cost. Verification results reflect the records on the ledger at the time of the scan.',
-    },
-    {
-        icon: Lock,
-        title: 'Accounts & security',
-        body: 'Keep your login details private and never share your account. You are responsible for the activity that happens under your credentials.',
-    },
-    {
-        icon: Activity,
-        title: 'Service availability',
-        body: 'We work to keep itLogs available around the clock, but the service may be interrupted for maintenance or due to factors outside our control. We will not be liable for any loss caused by such interruptions.',
-    },
-    {
-        icon: Mail,
-        title: 'Changes & contact',
-        body: 'We may update these terms from time to time, and changes will be posted on this page. Questions? Reach us at support@itlogs.ph.',
-    },
-];
+import { termsSections } from '@/lib/legal-content';
 
 export default function Terms() {
     return (
@@ -93,7 +47,7 @@ export default function Terms() {
                         </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {SECTIONS.map((section, index) => (
+                        {termsSections.map((section, index) => (
                             <div
                                 key={section.title}
                                 className="group flex h-full flex-col gap-3 rounded-xl border-2 border-zinc-900 bg-brand-white p-5 shadow-cartoon-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-cartoon-md dark:border-zinc-100/25 dark:bg-zinc-800"
