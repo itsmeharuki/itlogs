@@ -25,6 +25,7 @@ test('a password login requires a fresh session otp before protected pages are r
         'password' => 'password',
     ])->assertRedirect(route('verification.otp.show'));
 
+    $this->withCookie(config('session.cookie'), session()->getId());
     $this->assertAuthenticatedAs($user);
 
     // Direct URLs and refreshes are blocked, not just the dashboard link.
@@ -37,9 +38,13 @@ test('a password login requires a fresh session otp before protected pages are r
     $this->get(route('dashboard'))->assertRedirect(route('verification.otp.show'));
 
     $this->post(route('verification.otp.verify'), ['code' => sessionOtpCodeFor($user)])
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHasNoErrors()
+        ->assertSessionMissing('auth.login_otp');
+    $this->withCookie(config('session.cookie'), session()->getId());
 
-    $this->get(route('dashboard'))->assertOk();
+    $this->get(route('dashboard'))->assertRedirect(route('farm.batches.index'));
+    $this->get(route('farm.batches.index'))->assertOk();
 });
 
 test('the registration email code cannot be used as a session code', function () {
@@ -55,6 +60,7 @@ test('the registration email code cannot be used as a session code', function ()
         'password' => 'password',
     ])->assertRedirect(route('verification.otp.show'));
 
+    $this->withCookie(config('session.cookie'), session()->getId());
     $this->post(route('verification.otp.verify'), ['code' => $emailCode])
         ->assertSessionHasErrors('code');
 
@@ -71,6 +77,7 @@ test('resend is blocked by the cooldown and works again afterwards', function ()
         'password' => 'password',
     ]);
 
+    $this->withCookie(config('session.cookie'), session()->getId());
     config(['policies.otp.resend_cooldown_seconds' => 60]);
 
     $this->post(route('verification.otp.resend'))->assertRedirect();
@@ -92,10 +99,12 @@ test('repeated incorrect codes trigger a temporary lockout', function () {
         'password' => 'password',
     ]);
 
+    $this->withCookie(config('session.cookie'), session()->getId());
     $code = sessionOtpCodeFor($user);
+    $wrongCode = $code === '111111' ? '222222' : '111111';
 
     for ($attempt = 0; $attempt < OtpService::maxAttempts(); $attempt++) {
-        $this->post(route('verification.otp.verify'), ['code' => '000000'])
+        $this->post(route('verification.otp.verify'), ['code' => $wrongCode])
             ->assertSessionHasErrors('code');
     }
 

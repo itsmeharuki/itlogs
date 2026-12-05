@@ -35,7 +35,7 @@ test('reactivation restores access and preserves the account data', function () 
     expect($user->fresh()->account_status)->toBe(User::STATUS_ACTIVE);
     expect($user->fresh()->suspended_at)->toBeNull();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('farm.batches.index'))->assertOk();
 });
 
 test('logout everywhere ends every stored session for the account', function () {

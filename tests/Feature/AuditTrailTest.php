@@ -45,7 +45,7 @@ test('the audit page is read-only and scoped to the farm owner', function () {
     $otherFarm = itlogsUser(User::ROLE_FARM);
 
     $this->actingAs($farm);
-    mintItlogsBatch($farm);
+    $batch = mintItlogsBatch($farm);
     $this->actingAs($otherFarm);
     mintItlogsBatch($otherFarm);
 
@@ -54,8 +54,11 @@ test('the audit page is read-only and scoped to the farm owner', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('audit/index')
-            ->has('logs', 1)
-            ->where('logs.0.action', AuditLog::ACTION_BATCH_CREATED));
+            ->has('logs', 2)
+            ->where('logs.0.action', AuditLog::ACTION_BATCH_UPDATED)
+            ->where('logs.0.subject_id', $batch->id)
+            ->where('logs.1.action', AuditLog::ACTION_BATCH_CREATED)
+            ->where('logs.1.subject_id', $batch->id));
 });
 
 test('non-farm roles cannot open the audit trail', function () {

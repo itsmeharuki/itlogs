@@ -51,7 +51,7 @@ class ConsumerController extends Controller
             $batch = EggBatch::query()->find($code);
         } elseif (preg_match('/^ITL-([A-Fa-f0-9]{8})$/i', $code, $matches) === 1) {
             $batch = EggBatch::query()
-                ->where('id', 'like', '%-'.strtolower($matches[1]))
+                ->where('id', 'like', '%'.strtolower($matches[1]))
                 ->first();
         }
 

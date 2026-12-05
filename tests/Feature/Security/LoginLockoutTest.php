@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -60,6 +61,7 @@ test('login screen reports the lockout state once the device is locked', functio
 });
 
 test('a successful login resets the failed attempt counter', function () {
+    Notification::fake();
     $user = User::factory()->create();
 
     $this->post(route('login.store'), [
@@ -70,7 +72,7 @@ test('a successful login resets the failed attempt counter', function () {
     $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
-    ])->assertRedirect(route('dashboard', absolute: false));
+    ])->assertRedirect(route('verification.otp.show'));
 
     $this->assertAuthenticated();
 

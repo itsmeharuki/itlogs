@@ -13,7 +13,7 @@ test('activity before the three calendar month boundary keeps the session', func
         'last_activity_at' => now()->subMonthsNoOverflow(3)->addDay(),
     ])->save();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('farm.batches.index'))->assertOk();
     $this->assertAuthenticatedAs($user);
 });
 
@@ -51,7 +51,7 @@ test('a qualifying action before expiry resets the inactivity timer', function (
         'last_activity_at' => now()->subMonthsNoOverflow(2)->subDay(),
     ])->save();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->get(route('farm.batches.index'))->assertOk();
 
     expect($user->fresh()->last_activity_at->greaterThan(now()->subMinute()))->toBeTrue();
 });
