@@ -75,7 +75,7 @@ class InventoryAdjustmentService
                 ->lockForUpdate()
                 ->first();
 
-            $previous = (int) ($holding?->quantity_trays ?? 0);
+            $previous = $holding === null ? 0 : (int) $holding->quantity_trays;
             $new = $previous + $delta;
 
             if ($new < 0) {

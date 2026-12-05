@@ -94,7 +94,7 @@ class InventoryAdjustmentController extends Controller
     public function store(StoreInventoryAdjustmentRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $batch = EggBatch::query()->findOrFail($request->validated('egg_batch_id'));
+        $batch = EggBatch::query()->whereKey($request->validated('egg_batch_id'))->firstOrFail();
 
         try {
             $adjustment = $this->adjustments->adjust(
